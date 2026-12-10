@@ -1,12 +1,11 @@
 ﻿using Microsoft.Playwright;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
+using Bookmark_App.DataAccess;
 
 namespace Bookmark_App.Scraping
 {
@@ -30,10 +29,12 @@ namespace Bookmark_App.Scraping
                 return;
 
             _playwright = await Playwright.CreateAsync();
+            var userDataDirectory = Path.Combine(DbConfig.AppDataRoot, "browser-user-data");
+            Directory.CreateDirectory(userDataDirectory);
 
             try
             {
-                _browser = await _playwright.Chromium.LaunchPersistentContextAsync(userDataDir: "./user-data", new BrowserTypeLaunchPersistentContextOptions
+                _browser = await _playwright.Chromium.LaunchPersistentContextAsync(userDataDir: userDataDirectory, new BrowserTypeLaunchPersistentContextOptions
                 {
                     Channel = "chrome",
                     Headless = false,
@@ -66,14 +67,6 @@ namespace Bookmark_App.Scraping
                 WaitUntil = WaitUntilState.DOMContentLoaded,
                 Timeout = 30_000
             });
-
-            var cookies = await _browser.CookiesAsync();
-
-            foreach (var cookie in cookies)
-            {
-                Debug.WriteLine(
-                    $"{cookie.Name}: {cookie.Domain} | {cookie.Expires}");
-            }
 
             await page.WaitForTimeoutAsync(3000);
 

@@ -3,7 +3,6 @@ using AngleSharp.Html.Parser;
 using Bookmark_App.Models;
 using Microsoft.Playwright;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -46,7 +45,6 @@ public class HtmlParser
             catch (Exception ex) when (ex is HttpRequestException or PlaywrightException)
             {
                 imageInaccessible = true;
-                Debug.WriteLine($"Cover image was inaccessible: {coverUri}. {ex.Message}");
             }
         }
 

@@ -1,9 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
@@ -163,14 +161,6 @@ namespace Bookmark_App.ViewModels
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
-
-            //temporary Debug html output, limited to 2500 characters to avoid super long loading times in the message box.
-            //const int maxHtmlLength = 2500;
-            //string htmlPreview = html.Length > maxHtmlLength
-            //    ? $"{html[..maxHtmlLength]}\n\n... ({html.Length - maxHtmlLength} characters remaining)"
-            //    : html;
-
-            //MessageBox.Show(htmlPreview);
         }
     }
 }
