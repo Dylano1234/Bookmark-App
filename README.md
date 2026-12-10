@@ -140,6 +140,15 @@ Uses a separate selector for each genre. This is useful when genres have differe
 ```
 
 Only the selectors belonging to the selected mode are used.
+
+### Genre Matching
+
+Extracted genres are matched against the application's built-in genres by name. This means that the names must match exactly for a genre to be applied to an item.
+
+For example, if the website uses "Action & Adventure" but the application has "Action", the genre will not be applied because the names differ.
+
+If a genre isn't being applied despite being extracted correctly, check whether its name matches one of the application's built-in genres.
+
 ### Creating Your Own Configuration
 
 1. Open the website you want to scrape.
