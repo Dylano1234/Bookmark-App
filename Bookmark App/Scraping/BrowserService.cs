@@ -75,7 +75,7 @@ namespace Bookmark_App.Scraping
                     $"{cookie.Name}: {cookie.Domain} | {cookie.Expires}");
             }
 
-            await page.WaitForTimeoutAsync(2000);
+            await page.WaitForTimeoutAsync(3000);
 
             return await page.ContentAsync();
         }

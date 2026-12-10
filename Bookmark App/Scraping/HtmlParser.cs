@@ -1,6 +1,7 @@
 ﻿using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Bookmark_App.Models;
+using Microsoft.Playwright;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -14,7 +15,7 @@ namespace Bookmark_App.Scraping;
 
 public class HtmlParser
 {
-    public async Task<ListItem> ParseAsync(
+    public async Task<(ListItem Item, bool ImageInaccessible)> ParseAsync(
         string html,
         IEnumerable<Genre> existingGenres,
         Uri pageUri,
@@ -34,6 +35,7 @@ public class HtmlParser
 
         var coverUrl = GetFieldValue(document, config.Fields.Image);
         byte[]? coverImage = null;
+        var imageInaccessible = false;
         if (!string.IsNullOrWhiteSpace(coverUrl))
         {
             var coverUri = new Uri(pageUri, coverUrl);
@@ -41,9 +43,10 @@ public class HtmlParser
             {
                 coverImage = await browserService.DownloadImageAsync(coverUri.ToString(), pageUri.ToString());
             }
-            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            catch (Exception ex) when (ex is HttpRequestException or PlaywrightException)
             {
-                Debug.WriteLine($"Cover image was inaccessible (403): {coverUri}");
+                imageInaccessible = true;
+                Debug.WriteLine($"Cover image was inaccessible: {coverUri}. {ex.Message}");
             }
         }
 
@@ -65,7 +68,7 @@ public class HtmlParser
             }
         }
 
-        return item;
+        return (item, imageInaccessible);
     }
 
     private static string? NormalizeWhitespace(string? value)

@@ -92,6 +92,7 @@ namespace Bookmark_App.ViewModels
         private async Task StartScraping()
         {
             string html;
+            var imageInaccessible = false;
             try
             {
                 var scrapingConfig = ScrapingConfig.Load(SelectedConfigFilePath);
@@ -110,12 +111,14 @@ namespace Bookmark_App.ViewModels
                 var existingGenres = ListItemDetailViewModel.Genres
                     .Where(genre => genre.id != -1)
                     .ToList();
-                var listItem = await htmlParser.ParseAsync(
+                var scrapeResult = await htmlParser.ParseAsync(
                     html,
                     existingGenres,
                     new Uri(ScrapingUrl),
                     browserService,
                     scrapingConfig);
+                var listItem = scrapeResult.Item;
+                imageInaccessible = scrapeResult.ImageInaccessible;
 
                 if (ListItemDetailViewModel.CurrentListItem == null)
                 {
@@ -152,7 +155,14 @@ namespace Bookmark_App.ViewModels
                 return;
             }
 
-            
+            if (imageInaccessible)
+            {
+                MessageBox.Show(
+                    "Scraping completed, but the cover image could not be accessed. The item was scraped without a cover image.",
+                    "Image unavailable",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
 
             //temporary Debug html output, limited to 2500 characters to avoid super long loading times in the message box.
             //const int maxHtmlLength = 2500;
