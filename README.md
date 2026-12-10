@@ -42,8 +42,9 @@ It is advised to keep only one instance of the application open at a time. If no
 A Google account is required to use the cloud synchronization functionality.
 
 Note: Synchronization requires an internet connection and access to Google Drive.
+Note 2: Scraping configurations are not included in the cloud synchronization.
 
-## Scraping Configs
+## Scraping Configuration files
 To make use of the scraping feature, you'll have to make your own configurations for each website you want to grab data from. The application comes with a template.json file that contains the fields needed for the feature.  
 <img width="254" height="283" alt="image" src="https://github.com/user-attachments/assets/0276e17e-479c-49ff-8eb5-bfe8949d2ee9" />  
 This automatically generated `template.json` is located in:
