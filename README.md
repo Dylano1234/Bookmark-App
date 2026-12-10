@@ -15,6 +15,7 @@ It is developed using C# and WPF, with SQLite for local data storage and Google 
 - Additional information: Store information such as release schedules or other user-defined text.
 - Local database: Store application data locally using SQLite.
 - Cloud synchronization: Synchronize application data between devices using Google Drive.
+- Scraping: Insert a link and a custom JSON config to automatically insert data from a website into a new item.
 
 ## Screenshots
 ### Home view  
@@ -33,7 +34,7 @@ It is developed using C# and WPF, with SQLite for local data storage and Google 
 
 The application supports synchronization between devices using Google Drive.
 
-Application data is stored locally in an SQLite database and can be synchronized between devices through Google Drive.
+Application data is stored locally in an SQLite database and can be synchronized between devices through Google Drive. The application automatically uploads data to the cloud using a 20 second debounced timer. This means that the timer resets if you make multiple changes within 20 seconds to prevent uploading too frequently.
 
 The synchronization functionality allows users to maintain their collection across multiple installations of the application.
 It is advised to keep only one instance of the application open at a time. If not, you could end up overwriting progress with an older state since the application currently only checks for new data once on startup.
@@ -41,3 +42,100 @@ It is advised to keep only one instance of the application open at a time. If no
 A Google account is required to use the cloud synchronization functionality.
 
 Note: Synchronization requires an internet connection and access to Google Drive.
+
+## Scraping Configs
+To make use of the scraping feature, you'll have to make your own configurations for each website you want to grab data from. The application comes with a template.json file that contains the fields needed for the feature.  
+<img width="254" height="283" alt="image" src="https://github.com/user-attachments/assets/0276e17e-479c-49ff-8eb5-bfe8949d2ee9" />  
+This automatically generated `template.json` is located in:
+  
+```text
+C:\Users\<user>\AppData\Local\BookmarkApp\scrapingconfigs
+```
+
+All user-created configuration files should also be stored here.
+
+### Configuration Structure
+
+The configuration consists of two main parts:
+
+- **name:** The name of the configuration. This is displayed when selecting a configuration in the application.
+- **fields:** Contains the selectors and extraction settings used to retrieve information from the website.
+
+Each field contains two properties:
+
+- **selector:** A CSS selector used to locate the HTML element containing the information you want to extract.
+- **attribute:** Determines what information is extracted from the selected element. When set to `null`, the application retrieves the element's text content. When set to an attribute name, such as `"src"`, the application retrieves that attribute's value instead.
+
+For example, the following configuration retrieves the text from an element with the class `title` and the image URL from an element with the class `cover`.
+
+```json
+"title": {
+    "selector": ".title",
+    "attribute": null
+},
+"image": {
+    "selector": ".cover",
+    "attribute": "src"
+}
+```
+
+### CSS Selectors
+
+Selectors use standard CSS selector syntax. These can be obtained by inspecting the website's HTML using your browser's developer tools.
+
+Some commonly used selectors:
+
+| Selector | Description |
+|---|---|
+| `.classname` | Selects elements with a specific class. |
+| `#id` | Selects an element with a specific ID. |
+| `div` | Selects all elements with the specified tag. |
+| `div.classname` | Selects div elements with a specific class. |
+| `a[href]` | Selects anchor elements containing an href attribute. |
+| `img[src]` | Selects image elements containing a src attribute. |
+
+Selectors can also be combined to narrow down which elements are selected.
+
+### Genre Extraction
+
+Unlike the other fields, genres have two different extraction modes. The mode determines how the application retrieves genres.
+
+**Multiple**
+
+Uses one selector to retrieve all matching elements. This is useful when all genres share the same HTML structure.
+
+```json
+"genres": {
+    "mode": "multiple",
+    "selector": ".genre",
+    "selectors": []
+}
+```
+
+**Individual**
+
+Uses a separate selector for each genre. This is useful when genres have different HTML structures or cannot be selected using one common selector.
+
+```json
+"genres": {
+    "mode": "individual",
+    "selector": "",
+    "selectors": [
+        ".genre-1",
+        ".genre-2",
+        ".genre-3"
+    ]
+}
+```
+
+Only the selectors belonging to the selected mode are used.
+### Creating Your Own Configuration
+
+1. Open the website you want to scrape.
+2. Use your browser's developer tools to inspect the HTML and find the elements containing the information you need.
+3. Create a new JSON file using the configuration template as a starting point.
+4. Give the configuration a descriptive name.
+5. Fill in the appropriate selectors and extraction attributes.
+6. Save the JSON file in the scraping configurations folder.
+
+You can now select your configuration in the application when scraping a URL from that website.
