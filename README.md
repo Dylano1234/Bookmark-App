@@ -97,6 +97,16 @@ Some commonly used selectors:
 
 Selectors can also be combined to narrow down which elements are selected.
 
+### Finding the Right Elements
+
+Sometimes a selector that appears to be correct doesn't return the expected information. This can happen when the selected element doesn't actually contain the information you're looking for, even if it appears to be related to it.
+
+If this happens, try inspecting other elements on the page that contain the same information. Websites sometimes display the same information in multiple places, but the underlying HTML structure can differ.
+
+For example, if the selector for a chapter number doesn't produce any data, look for another element elsewhere on the page that also displays the latest chapter number. You may find an element with a simpler or more suitable HTML structure.
+
+The goal is to find an element that reliably contains the information you want to extract, rather than necessarily selecting the element that initially looks like the most obvious choice.
+
 ### Genre Extraction
 
 Unlike the other fields, genres have two different extraction modes. The mode determines how the application retrieves genres.
