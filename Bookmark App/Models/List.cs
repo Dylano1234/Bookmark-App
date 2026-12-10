@@ -77,5 +77,13 @@ namespace Bookmark_App.Models
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        public ListItem ListItem
+        {
+            get => default;
+            set
+            {
+            }
+        }
     }
 }

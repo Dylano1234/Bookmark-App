@@ -1,0 +1,156 @@
+using Bookmark_App.Models;
+using Bookmark_App.Scraping;
+
+namespace Bookmark_App.Tests;
+
+public class ScrapingConfigTests
+{
+    [Fact]
+    public async Task Load_RejectsEmptyConfigBeforeJsonParsing()
+    {
+        var configPath = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(configPath, string.Empty);
+
+            var exception = Assert.Throws<InvalidDataException>(() => ScrapingConfig.Load(configPath));
+
+            Assert.Equal("The scraping config file is empty or invalid.", exception.Message);
+        }
+        finally
+        {
+            File.Delete(configPath);
+        }
+    }
+
+    [Fact]
+    public async Task Load_RejectsConfigWithoutTemplateFields()
+    {
+        var configPath = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(configPath, """
+                {
+                  "name": "Test",
+                  "fields": {
+                    "status": { "selector": ".status", "attribute": null }
+                  }
+                }
+                """);
+
+            var exception = Assert.Throws<InvalidDataException>(() => ScrapingConfig.Load(configPath));
+
+            Assert.Contains("at least one field from the template", exception.Message);
+        }
+        finally
+        {
+            File.Delete(configPath);
+        }
+    }
+
+    [Fact]
+    public async Task LoadAndParseAsync_UsesConfiguredSelectors()
+    {
+        var configPath = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(configPath, """
+                {
+                  "name": "Test",
+                  "fields": {
+                    "title": { "selector": ".configured-title", "attribute": null },
+                    "image": { "selector": "", "attribute": "src" },
+                    "status": { "selector": ".configured-status", "attribute": null },
+                    "latestChapter": { "selector": ".configured-chapter", "attribute": null },
+                    "genres": {
+                      "mode": "multiple",
+                      "selector": ".configured-genre",
+                      "selectors": []
+                    }
+                  }
+                }
+                """);
+
+            var config = ScrapingConfig.Load(configPath);
+            var html = """
+                <h2 class="configured-title">If You So Desire<br>   My Despair</h2>
+                <span class="configured-status">Completed</span>
+                <span class="configured-chapter">102 Episodes</span>
+                <span class="configured-genre">Action</span>
+                <span class="configured-genre">Comedy</span>
+                """;
+            var existingGenres = new[]
+            {
+                new Genre(1, "Action"),
+                new Genre(2, "Comedy"),
+                new Genre(3, "Drama")
+            };
+            await using var browserService = new BrowserService();
+            var htmlParser = new HtmlParser();
+
+            var item = await htmlParser.ParseAsync(
+                html,
+                existingGenres,
+                new Uri("https://example.com"),
+                browserService,
+                config);
+
+            Assert.Equal("If You So Desire My Despair", item.title);
+            Assert.Equal(102, item.progressMax);
+            Assert.Equal(new[] { "Action", "Comedy" }, item.genres.Select(genre => genre.name));
+        }
+        finally
+        {
+            File.Delete(configPath);
+        }
+    }
+
+    [Fact]
+    public async Task ParseAsync_IndividualGenreModeUsesEachConfiguredSelector()
+    {
+        var configPath = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(configPath, """
+                {
+                  "name": "Test",
+                  "fields": {
+                    "genres": {
+                      "mode": "individual",
+                      "selector": ".shared-genre",
+                      "selectors": ["#first-genre", "#second-genre"]
+                    }
+                  }
+                }
+                """);
+
+            var config = ScrapingConfig.Load(configPath);
+            var html = """
+                <span id="first-genre">Action</span>
+                <span id="second-genre">Comedy</span>
+                <span class="shared-genre">Must not be used</span>
+                """;
+            var existingGenres = new[]
+            {
+                new Genre(1, "Action"),
+                new Genre(2, "Comedy"),
+                new Genre(3, "Must not be used")
+            };
+            await using var browserService = new BrowserService();
+            var htmlParser = new HtmlParser();
+
+            var item = await htmlParser.ParseAsync(
+                html,
+                existingGenres,
+                new Uri("https://example.com"),
+                browserService,
+                config);
+
+            Assert.Equal(new[] { "Action", "Comedy" }, item.genres.Select(genre => genre.name));
+        }
+        finally
+        {
+            File.Delete(configPath);
+        }
+    }
+}

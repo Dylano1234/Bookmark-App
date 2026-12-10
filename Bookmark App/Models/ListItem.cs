@@ -6,9 +6,42 @@ namespace Bookmark_App.Models
 {
     public class ListItem : INotifyPropertyChanged
     {
-        public int id { get; set; }
-        public string? title { get; set; }
-        public string? url { get; set; }
+        private int _id;
+        public int id
+        {
+            get => _id;
+            set
+            {
+                if (_id == value) return;
+                _id = value;
+                OnPropertyChanged(nameof(id));
+            }
+        }
+
+        private string? _title;
+        public string? title
+        {
+            get => _title;
+            set
+            {
+                if (_title == value) return;
+                _title = value;
+                OnPropertyChanged(nameof(title));
+            }
+        }
+
+        private string? _url;
+        public string? url
+        {
+            get => _url;
+            set
+            {
+                if (_url == value) return;
+                _url = value;
+                OnPropertyChanged(nameof(url));
+            }
+        }
+
         private byte[]? _coverImage;
         public byte[]? coverImage 
         {   
@@ -20,7 +53,18 @@ namespace Bookmark_App.Models
                 OnPropertyChanged(nameof(coverImage));
             }
         }
-        public ItemStatus status { get; set; }
+
+        private ItemStatus _status;
+        public ItemStatus status
+        {
+            get => _status;
+            set
+            {
+                if (_status == value) return;
+                _status = value;
+                OnPropertyChanged(nameof(status));
+            }
+        }
 
         // use backing fields so we can react to changes
         private decimal _progressCurrent;
@@ -49,7 +93,17 @@ namespace Bookmark_App.Models
             }
         }
 
-        public decimal? rating { get; set; }
+        private decimal? _rating;
+        public decimal? rating
+        {
+            get => _rating;
+            set
+            {
+                if (_rating == value) return;
+                _rating = value;
+                OnPropertyChanged(nameof(rating));
+            }
+        }
 
         // ObservableCollection so changes after construction are observed
         private ObservableCollection<Genre> _genres = new ObservableCollection<Genre>();
@@ -180,5 +234,21 @@ namespace Bookmark_App.Models
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        public Genre Genre
+        {
+            get => default;
+            set
+            {
+            }
+        }
+
+        public ItemStatus ItemStatus
+        {
+            get => default;
+            set
+            {
+            }
+        }
     }
 }

@@ -1,0 +1,106 @@
+using Bookmark_App.Scraping;
+using Microsoft.Playwright;
+using Moq;
+
+namespace Bookmark_App.Tests
+{
+    public class BrowserServiceTests
+    {
+        [Fact]
+        public async Task GetPageContentAsync_WhenInitialized_ReturnsPageContent()
+        {
+            const string url = "https://example.com";
+            const string expectedContent = "<html><body>test page</body></html>";
+            var page = new Mock<IPage>();
+            page.Setup(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(Mock.Of<IResponse>());
+            page.Setup(p => p.WaitForTimeoutAsync(5000)).Returns(Task.CompletedTask);
+            page.Setup(p => p.ContentAsync()).ReturnsAsync(expectedContent);
+
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(b => b.NewPageAsync()).ReturnsAsync(page.Object);
+            browser.Setup(b => b.CookiesAsync()).ReturnsAsync(Array.Empty<BrowserContextCookiesResult>());
+
+            await using var service = new BrowserService(browser.Object);
+
+            var result = await service.GetPageContentAsync(url);
+
+            Assert.Equal(expectedContent, result);
+            page.Verify(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()), Times.Once);
+            page.Verify(p => p.ContentAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task DownloadImageAsync_WhenInitialized_ReturnsResponseBody()
+        {
+            const string imageUrl = "https://example.com/image.png";
+            const string refererUrl = "https://example.com/page";
+            var expectedBytes = new byte[] { 1, 2, 3, 4 };
+            var response = new Mock<IAPIResponse>();
+            response.SetupGet(r => r.Ok).Returns(true);
+            response.Setup(r => r.BodyAsync()).ReturnsAsync(expectedBytes);
+
+            var apiRequest = new Mock<IAPIRequestContext>();
+            apiRequest.Setup(r => r.GetAsync(imageUrl, It.IsAny<APIRequestContextOptions>()))
+                .ReturnsAsync(response.Object);
+
+            var page = new Mock<IPage>();
+            page.SetupGet(p => p.APIRequest).Returns(apiRequest.Object);
+
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(b => b.NewPageAsync()).ReturnsAsync(page.Object);
+
+            await using var service = new BrowserService(browser.Object);
+
+            var result = await service.DownloadImageAsync(imageUrl, refererUrl);
+
+            Assert.Equal(expectedBytes, result);
+            apiRequest.Verify(r => r.GetAsync(
+                imageUrl,
+                It.Is<APIRequestContextOptions>(options =>
+                    options.Headers != null &&
+                    options.Headers.Any(header =>
+                        header.Key == "Referer" && header.Value == refererUrl))), Times.Once);
+            response.Verify(r => r.BodyAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPageContentAsync_WhenNotInitialized_ThrowsInvalidOperationException()
+        {
+            var service = new BrowserService();
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => service.GetPageContentAsync("https://example.com"));
+
+            Assert.Equal("BrowserService has not been initialized.", exception.Message);
+        }
+
+        [Fact]
+        public async Task DownloadImageAsync_WhenNotInitialized_ThrowsInvalidOperationException()
+        {
+            var service = new BrowserService();
+
+            var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => service.DownloadImageAsync("https://example.com/image.png", "https://example.com"));
+
+            Assert.Equal("BrowserService has not been initialized.", exception.Message);
+        }
+
+        [Fact]
+        public async Task DisposeAsync_WhenNotInitialized_CompletesSuccessfully()
+        {
+            var service = new BrowserService();
+
+            await service.DisposeAsync();
+        }
+
+        [Fact]
+        public async Task DisposeAsync_WhenCalledMoreThanOnce_CompletesSuccessfully()
+        {
+            var service = new BrowserService();
+
+            await service.DisposeAsync();
+            await service.DisposeAsync();
+        }
+    }
+}

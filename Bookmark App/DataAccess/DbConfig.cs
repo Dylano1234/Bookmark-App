@@ -20,6 +20,16 @@ namespace Bookmark_App.DataAccess
 
         public static string ConnectionString => $"Data Source={DatabasePath}";
 
+        public static string ScrapingConfigDirectory
+        {
+            get
+            {
+                var path = Path.Combine(AppDataRoot, "scrapingconfigs");
+                Directory.CreateDirectory(path);
+                return path;
+            }
+        }
+
         public static string SnapshotDirectory
         {
             get

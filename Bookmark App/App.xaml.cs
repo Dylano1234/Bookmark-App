@@ -18,6 +18,7 @@ namespace Bookmark_App
             // Initialize DB
             SQLitePCL.Batteries.Init();
             DatabaseInitializer.Initialize();
+            ScrapingConfigInitializer.Initialize();
 
             // Start main window
             var mainWindow = new MainWindow();
