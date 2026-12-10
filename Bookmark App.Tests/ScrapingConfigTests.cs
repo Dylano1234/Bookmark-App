@@ -88,12 +88,13 @@ public class ScrapingConfigTests
             await using var browserService = new BrowserService();
             var htmlParser = new HtmlParser();
 
-            var item = await htmlParser.ParseAsync(
+            var scrapeResult = await htmlParser.ParseAsync(
                 html,
                 existingGenres,
                 new Uri("https://example.com"),
                 browserService,
                 config);
+            var item = scrapeResult.Item;
 
             Assert.Equal("If You So Desire My Despair", item.title);
             Assert.Equal(102, item.progressMax);
@@ -139,12 +140,13 @@ public class ScrapingConfigTests
             await using var browserService = new BrowserService();
             var htmlParser = new HtmlParser();
 
-            var item = await htmlParser.ParseAsync(
+            var scrapeResult = await htmlParser.ParseAsync(
                 html,
                 existingGenres,
                 new Uri("https://example.com"),
                 browserService,
                 config);
+            var item = scrapeResult.Item;
 
             Assert.Equal(new[] { "Action", "Comedy" }, item.genres.Select(genre => genre.name));
         }
