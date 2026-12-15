@@ -131,11 +131,21 @@
                                         </StackPanel.Style>
                                         <Grid Width="8" Height="8" Margin="0,1,0,0">
                                             <Ellipse Fill="{Binding SyncStatusColor}"/>
+                                            <Ellipse Fill="Black" Opacity="0.55">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SyncDebounceProgress}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
                                             <Path Width="8"
                                                   Height="8"
                                                   Data="{Binding SyncDebounceProgress, Converter={StaticResource ProgressPieGeometryConverter}}"
-                                                  Fill="White"
-                                                  Opacity="0.5"
+                                                  Fill="{Binding SyncStatusColor}"
                                                   Stretch="None"/>
                                         </Grid>
                                         <TextBlock Text="{Binding SyncStatusText}"
