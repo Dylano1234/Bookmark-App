@@ -53,12 +53,12 @@ namespace Bookmark_App.Scraping
             
         }
 
-        public async Task<string> GetPageContentAsync(string url)
+        public async Task<string> GetPageContentAsync(string url, ScrapingConfig config)
         {
             if (_browser is null)
                 throw new InvalidOperationException(
                     "BrowserService has not been initialized.");
-
+            ArgumentNullException.ThrowIfNull(config);
 
             var page = await _browser.NewPageAsync();
 
@@ -68,9 +68,64 @@ namespace Bookmark_App.Scraping
                 Timeout = 30_000
             });
 
-            await page.WaitForTimeoutAsync(3000);
+            var readinessConditions = GetReadinessConditions(config);
+            await page.WaitForFunctionAsync(
+                "selectors => { " +
+                "const stateKey = '__bookmarkAppScrapingReadiness'; " +
+                "const states = window[stateKey] || (window[stateKey] = selectors.map(() => ({ count: -1, stableSince: 0 }))); " +
+                "const now = Date.now(); " +
+                "const ready = selectors.map(([selector, attribute], index) => { " +
+                "const elements = document.querySelectorAll(selector); " +
+                "const populatedCount = Array.from(elements).filter(element => { " +
+                "const value = attribute === null ? element.textContent : element.getAttribute(attribute); " +
+                "return typeof value === 'string' && value.trim().length > 0; " +
+                "}).length; " +
+                "const state = states[index]; " +
+                "if (populatedCount === 0) { state.count = 0; state.stableSince = 0; return false; } " +
+                "if (state.count !== populatedCount || state.stableSince === 0) { state.count = populatedCount; state.stableSince = now; return false; } " +
+                "return now - state.stableSince >= 500; " +
+                "}).every(Boolean); " +
+                "if (ready) delete window[stateKey]; " +
+                "return ready; " +
+                "}",
+                readinessConditions,
+                new PageWaitForFunctionOptions { Timeout = 30_000 });
 
             return await page.ContentAsync();
+        }
+
+        private static List<object?[]> GetReadinessConditions(ScrapingConfig config)
+        {
+            var conditions = new List<object?[]>();
+            AddReadinessCondition(conditions, config.Fields.Title.Selector, config.Fields.Title.Attribute);
+            AddReadinessCondition(conditions, config.Fields.Image.Selector, config.Fields.Image.Attribute);
+            AddReadinessCondition(conditions, config.Fields.LatestChapter.Selector, config.Fields.LatestChapter.Attribute);
+
+            var genres = config.Fields.Genres;
+            if (string.Equals(genres.Mode, "multiple", StringComparison.OrdinalIgnoreCase))
+            {
+                AddReadinessCondition(conditions, genres.Selector, null);
+            }
+            else if (string.Equals(genres.Mode, "individual", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var selector in genres.Selectors)
+                {
+                    AddReadinessCondition(conditions, selector, null);
+                }
+            }
+
+            return conditions;
+        }
+
+        private static void AddReadinessCondition(
+            List<object?[]> conditions,
+            string? selector,
+            string? attribute)
+        {
+            if (!string.IsNullOrWhiteSpace(selector))
+            {
+                conditions.Add([selector, attribute]);
+            }
         }
 
         public async Task<byte[]> DownloadImageAsync(string imageUrl, string refererUrl)

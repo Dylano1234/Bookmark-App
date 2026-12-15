@@ -96,7 +96,7 @@ namespace Bookmark_App.ViewModels
                 var scrapingConfig = ScrapingConfig.Load(SelectedConfigFilePath);
                 await using var browserService = new BrowserService();
                 await browserService.InitializeAsync();
-                html = await browserService.GetPageContentAsync(ScrapingUrl);
+                html = await browserService.GetPageContentAsync(ScrapingUrl, scrapingConfig);
 
                 if (html.Contains("challenge-error-text") ||
                 html.Contains("cf-challenge"))
