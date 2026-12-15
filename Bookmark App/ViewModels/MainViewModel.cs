@@ -59,7 +59,13 @@ namespace Bookmark_App.ViewModels
         public string SyncStatusText
         {
             get => _syncStatusText;
-            set => SetProperty(ref _syncStatusText, value);
+            set
+            {
+                if (SetProperty(ref _syncStatusText, value))
+                {
+                    OnPropertyChanged(nameof(SyncDisplayText));
+                }
+            }
         }
         private Brush _syncStatusColor;
         public Brush SyncStatusColor
@@ -67,6 +73,49 @@ namespace Bookmark_App.ViewModels
             get => _syncStatusColor;
             set => SetProperty(ref _syncStatusColor, value);
         }
+
+        private double? _syncDebounceProgress;
+        public double? SyncDebounceProgress
+        {
+            get => _syncDebounceProgress;
+            set => SetProperty(ref _syncDebounceProgress, value);
+        }
+
+        private readonly System.Windows.Threading.DispatcherTimer _downloadActivityTimer = new()
+        {
+            Interval = TimeSpan.FromMilliseconds(400)
+        };
+        private int _downloadDotCount = 1;
+
+        private string? _syncActivityText;
+        public string? SyncActivityText
+        {
+            get => _syncActivityText;
+            set
+            {
+                if (SetProperty(ref _syncActivityText, value))
+                {
+                    OnPropertyChanged(nameof(SyncDisplayText));
+                    if (IsTransferActivity(value))
+                    {
+                        _downloadDotCount = 1;
+                        _downloadActivityTimer.Start();
+                    }
+                    else
+                    {
+                        _downloadActivityTimer.Stop();
+                    }
+                }
+            }
+        }
+
+        private static bool IsTransferActivity(string? activity) =>
+            activity is "Downloading..." or "Uploading...";
+
+        public string SyncDisplayText => IsTransferActivity(SyncActivityText)
+            ? $"{SyncActivityText![..^3]}{new string('.', _downloadDotCount)}"
+            : SyncActivityText ?? SyncStatusText;
+
         private bool _isExitSyncViewOpen;
         public bool IsExitSyncViewOpen
         {
@@ -139,6 +188,11 @@ namespace Bookmark_App.ViewModels
             SyncStateManager.Changed += () =>
             {
                 Application.Current.Dispatcher.Invoke(UpdateSyncIndicator);
+            };
+            _downloadActivityTimer.Tick += (_, _) =>
+            {
+                _downloadDotCount = _downloadDotCount % 3 + 1;
+                OnPropertyChanged(nameof(SyncDisplayText));
             };
 
             UpdateSyncIndicator();
@@ -407,15 +461,40 @@ namespace Bookmark_App.ViewModels
             }
         }
 
+        public void ReportSyncActivity(string? activity)
+        {
+            var dispatcher = Application.Current.Dispatcher;
+            if (dispatcher.CheckAccess())
+            {
+                SyncActivityText = activity;
+            }
+            else
+            {
+                dispatcher.Invoke(() => SyncActivityText = activity);
+            }
+        }
+
         private void SetupSyncScheduler(DriveService drive)
         {
             var cloudSync = new CloudSyncService(drive);
+            cloudSync.SyncActivityChanged += ReportSyncActivity;
 
             _syncScheduler = new SyncDebounceScheduler(
                 syncActionAsync: cloudSync.UploadCurrentDbAsync,
                 debounceDelay: TimeSpan.FromSeconds(20),
                 maxWait: TimeSpan.FromMinutes(2));
-
+            _syncScheduler.DebounceProgressChanged += progress =>
+            {
+                var dispatcher = Application.Current.Dispatcher;
+                if (dispatcher.CheckAccess())
+                {
+                    SyncDebounceProgress = progress;
+                }
+                else
+                {
+                    dispatcher.Invoke(() => SyncDebounceProgress = progress);
+                }
+            };
 
             SyncCoordinator.NotifyDbChanged = _syncScheduler.NotifyDbChanged;
             SyncCoordinator.SyncNowAsync = _syncScheduler.SyncNowAsync;
@@ -460,7 +539,10 @@ namespace Bookmark_App.ViewModels
             {
                 var syncProvider = new GoogleDriveSyncProvider(_drive);
 
-                await syncProvider.DownloadManifestAsync(DbConfig.IncomingManifestFilePath);
+                await syncProvider.DownloadManifestAsync(
+                    DbConfig.IncomingManifestFilePath,
+                    activityChanged: ReportSyncActivity,
+                    activityText: "Checking for cloud updates...");
 
                 var syncManifest = await ManifestService.ReadManifestAsync(
                     DbConfig.IncomingManifestFilePath);
@@ -489,10 +571,11 @@ namespace Bookmark_App.ViewModels
                     SyncStateManager.Current.IsAutoSyncEnabled = true;
                     SyncStateManager.Save();
 
-                    SyncStatusText = "Fetching new data";
                     SyncStatusColor = Brushes.Gold;
 
-                    await syncProvider.DownloadSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
+                    await syncProvider.DownloadSnapshotAsync(
+                        DbConfig.IncomingSnapshotFilePath,
+                        activityChanged: ReportSyncActivity);
                     await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
                     state = SyncStateStore.LoadOrCreate();
                     state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
@@ -519,6 +602,10 @@ namespace Bookmark_App.ViewModels
             catch (Exception ex)
             {
                 // log/show a status, but don't hang startup
+            }
+            finally
+            {
+                ReportSyncActivity(null);
             }
         }
         private void UpdateSyncIndicator()

@@ -1,4 +1,6 @@
-﻿namespace Bookmark_App.CloudSync
+﻿using System.Diagnostics;
+
+namespace Bookmark_App.CloudSync
 {
     public sealed class SyncDebounceScheduler : IDisposable
     {
@@ -18,6 +20,8 @@
         private bool _pendingChangeWhileSyncing;
 
         private bool _disposed;
+
+        public event Action<double?>? DebounceProgressChanged;
 
         /// <summary>
         /// Exposed to allow callers to detect if a sync is currently running.
@@ -125,9 +129,21 @@
 
         private async Task DebounceTimerAsync(CancellationToken ct)
         {
+            var stopwatch = Stopwatch.StartNew();
+            var updateInterval = TimeSpan.FromMilliseconds(50);
+
             try
             {
-                await Task.Delay(_debounceDelay, ct);
+                while (stopwatch.Elapsed < _debounceDelay)
+                {
+                    var progress = stopwatch.Elapsed.TotalMilliseconds / _debounceDelay.TotalMilliseconds;
+                    DebounceProgressChanged?.Invoke(Math.Clamp(progress, 0, 1));
+
+                    var remaining = _debounceDelay - stopwatch.Elapsed;
+                    await Task.Delay(remaining < updateInterval ? remaining : updateInterval, ct);
+                }
+
+                DebounceProgressChanged?.Invoke(null);
                 await TriggerSyncAsync(CancellationToken.None);
             }
             catch (OperationCanceledException) { }
@@ -217,6 +233,8 @@
 
                 _maxWaitRunning = false;
             }
+
+            DebounceProgressChanged?.Invoke(null);
         }
 
         private void ThrowIfDisposed()

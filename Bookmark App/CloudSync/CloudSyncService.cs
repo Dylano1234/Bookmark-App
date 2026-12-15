@@ -8,6 +8,8 @@ namespace Bookmark_App.CloudSync
     {
         private readonly DriveService _drive;
 
+        public event Action<string?>? SyncActivityChanged;
+
         public CloudSyncService(DriveService drive)
         {
             _drive = drive;
@@ -17,6 +19,8 @@ namespace Bookmark_App.CloudSync
         {
             try
             {
+                SyncActivityChanged?.Invoke("Uploading...");
+
                 // 1) Create snapshot
                 await DatabaseSnapshotService.CreateSnapshotAsync(ct);
 
@@ -37,7 +41,11 @@ namespace Bookmark_App.CloudSync
 
                 // 3) Upload snapshot + manifest
                 var provider = new GoogleDriveSyncProvider(_drive);
-                await provider.UploadSnapshotAndManifestAsync(DbConfig.SnapshotPath, DbConfig.ManifestFilePath, ct);
+                await provider.UploadSnapshotAndManifestAsync(
+                    DbConfig.SnapshotPath,
+                    DbConfig.ManifestFilePath,
+                    ct,
+                    stage => SyncActivityChanged?.Invoke(stage));
 
                 // 4) Update local sync state
                 var newState = SyncStateStore.LoadOrCreate();
@@ -58,6 +66,10 @@ namespace Bookmark_App.CloudSync
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
                 System.Windows.MessageBox.Show(ex.ToString(), "Sync error");
                 throw;
+            }
+            finally
+            {
+                SyncActivityChanged?.Invoke(null);
             }
         }
 
