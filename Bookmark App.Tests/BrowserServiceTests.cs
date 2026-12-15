@@ -13,6 +13,7 @@ namespace Bookmark_App.Tests
             const string url = "https://example.com";
             const string expectedContent = "<html><body>test page</body></html>";
             var page = new Mock<IPage>();
+            page.SetupGet(p => p.Url).Returns("https://redirected.example.com/final-page");
             page.Setup(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()))
                 .ReturnsAsync(Mock.Of<IResponse>());
             List<object?[]>? readinessConditions = null;
@@ -42,6 +43,7 @@ namespace Bookmark_App.Tests
             var result = await service.GetPageContentAsync(url, config);
 
             Assert.Equal(expectedContent, result);
+            Assert.Equal("https://redirected.example.com/final-page", service.FinalUrl);
             page.Verify(p => p.GotoAsync(
                 url,
                 It.Is<PageGotoOptions>(options => options.Timeout == 10_000)), Times.Once);
@@ -65,6 +67,7 @@ namespace Bookmark_App.Tests
                     It.IsAny<object>(),
                     It.IsAny<PageWaitForFunctionOptions>()))
                 .ThrowsAsync(new PlaywrightException("Timeout 10000ms exceeded."));
+            page.Setup(p => p.ContentAsync()).ReturnsAsync("<html></html>");
 
             var browser = new Mock<IBrowserContext>();
             browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
@@ -76,7 +79,7 @@ namespace Bookmark_App.Tests
 
             Assert.Contains("configured scraping fields could not be found", exception.Message);
             Assert.Contains("website config selectors", exception.Message);
-            page.Verify(p => p.ContentAsync(), Times.Never);
+            page.Verify(p => p.ContentAsync(), Times.Once);
         }
 
         [Fact]
@@ -90,6 +93,7 @@ namespace Bookmark_App.Tests
                     It.IsAny<object>(),
                     It.IsAny<PageWaitForFunctionOptions>()))
                 .ThrowsAsync(new TimeoutException("The operation timed out."));
+            page.Setup(p => p.ContentAsync()).ReturnsAsync("<html></html>");
 
             var browser = new Mock<IBrowserContext>();
             browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
@@ -126,6 +130,35 @@ namespace Bookmark_App.Tests
             page.Verify(p => p.WaitForFunctionAsync(
                 It.IsAny<string>(), It.IsAny<object>(), It.IsAny<PageWaitForFunctionOptions>()), Times.Never);
             page.Verify(p => p.ContentAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetPageContentAsync_WhenReadinessTimesOutOnCloudflareChallenge_ThrowsActionableException()
+        {
+            var page = new Mock<IPage>();
+            page.SetupGet(p => p.Url).Returns("https://example.com");
+            page.Setup(p => p.GotoAsync(It.IsAny<string>(), It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(Mock.Of<IResponse>());
+            page.Setup(p => p.WaitForFunctionAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<object>(),
+                    It.IsAny<PageWaitForFunctionOptions>()))
+                .ThrowsAsync(new PlaywrightException("Timeout 10000ms exceeded."));
+            page.Setup(p => p.ContentAsync())
+                .ReturnsAsync("<html><div class=\"challenge-error-text\">Cloudflare challenge</div></html>");
+
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
+
+            await using var service = new BrowserService(browser.Object);
+
+            var exception = await Assert.ThrowsAsync<CloudflareChallengeException>(
+                () => service.GetPageContentAsync("https://example.com", new ScrapingConfig()));
+
+            Assert.Contains("protected by Cloudflare", exception.Message);
+            page.Verify(p => p.WaitForFunctionAsync(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<PageWaitForFunctionOptions>()), Times.Once);
+            page.Verify(p => p.ContentAsync(), Times.Once);
         }
 
         [Fact]

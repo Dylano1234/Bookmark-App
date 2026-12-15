@@ -159,6 +159,7 @@ public class ScrapingConfigTests
 
     [Theory]
     [InlineData("Season 2 Chapter 104", "104", false)]
+    [InlineData("Vol. 12 Episode 23", "23", false)]
     [InlineData("Chapter 12,5", "12.5", false)]
     [InlineData("Chapter 1,234", "1234", false)]
     [InlineData("Chapter 1.234.567", "1234567", false)]
@@ -191,5 +192,30 @@ public class ScrapingConfigTests
             expectedProgressMax is null ? null : decimal.Parse(expectedProgressMax, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
             result.ProgressMax?.ToString(CultureInfo.InvariantCulture));
         Assert.Equal(expectedChapterNumberUnparsed, result.ChapterNumberUnparsed);
+    }
+
+    [Fact]
+    public async Task ParseAsync_WhenCoverUrlIsMalformed_ReportsImageInaccessible()
+    {
+        var config = new ScrapingConfig
+        {
+            Fields = new ScrapingConfigFields
+            {
+                Image = new ScrapingFieldConfig { Selector = ".cover", Attribute = "src" }
+            }
+        };
+        var html = "<img class=\"cover\" src=\"http://[invalid\" />";
+        var parser = new HtmlParser();
+        await using var browserService = new BrowserService();
+
+        var result = await parser.ParseAsync(
+            html,
+            Array.Empty<Genre>(),
+            new Uri("https://example.com/page"),
+            browserService,
+            config);
+
+        Assert.True(result.ImageInaccessible);
+        Assert.Null(result.Item.coverImage);
     }
 }

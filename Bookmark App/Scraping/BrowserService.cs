@@ -13,6 +13,8 @@ namespace Bookmark_App.Scraping
         private IPlaywright? _playwright;
         private IBrowserContext? _browser;
 
+        public string? FinalUrl { get; private set; }
+
         public BrowserService()
         {
         }
@@ -71,6 +73,7 @@ namespace Bookmark_App.Scraping
                     (HttpStatusCode)response.Status);
             }
 
+            FinalUrl = page.Url;
             var readinessConditions = GetReadinessConditions(config);
             try
             {
@@ -100,6 +103,13 @@ namespace Bookmark_App.Scraping
                 ex is TimeoutException ||
                 ex is PlaywrightException && ex.Message.Contains("timeout", StringComparison.OrdinalIgnoreCase))
             {
+                var htmlAfterTimeout = await page.ContentAsync();
+                if (htmlAfterTimeout.Contains("challenge-error-text", StringComparison.OrdinalIgnoreCase) ||
+                    htmlAfterTimeout.Contains("cf-challenge", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new CloudflareChallengeException();
+                }
+
                 throw new TimeoutException(
                     "The configured scraping fields could not be found on this page within the time limit. Check the page URL and website config selectors.",
                     ex);
@@ -187,6 +197,14 @@ namespace Bookmark_App.Scraping
                     message.Contains("doesn't exist", StringComparison.OrdinalIgnoreCase) ||
                     message.Contains("does not exist", StringComparison.OrdinalIgnoreCase) ||
                     message.Contains("not installed", StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    public sealed class CloudflareChallengeException : InvalidOperationException
+    {
+        public CloudflareChallengeException()
+            : base("Scraping failed. The website is protected by Cloudflare.")
+        {
         }
     }
 }

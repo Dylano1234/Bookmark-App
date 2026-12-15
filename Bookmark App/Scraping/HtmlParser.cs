@@ -37,12 +37,16 @@ public class HtmlParser
         var imageInaccessible = false;
         if (!string.IsNullOrWhiteSpace(coverUrl))
         {
-            var coverUri = new Uri(pageUri, coverUrl);
             try
             {
+                var coverUri = new Uri(pageUri, coverUrl);
                 coverImage = await browserService.DownloadImageAsync(coverUri.ToString(), pageUri.ToString());
             }
-            catch (Exception ex) when (ex is HttpRequestException or PlaywrightException)
+            catch (Exception ex) when (
+                ex is UriFormatException or
+                InvalidOperationException or
+                HttpRequestException or
+                PlaywrightException)
             {
                 imageInaccessible = true;
             }
@@ -75,19 +79,26 @@ public class HtmlParser
 
         var chapterMatch = Regex.Match(
             value,
-            @"\bchapter\b[^0-9]{0,20}(?<number>[0-9]+(?:[.,][0-9]+)*)",
+            @"\b(?:chapter|episode|chapters?|episodes?|ch\.?)\b\s*[:#.-]?\s*(?<number>[0-9]+(?:[.,][0-9]+)*)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        var numberMatch = chapterMatch.Success
-            ? chapterMatch
-            : Regex.Match(value, @"[0-9]+(?:[.,][0-9]+)*", RegexOptions.CultureInvariant);
-        if (!numberMatch.Success)
+        if (chapterMatch.Success)
+        {
+            var numberText = chapterMatch.Groups["number"].Value;
+            return ParseChapterNumber(numberText);
+        }
+
+        var numberMatches = Regex.Matches(value, @"[0-9]+(?:[.,][0-9]+)*", RegexOptions.CultureInvariant);
+        if (numberMatches.Count == 0)
         {
             return null;
         }
 
-        var numberText = numberMatch.Groups["number"].Success
-            ? numberMatch.Groups["number"].Value
-            : numberMatch.Value;
+        var fallbackNumberText = numberMatches[^1].Value;
+        return ParseChapterNumber(fallbackNumberText);
+    }
+
+    private static decimal? ParseChapterNumber(string numberText)
+    {
         var lastComma = numberText.LastIndexOf(',');
         var lastPeriod = numberText.LastIndexOf('.');
         string normalizedNumber;

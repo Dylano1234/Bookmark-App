@@ -99,21 +99,23 @@ namespace Bookmark_App.ViewModels
                 await browserService.InitializeAsync();
                 html = await browserService.GetPageContentAsync(ScrapingUrl, scrapingConfig);
 
-                if (html.Contains("challenge-error-text") ||
-                html.Contains("cf-challenge"))
+                if (html.Contains("challenge-error-text", StringComparison.OrdinalIgnoreCase) ||
+                    html.Contains("cf-challenge", StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show("Scraping failed. The website is protected by Cloudflare.");
-                    return;
+                    throw new CloudflareChallengeException();
                 }
 
                 var htmlParser = new HtmlParser();
                 var existingGenres = ListItemDetailViewModel.Genres
                     .Where(genre => genre.id != -1)
                     .ToList();
+                var pageUri = Uri.TryCreate(browserService.FinalUrl, UriKind.Absolute, out var finalUri)
+                    ? finalUri
+                    : new Uri(ScrapingUrl);
                 var scrapeResult = await htmlParser.ParseAsync(
                     html,
                     existingGenres,
-                    new Uri(ScrapingUrl),
+                    pageUri,
                     browserService,
                     scrapingConfig);
                 var listItem = scrapeResult.Item;
@@ -158,6 +160,15 @@ namespace Bookmark_App.ViewModels
                 }
                 CloseScrapingView();
 
+            }
+            catch (CloudflareChallengeException ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Scraping failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
             }
             catch (TimeoutException ex)
             {
