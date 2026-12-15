@@ -100,14 +100,22 @@ namespace Bookmark_App.ViewModels
 
         public ObservableCollection<Genre> Genres { get; set; } = new ObservableCollection<Genre>();
         private MainViewModel MainViewModel;
+        public ScrapingViewModel ScrapingViewModel { get; }
         public ICommand SaveListItemCommand { get; }
         public ICommand SelectImageCommand { get; }
         public ICommand DeleteListItemCommand { get; }
         public ICommand RemoveImageCommand { get; }
         public ICommand GetImageFromClipboardCommand { get;  }
+        public ICommand OpenScrapingViewCommand { get;  }
 
         private readonly Services.ItemService _itemService;
         private readonly Services.GenreService _genreService;
+        private bool _isScrapingViewOpen;
+        public bool IsScrapingViewOpen
+        {
+            get => _isScrapingViewOpen;
+            set => SetProperty(ref _isScrapingViewOpen, value);
+        }
 
         public ListItemDetailViewModel(MainViewModel mainViewModel, ItemService itemService, GenreService genreService)
         {
@@ -118,8 +126,10 @@ namespace Bookmark_App.ViewModels
             DeleteListItemCommand = new RelayCommand(DeleteListItem);
             RemoveImageCommand = new RelayCommand(RemoveImage);
             GetImageFromClipboardCommand = new RelayCommand(GetImageFromClipboard);
+            OpenScrapingViewCommand = new RelayCommand(OpenScrapingView);
 
             MainViewModel = mainViewModel;
+            ScrapingViewModel = new ScrapingViewModel(this);
 
             LoadGenres();
         }
@@ -293,6 +303,11 @@ namespace Bookmark_App.ViewModels
             {
                 MessageBox.Show("Clipboard does not contain an image.", "No Image in Clipboard", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+        private void OpenScrapingView()
+        {
+            ScrapingViewModel.ScrapingUrl = CurrentListItem?.url ?? string.Empty;
+            IsScrapingViewOpen = true;
         }
     }
 }
