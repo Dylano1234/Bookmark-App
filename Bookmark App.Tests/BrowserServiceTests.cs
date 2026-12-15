@@ -14,19 +14,40 @@ namespace Bookmark_App.Tests
             var page = new Mock<IPage>();
             page.Setup(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()))
                 .ReturnsAsync(Mock.Of<IResponse>());
-            page.Setup(p => p.WaitForTimeoutAsync(5000)).Returns(Task.CompletedTask);
+            List<object?[]>? readinessConditions = null;
+            page.Setup(p => p.WaitForFunctionAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<object>(),
+                    It.IsAny<PageWaitForFunctionOptions>()))
+                .Callback<string, object, PageWaitForFunctionOptions>((_, argument, _) =>
+                    readinessConditions = (List<object?[]>)argument)
+                .ReturnsAsync(Mock.Of<IJSHandle>());
             page.Setup(p => p.ContentAsync()).ReturnsAsync(expectedContent);
 
+            var config = new ScrapingConfig
+            {
+                Fields = new ScrapingConfigFields
+                {
+                    Title = new ScrapingFieldConfig { Selector = ".title" },
+                    Genres = new ScrapingGenresConfig { Selector = ".genre", Mode = "multiple" }
+                }
+            };
             var browser = new Mock<IBrowserContext>();
             browser.Setup(b => b.NewPageAsync()).ReturnsAsync(page.Object);
             browser.Setup(b => b.CookiesAsync()).ReturnsAsync(Array.Empty<BrowserContextCookiesResult>());
 
             await using var service = new BrowserService(browser.Object);
 
-            var result = await service.GetPageContentAsync(url);
+            var result = await service.GetPageContentAsync(url, config);
 
             Assert.Equal(expectedContent, result);
             page.Verify(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()), Times.Once);
+            page.Verify(p => p.WaitForFunctionAsync(
+                It.Is<string>(script => script.Contains("selectors.map") && script.Contains("}).every(Boolean)")),
+                It.IsAny<object>(),
+                It.Is<PageWaitForFunctionOptions>(options => options.Timeout == 30_000)), Times.Once);
+            Assert.Equal(new object?[] { ".title", ".genre" },
+                readinessConditions!.Select(condition => condition[0]));
             page.Verify(p => p.ContentAsync(), Times.Once);
         }
 
@@ -70,7 +91,7 @@ namespace Bookmark_App.Tests
             var service = new BrowserService();
 
             var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => service.GetPageContentAsync("https://example.com"));
+                () => service.GetPageContentAsync("https://example.com", new ScrapingConfig()));
 
             Assert.Equal("BrowserService has not been initialized.", exception.Message);
         }
