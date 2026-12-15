@@ -67,6 +67,14 @@ namespace Bookmark_App.ViewModels
             get => _syncStatusColor;
             set => SetProperty(ref _syncStatusColor, value);
         }
+
+        private double? _syncDebounceProgress;
+        public double? SyncDebounceProgress
+        {
+            get => _syncDebounceProgress;
+            set => SetProperty(ref _syncDebounceProgress, value);
+        }
+
         private bool _isExitSyncViewOpen;
         public bool IsExitSyncViewOpen
         {
@@ -415,7 +423,18 @@ namespace Bookmark_App.ViewModels
                 syncActionAsync: cloudSync.UploadCurrentDbAsync,
                 debounceDelay: TimeSpan.FromSeconds(20),
                 maxWait: TimeSpan.FromMinutes(2));
-
+            _syncScheduler.DebounceProgressChanged += progress =>
+            {
+                var dispatcher = Application.Current.Dispatcher;
+                if (dispatcher.CheckAccess())
+                {
+                    SyncDebounceProgress = progress;
+                }
+                else
+                {
+                    dispatcher.Invoke(() => SyncDebounceProgress = progress);
+                }
+            };
 
             SyncCoordinator.NotifyDbChanged = _syncScheduler.NotifyDbChanged;
             SyncCoordinator.SyncNowAsync = _syncScheduler.SyncNowAsync;
