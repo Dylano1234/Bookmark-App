@@ -74,15 +74,24 @@ namespace Bookmark_App.ViewModels
             SyncStateManager.Save();
 
             GoogleDriveSyncProvider syncProvider = new GoogleDriveSyncProvider(MainViewModel._drive);
-            await syncProvider.DownloadSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
-            await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
-            var syncManifest = await ManifestService.ReadManifestAsync(
-                   DbConfig.IncomingManifestFilePath);
-            var state = SyncStateStore.LoadOrCreate();
-            state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
-            state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;
-            SyncStateStore.Save(state);
-            SyncStateManager.Reload();
+            try
+            {
+                await syncProvider.DownloadSnapshotAsync(
+                    DbConfig.IncomingSnapshotFilePath,
+                    activityChanged: MainViewModel.ReportSyncActivity);
+                await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
+                var syncManifest = await ManifestService.ReadManifestAsync(
+                       DbConfig.IncomingManifestFilePath);
+                var state = SyncStateStore.LoadOrCreate();
+                state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
+                state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;
+                SyncStateStore.Save(state);
+                SyncStateManager.Reload();
+            }
+            finally
+            {
+                MainViewModel.ReportSyncActivity(null);
+            }
             MainViewModel.LoadLists();
             if (MainViewModel.CurrentViewModel is HomeViewModel HomeVM)
             {

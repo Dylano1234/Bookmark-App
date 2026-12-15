@@ -23,7 +23,8 @@ namespace Bookmark_App.CloudSync
         public async Task UploadSnapshotAndManifestAsync(
             string localSnapshotPath,
             string localManifestPath,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            Action<string>? activityChanged = null)
         {
 
             await _syncMutex.WaitAsync(ct);
@@ -43,6 +44,8 @@ namespace Bookmark_App.CloudSync
                     desiredName: Path.GetFileName(localSnapshotPath),
                     mimeType: "application/octet-stream",
                     localPath: localSnapshotPath,
+                    stage: "Uploading...",
+                    activityChanged: activityChanged,
                     ct: ct);
 
                 // Upload/update manifest
@@ -52,6 +55,8 @@ namespace Bookmark_App.CloudSync
                     desiredName: Path.GetFileName(localManifestPath),
                     mimeType: "application/json",
                     localPath: localManifestPath,
+                    stage: "Uploading...",
+                    activityChanged: activityChanged,
                     ct: ct);
                 state.IsLocalDirty = false;
                 SyncStateStore.Save(state);
@@ -93,8 +98,13 @@ namespace Bookmark_App.CloudSync
         /// Downloads manifest only (small) to destination path.
         /// Returns the Drive file metadata (incl. modifiedTime) if available.
         /// </summary>
-        public async Task<DriveFile?> DownloadManifestAsync(string destinationPath, CancellationToken ct = default)
+        public async Task<DriveFile?> DownloadManifestAsync(
+            string destinationPath,
+            CancellationToken ct = default,
+            Action<string>? activityChanged = null,
+            string activityText = "Downloading...")
         {
+            activityChanged?.Invoke(activityText);
             var state = SyncStateStore.LoadOrCreate();
             if (string.IsNullOrWhiteSpace(state.DriveManifestFileId))
             {
@@ -108,15 +118,24 @@ namespace Bookmark_App.CloudSync
                 SyncStateStore.Save(state);
             }
 
-            return await DownloadFileByIdAsync(state.DriveManifestFileId!, destinationPath, ct);
+            return await DownloadFileByIdAsync(
+                state.DriveManifestFileId!,
+                destinationPath,
+                ct,
+                activityChanged,
+                activityText);
         }
 
         /// <summary>
         /// Downloads snapshot (big) to destination path.
         /// Returns the Drive file metadata (incl. modifiedTime) if available.
         /// </summary>
-        public async Task<DriveFile?> DownloadSnapshotAsync(string destinationPath, CancellationToken ct = default)
+        public async Task<DriveFile?> DownloadSnapshotAsync(
+            string destinationPath,
+            CancellationToken ct = default,
+            Action<string>? activityChanged = null)
         {
+            activityChanged?.Invoke("Downloading...");
             var state = SyncStateStore.LoadOrCreate();
             if (string.IsNullOrWhiteSpace(state.DriveSnapshotFileId))
             {
@@ -130,7 +149,12 @@ namespace Bookmark_App.CloudSync
                 SyncStateStore.Save(state);
             }
 
-            return await DownloadFileByIdAsync(state.DriveSnapshotFileId!, destinationPath, ct);
+            return await DownloadFileByIdAsync(
+                state.DriveSnapshotFileId!,
+                destinationPath,
+                ct,
+                activityChanged,
+                "Downloading...");
         }
 
         // ---------- Helpers ----------
@@ -168,6 +192,8 @@ namespace Bookmark_App.CloudSync
             string desiredName,
             string mimeType,
             string localPath,
+            string stage,
+            Action<string>? activityChanged,
             CancellationToken ct)
         {
             try
@@ -179,6 +205,7 @@ namespace Bookmark_App.CloudSync
                 }
 
                 await using var stream = await OpenReadWithRetryAsync(localPath, ct);
+                activityChanged?.Invoke(stage);
 
                 if (string.IsNullOrWhiteSpace(driveFileId))
                 {
@@ -271,7 +298,12 @@ namespace Bookmark_App.CloudSync
             return result.Files?.FirstOrDefault()?.Id;
         }
 
-        private async Task<DriveFile?> DownloadFileByIdAsync(string fileId, string destinationPath, CancellationToken ct)
+        private async Task<DriveFile?> DownloadFileByIdAsync(
+            string fileId,
+            string destinationPath,
+            CancellationToken ct,
+            Action<string>? activityChanged,
+            string activityText)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
 
