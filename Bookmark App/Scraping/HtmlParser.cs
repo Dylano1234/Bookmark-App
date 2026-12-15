@@ -14,7 +14,7 @@ namespace Bookmark_App.Scraping;
 
 public class HtmlParser
 {
-    public async Task<(ListItem Item, bool ImageInaccessible)> ParseAsync(
+    public async Task<(ListItem Item, bool ImageInaccessible, decimal? ProgressMax, bool ChapterNumberUnparsed)> ParseAsync(
         string html,
         IEnumerable<Genre> existingGenres,
         Uri pageUri,
@@ -56,17 +56,73 @@ public class HtmlParser
         };
 
         var latestChapter = GetFieldValue(document, config.Fields.LatestChapter);
-        if (!string.IsNullOrWhiteSpace(latestChapter))
+        var progressMax = TryGetLatestChapter(latestChapter);
+        var chapterNumberUnparsed = !string.IsNullOrWhiteSpace(latestChapter) && !progressMax.HasValue;
+        if (progressMax.HasValue)
         {
-            var numberMatch = Regex.Match(latestChapter, @"\d+(?:[.,]\d+)?");
-            if (numberMatch.Success)
-            {
-                var numberText = numberMatch.Value.Replace(',', '.');
-                item.progressMax = decimal.Parse(numberText, CultureInfo.InvariantCulture);
-            }
+            item.progressMax = progressMax.Value;
         }
 
-        return (item, imageInaccessible);
+        return (item, imageInaccessible, progressMax, chapterNumberUnparsed);
+    }
+
+    private static decimal? TryGetLatestChapter(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var chapterMatch = Regex.Match(
+            value,
+            @"\bchapter\b[^0-9]{0,20}(?<number>[0-9]+(?:[.,][0-9]+)*)",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var numberMatch = chapterMatch.Success
+            ? chapterMatch
+            : Regex.Match(value, @"[0-9]+(?:[.,][0-9]+)*", RegexOptions.CultureInvariant);
+        if (!numberMatch.Success)
+        {
+            return null;
+        }
+
+        var numberText = numberMatch.Groups["number"].Success
+            ? numberMatch.Groups["number"].Value
+            : numberMatch.Value;
+        var lastComma = numberText.LastIndexOf(',');
+        var lastPeriod = numberText.LastIndexOf('.');
+        string normalizedNumber;
+
+        if (lastComma >= 0 && lastPeriod >= 0)
+        {
+            var decimalSeparator = Math.Max(lastComma, lastPeriod);
+            var integerPart = Regex.Replace(numberText[..decimalSeparator], "[^0-9]", string.Empty);
+            var fractionalPart = Regex.Replace(numberText[(decimalSeparator + 1)..], "[^0-9]", string.Empty);
+            normalizedNumber = $"{integerPart}.{fractionalPart}";
+        }
+        else if (lastComma >= 0)
+        {
+            var trailingDigits = numberText.Length - lastComma - 1;
+            normalizedNumber = trailingDigits == 3 || numberText.Count(character => character == ',') > 1
+                ? numberText.Replace(",", string.Empty, StringComparison.Ordinal)
+                : numberText.Replace(',', '.');
+        }
+        else if (numberText.Count(character => character == '.') > 1 &&
+                 numberText.Split('.').Skip(1).All(group => group.Length == 3))
+        {
+            normalizedNumber = numberText.Replace(".", string.Empty, StringComparison.Ordinal);
+        }
+        else
+        {
+            normalizedNumber = numberText;
+        }
+
+        return decimal.TryParse(
+            normalizedNumber,
+            NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture,
+            out var chapterNumber) && chapterNumber >= 0
+            ? chapterNumber
+            : null;
     }
 
     private static string? NormalizeWhitespace(string? value)

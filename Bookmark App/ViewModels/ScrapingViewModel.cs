@@ -91,6 +91,7 @@ namespace Bookmark_App.ViewModels
         {
             string html;
             var imageInaccessible = false;
+            var chapterNumberUnparsed = false;
             try
             {
                 var scrapingConfig = ScrapingConfig.Load(SelectedConfigFilePath);
@@ -117,29 +118,44 @@ namespace Bookmark_App.ViewModels
                     scrapingConfig);
                 var listItem = scrapeResult.Item;
                 imageInaccessible = scrapeResult.ImageInaccessible;
+                chapterNumberUnparsed = scrapeResult.ChapterNumberUnparsed;
 
                 if (ListItemDetailViewModel.CurrentListItem == null)
                 {
                     throw new InvalidOperationException("No item is selected to receive scraped data.");
                 }
 
-                ListItemDetailViewModel.CurrentListItem.title = listItem.title;
-                ListItemDetailViewModel.CurrentListItem.progressMax = listItem.progressMax;
-                ListItemDetailViewModel.CurrentListItem.url = ScrapingUrl;
-                ListItemDetailViewModel.CurrentListItem.coverImage = listItem.coverImage;
-
-                ListItemDetailViewModel.CurrentListItem.genres.Clear();
-                foreach (var genre in listItem.genres)
+                if (!string.IsNullOrWhiteSpace(listItem.title))
                 {
-                    ListItemDetailViewModel.CurrentListItem.genres.Add(genre);
+                    ListItemDetailViewModel.CurrentListItem.title = listItem.title;
                 }
 
-                ListItemDetailViewModel.Genre1 = listItem.genres.Count > 0 ? listItem.genres[0] : null;
-                ListItemDetailViewModel.Genre2 = listItem.genres.Count > 1 ? listItem.genres[1] : null;
-                ListItemDetailViewModel.Genre3 = listItem.genres.Count > 2 ? listItem.genres[2] : null;
-                ListItemDetailViewModel.Genre4 = listItem.genres.Count > 3 ? listItem.genres[3] : null;
-                ListItemDetailViewModel.Genre5 = listItem.genres.Count > 4 ? listItem.genres[4] : null;
-                ListItemDetailViewModel.Genre6 = listItem.genres.Count > 5 ? listItem.genres[5] : null;
+                if (scrapeResult.ProgressMax.HasValue)
+                {
+                    ListItemDetailViewModel.CurrentListItem.progressMax = scrapeResult.ProgressMax.Value;
+                }
+
+                ListItemDetailViewModel.CurrentListItem.url = ScrapingUrl;
+                if (listItem.coverImage is { Length: > 0 })
+                {
+                    ListItemDetailViewModel.CurrentListItem.coverImage = listItem.coverImage;
+                }
+
+                if (listItem.genres.Count > 0)
+                {
+                    ListItemDetailViewModel.CurrentListItem.genres.Clear();
+                    foreach (var genre in listItem.genres)
+                    {
+                        ListItemDetailViewModel.CurrentListItem.genres.Add(genre);
+                    }
+
+                    ListItemDetailViewModel.Genre1 = listItem.genres[0];
+                    ListItemDetailViewModel.Genre2 = listItem.genres.Count > 1 ? listItem.genres[1] : null;
+                    ListItemDetailViewModel.Genre3 = listItem.genres.Count > 2 ? listItem.genres[2] : null;
+                    ListItemDetailViewModel.Genre4 = listItem.genres.Count > 3 ? listItem.genres[3] : null;
+                    ListItemDetailViewModel.Genre5 = listItem.genres.Count > 4 ? listItem.genres[4] : null;
+                    ListItemDetailViewModel.Genre6 = listItem.genres.Count > 5 ? listItem.genres[5] : null;
+                }
                 CloseScrapingView();
 
             }
@@ -153,11 +169,22 @@ namespace Bookmark_App.ViewModels
                 return;
             }
 
+            var warnings = new List<string>();
             if (imageInaccessible)
             {
+                warnings.Add("The cover image could not be accessed. The item was scraped without a cover image.");
+            }
+
+            if (chapterNumberUnparsed)
+            {
+                warnings.Add("The latest chapter number could not be parsed. The existing chapter progress was left unchanged.");
+            }
+
+            if (warnings.Count > 0)
+            {
                 MessageBox.Show(
-                    "Scraping completed, but the cover image could not be accessed. The item was scraped without a cover image.",
-                    "Image unavailable",
+                    $"Scraping completed with the following issues:{Environment.NewLine}{Environment.NewLine}{string.Join(Environment.NewLine, warnings)}",
+                    "Scraping completed with warnings",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }

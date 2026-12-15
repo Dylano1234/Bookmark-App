@@ -1,6 +1,7 @@
 using Bookmark_App.Scraping;
 using Microsoft.Playwright;
 using Moq;
+using System.Net;
 
 namespace Bookmark_App.Tests
 {
@@ -41,14 +42,40 @@ namespace Bookmark_App.Tests
             var result = await service.GetPageContentAsync(url, config);
 
             Assert.Equal(expectedContent, result);
-            page.Verify(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()), Times.Once);
+            page.Verify(p => p.GotoAsync(
+                url,
+                It.Is<PageGotoOptions>(options => options.Timeout == 10_000)), Times.Once);
             page.Verify(p => p.WaitForFunctionAsync(
                 It.Is<string>(script => script.Contains("selectors.map") && script.Contains("}).every(Boolean)")),
                 It.IsAny<object>(),
-                It.Is<PageWaitForFunctionOptions>(options => options.Timeout == 30_000)), Times.Once);
+                It.Is<PageWaitForFunctionOptions>(options => options.Timeout == 5_000)), Times.Once);
             Assert.Equal(new object?[] { ".title", ".genre" },
                 readinessConditions!.Select(condition => condition[0]));
             page.Verify(p => p.ContentAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPageContentAsync_WhenHttpErrorResponse_ThrowsWithoutWaitingForReadiness()
+        {
+            const string url = "https://example.com/missing";
+            var response = new Mock<IResponse>();
+            response.SetupGet(result => result.Status).Returns(404);
+
+            var page = new Mock<IPage>();
+            page.Setup(p => p.GotoAsync(url, It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(response.Object);
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
+
+            await using var service = new BrowserService(browser.Object);
+
+            var exception = await Assert.ThrowsAsync<HttpRequestException>(
+                () => service.GetPageContentAsync(url, new ScrapingConfig()));
+
+            Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
+            page.Verify(p => p.WaitForFunctionAsync(
+                It.IsAny<string>(), It.IsAny<object>(), It.IsAny<PageWaitForFunctionOptions>()), Times.Never);
+            page.Verify(p => p.ContentAsync(), Times.Never);
         }
 
         [Fact]

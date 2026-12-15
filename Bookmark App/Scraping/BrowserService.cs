@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Windows;
 using Bookmark_App.DataAccess;
 
 namespace Bookmark_App.Scraping
@@ -43,14 +42,10 @@ namespace Bookmark_App.Scraping
             }
             catch (PlaywrightException ex) when (IsChromeNotInstalled(ex))
             {
-                MessageBox.Show(
+                throw new InvalidOperationException(
                     "Google Chrome is not installed or could not be found. Install Chrome, then try scraping again.",
-                    "Chrome required",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
+                    ex);
             }
-            
         }
 
         public async Task<string> GetPageContentAsync(string url, ScrapingConfig config)
@@ -62,11 +57,19 @@ namespace Bookmark_App.Scraping
 
             var page = await _browser.NewPageAsync();
 
-            await page.GotoAsync(url, new PageGotoOptions
+            var response = await page.GotoAsync(url, new PageGotoOptions
             {
                 WaitUntil = WaitUntilState.DOMContentLoaded,
-                Timeout = 30_000
+                Timeout = 10_000
             });
+
+            if (response?.Status >= 400)
+            {
+                throw new HttpRequestException(
+                    $"Page navigation failed: HTTP {response.Status}",
+                    null,
+                    (HttpStatusCode)response.Status);
+            }
 
             var readinessConditions = GetReadinessConditions(config);
             await page.WaitForFunctionAsync(
@@ -89,7 +92,7 @@ namespace Bookmark_App.Scraping
                 "return ready; " +
                 "}",
                 readinessConditions,
-                new PageWaitForFunctionOptions { Timeout = 30_000 });
+                new PageWaitForFunctionOptions { Timeout = 5_000 });
 
             return await page.ContentAsync();
         }

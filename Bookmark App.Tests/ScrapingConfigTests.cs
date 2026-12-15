@@ -1,5 +1,6 @@
 using Bookmark_App.Models;
 using Bookmark_App.Scraping;
+using System.Globalization;
 
 namespace Bookmark_App.Tests;
 
@@ -154,5 +155,41 @@ public class ScrapingConfigTests
         {
             File.Delete(configPath);
         }
+    }
+
+    [Theory]
+    [InlineData("Season 2 Chapter 104", "104", false)]
+    [InlineData("Chapter 12,5", "12.5", false)]
+    [InlineData("Chapter 1,234", "1234", false)]
+    [InlineData("Chapter 1.234.567", "1234567", false)]
+    [InlineData("Chapter 999999999999999999999999999999999", null, true)]
+    [InlineData("No chapter listed", null, true)]
+    public async Task ParseAsync_HandlesChapterNumberFormatsSafely(
+        string chapterText,
+        string? expectedProgressMax,
+        bool expectedChapterNumberUnparsed)
+    {
+        var config = new ScrapingConfig
+        {
+            Fields = new ScrapingConfigFields
+            {
+                LatestChapter = new ScrapingFieldConfig { Selector = ".chapter" }
+            }
+        };
+        var html = $"<span class=\"chapter\">{chapterText}</span>";
+        var parser = new HtmlParser();
+        await using var browserService = new BrowserService();
+
+        var result = await parser.ParseAsync(
+            html,
+            Array.Empty<Genre>(),
+            new Uri("https://example.com"),
+            browserService,
+            config);
+
+        Assert.Equal(
+            expectedProgressMax is null ? null : decimal.Parse(expectedProgressMax, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
+            result.ProgressMax?.ToString(CultureInfo.InvariantCulture));
+        Assert.Equal(expectedChapterNumberUnparsed, result.ChapterNumberUnparsed);
     }
 }
