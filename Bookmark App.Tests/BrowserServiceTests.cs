@@ -48,10 +48,60 @@ namespace Bookmark_App.Tests
             page.Verify(p => p.WaitForFunctionAsync(
                 It.Is<string>(script => script.Contains("selectors.map") && script.Contains("}).every(Boolean)")),
                 It.IsAny<object>(),
-                It.Is<PageWaitForFunctionOptions>(options => options.Timeout == 5_000)), Times.Once);
+                It.Is<PageWaitForFunctionOptions>(options => options.Timeout == 10_000)), Times.Once);
             Assert.Equal(new object?[] { ".title", ".genre" },
                 readinessConditions!.Select(condition => condition[0]));
             page.Verify(p => p.ContentAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPageContentAsync_WhenReadinessTimesOut_ThrowsActionableTimeoutException()
+        {
+            var page = new Mock<IPage>();
+            page.Setup(p => p.GotoAsync(It.IsAny<string>(), It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(Mock.Of<IResponse>());
+            page.Setup(p => p.WaitForFunctionAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<object>(),
+                    It.IsAny<PageWaitForFunctionOptions>()))
+                .ThrowsAsync(new PlaywrightException("Timeout 10000ms exceeded."));
+
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
+
+            await using var service = new BrowserService(browser.Object);
+
+            var exception = await Assert.ThrowsAsync<TimeoutException>(
+                () => service.GetPageContentAsync("https://example.com", new ScrapingConfig()));
+
+            Assert.Contains("configured scraping fields could not be found", exception.Message);
+            Assert.Contains("website config selectors", exception.Message);
+            page.Verify(p => p.ContentAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetPageContentAsync_WhenStandardReadinessTimeout_ThrowsActionableTimeoutException()
+        {
+            var page = new Mock<IPage>();
+            page.Setup(p => p.GotoAsync(It.IsAny<string>(), It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(Mock.Of<IResponse>());
+            page.Setup(p => p.WaitForFunctionAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<object>(),
+                    It.IsAny<PageWaitForFunctionOptions>()))
+                .ThrowsAsync(new TimeoutException("The operation timed out."));
+
+            var browser = new Mock<IBrowserContext>();
+            browser.Setup(context => context.NewPageAsync()).ReturnsAsync(page.Object);
+
+            await using var service = new BrowserService(browser.Object);
+
+            var exception = await Assert.ThrowsAsync<TimeoutException>(
+                () => service.GetPageContentAsync("https://example.com", new ScrapingConfig()));
+
+            Assert.Contains("configured scraping fields could not be found", exception.Message);
+            Assert.Contains("website config selectors", exception.Message);
+            Assert.IsType<TimeoutException>(exception.InnerException);
         }
 
         [Fact]

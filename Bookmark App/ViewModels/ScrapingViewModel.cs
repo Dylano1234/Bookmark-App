@@ -159,6 +159,15 @@ namespace Bookmark_App.ViewModels
                 CloseScrapingView();
 
             }
+            catch (TimeoutException ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Scraping fields not found",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
             catch (Exception ex)
             {
                 MessageBox.Show(

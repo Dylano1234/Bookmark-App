@@ -72,27 +72,38 @@ namespace Bookmark_App.Scraping
             }
 
             var readinessConditions = GetReadinessConditions(config);
-            await page.WaitForFunctionAsync(
-                "selectors => { " +
-                "const stateKey = '__bookmarkAppScrapingReadiness'; " +
-                "const states = window[stateKey] || (window[stateKey] = selectors.map(() => ({ count: -1, stableSince: 0 }))); " +
-                "const now = Date.now(); " +
-                "const ready = selectors.map(([selector, attribute], index) => { " +
-                "const elements = document.querySelectorAll(selector); " +
-                "const populatedCount = Array.from(elements).filter(element => { " +
-                "const value = attribute === null ? element.textContent : element.getAttribute(attribute); " +
-                "return typeof value === 'string' && value.trim().length > 0; " +
-                "}).length; " +
-                "const state = states[index]; " +
-                "if (populatedCount === 0) { state.count = 0; state.stableSince = 0; return false; } " +
-                "if (state.count !== populatedCount || state.stableSince === 0) { state.count = populatedCount; state.stableSince = now; return false; } " +
-                "return now - state.stableSince >= 500; " +
-                "}).every(Boolean); " +
-                "if (ready) delete window[stateKey]; " +
-                "return ready; " +
-                "}",
-                readinessConditions,
-                new PageWaitForFunctionOptions { Timeout = 5_000 });
+            try
+            {
+                await page.WaitForFunctionAsync(
+                    "selectors => { " +
+                    "const stateKey = '__bookmarkAppScrapingReadiness'; " +
+                    "const states = window[stateKey] || (window[stateKey] = selectors.map(() => ({ count: -1, stableSince: 0 }))); " +
+                    "const now = Date.now(); " +
+                    "const ready = selectors.map(([selector, attribute], index) => { " +
+                    "const elements = document.querySelectorAll(selector); " +
+                    "const populatedCount = Array.from(elements).filter(element => { " +
+                    "const value = attribute === null ? element.textContent : element.getAttribute(attribute); " +
+                    "return typeof value === 'string' && value.trim().length > 0; " +
+                    "}).length; " +
+                    "const state = states[index]; " +
+                    "if (populatedCount === 0) { state.count = 0; state.stableSince = 0; return false; } " +
+                    "if (state.count !== populatedCount || state.stableSince === 0) { state.count = populatedCount; state.stableSince = now; return false; } " +
+                    "return now - state.stableSince >= 500; " +
+                    "}).every(Boolean); " +
+                    "if (ready) delete window[stateKey]; " +
+                    "return ready; " +
+                    "}",
+                    readinessConditions,
+                    new PageWaitForFunctionOptions { Timeout = 10_000 });
+            }
+            catch (Exception ex) when (
+                ex is TimeoutException ||
+                ex is PlaywrightException && ex.Message.Contains("timeout", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new TimeoutException(
+                    "The configured scraping fields could not be found on this page within the time limit. Check the page URL and website config selectors.",
+                    ex);
+            }
 
             return await page.ContentAsync();
         }
