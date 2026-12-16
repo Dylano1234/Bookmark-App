@@ -13,6 +13,7 @@ namespace Bookmark_App.CloudSync
 
         private CancellationTokenSource? _debounceCts;
         private CancellationTokenSource? _maxWaitCts;
+        private Stopwatch? _maxWaitStopwatch;
         private Task? _currentSyncTask;
 
         private bool _maxWaitRunning;
@@ -80,6 +81,7 @@ namespace Bookmark_App.CloudSync
                     _maxWaitCts?.Cancel();
                     _maxWaitCts?.Dispose();
                     _maxWaitCts = new CancellationTokenSource();
+                    _maxWaitStopwatch = Stopwatch.StartNew();
                     maxWaitLocalToStart = _maxWaitCts;
                 }
             }
@@ -136,11 +138,24 @@ namespace Bookmark_App.CloudSync
             {
                 while (stopwatch.Elapsed < _debounceDelay)
                 {
-                    var progress = stopwatch.Elapsed.TotalMilliseconds / _debounceDelay.TotalMilliseconds;
+                    var remaining = _debounceDelay - stopwatch.Elapsed;
+                    lock (_gate)
+                    {
+                        if (_maxWaitStopwatch is not null)
+                        {
+                            var maxWaitRemaining = _maxWait - _maxWaitStopwatch.Elapsed;
+                            if (maxWaitRemaining < remaining)
+                            {
+                                remaining = maxWaitRemaining;
+                            }
+                        }
+                    }
+
+                    var progress = 1 - remaining.TotalMilliseconds / _debounceDelay.TotalMilliseconds;
                     DebounceProgressChanged?.Invoke(Math.Clamp(progress, 0, 1));
 
-                    var remaining = _debounceDelay - stopwatch.Elapsed;
-                    await Task.Delay(remaining < updateInterval ? remaining : updateInterval, ct);
+                    var debounceRemaining = _debounceDelay - stopwatch.Elapsed;
+                    await Task.Delay(debounceRemaining < updateInterval ? debounceRemaining : updateInterval, ct);
                 }
 
                 DebounceProgressChanged?.Invoke(null);
@@ -230,6 +245,7 @@ namespace Bookmark_App.CloudSync
                 _maxWaitCts?.Cancel();
                 _maxWaitCts?.Dispose();
                 _maxWaitCts = null;
+                _maxWaitStopwatch = null;
 
                 _maxWaitRunning = false;
             }
