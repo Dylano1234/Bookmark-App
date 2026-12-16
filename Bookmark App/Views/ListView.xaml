@@ -170,73 +170,71 @@
                             ToolTip="Add new item to the list">
                     </Button>
                 </Viewbox>
-                <Viewbox Grid.Column="1" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ComboBox Width="120"
-                              Height="30"
-                              Style="{StaticResource FlatComboBox}"
-                              Margin="0,0,10,5"
-                              VerticalAlignment="Center"
-                              HorizontalAlignment="Right"
-                              FontSize="10"
-                              SelectedItem="{Binding SelectedGenreSortOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              ItemsSource="{Binding Genres}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding name}"  
-                                           FontSize="16" 
-                                           Padding="4"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </Viewbox>
-                <Viewbox Grid.Column="2" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ComboBox Width="180"
-                              Height="30"
-                              Style="{StaticResource FlatComboBox}"
-                              Margin="10,0,10,5"
-                              VerticalAlignment="Center"
-                              HorizontalAlignment="Right"
-                              FontSize="10"
-                              SelectedItem="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              ItemsSource="{Binding SortingOptions}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}"  
-                                           FontSize="16" 
-                                           Padding="4"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </Viewbox>
-                <Viewbox Grid.Column="3" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Grid>
-                        <TextBox x:Name="FilterTextBox" Width="150"
-                                 Height="30"
-                                 Margin="10,0,20,5"
-                                 VerticalAlignment="Center"
-                                 HorizontalAlignment="Right"
-                                 FontSize="16"
-                                 Foreground="White"
-                                 Background="#3A3A3A"
-                                 BorderBrush="#707070"
-                                 Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                        </TextBox>
-                        <TextBlock Text="Search by Title"
-                                   Foreground="Gray"
-                                   Margin="15,5,20,5"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=FilterTextBox}" Value="">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
+                <Viewbox Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox Width="120"
+                                  Height="30"
+                                  Style="{StaticResource FlatComboBox}"
+                                  Margin="0,0,10,5"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Right"
+                                  FontSize="10"
+                                  SelectedItem="{Binding SelectedGenreSortOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  ItemsSource="{Binding Genres}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding name}"  
+                                               FontSize="16" 
+                                               Padding="4"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Width="180"
+                                  Height="30"
+                                  Style="{StaticResource FlatComboBox}"
+                                  Margin="10,0,10,5"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Right"
+                                  FontSize="10"
+                                  SelectedItem="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  ItemsSource="{Binding SortingOptions}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"  
+                                               FontSize="16" 
+                                               Padding="4"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Grid>
+                            <TextBox x:Name="FilterTextBox" Width="150"
+                                     Height="30"
+                                     Margin="10,0,20,5"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Right"
+                                     FontSize="16"
+                                     Foreground="White"
+                                     Background="#3A3A3A"
+                                     BorderBrush="#707070"
+                                     Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            </TextBox>
+                            <TextBlock Text="Search by Title"
+                                       Foreground="Gray"
+                                       Margin="15,5,20,5"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=FilterTextBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </StackPanel>
                 </Viewbox>
             </Grid>
         </Border>
