@@ -111,14 +111,14 @@
                                             HorizontalAlignment="Left"
                                             Command="{Binding OpenCreateListCommand}"
                                             CommandParameter="{StaticResource TrueValue}">
-                            <Path Data="M1,6 L11,6 M6,1 L6,11"
+                            <Path Data="M0,6 L12,6 M6,0 L6,12"
                                   Width="8"
                                   Height="8"
                                   Stretch="Uniform"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.25"
-                                  StrokeStartLineCap="Round"
-                                  StrokeEndLineCap="Round"/>
+                                  StrokeStartLineCap="Flat"
+                                  StrokeEndLineCap="Flat"/>
                         </Button>
                         <Button Style="{DynamicResource ButtonStyleDummy}" Background="#222"
                                             BorderBrush="#222"

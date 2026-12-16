@@ -265,14 +265,14 @@
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,0,8'}">
-                        <Path Data="M1,6 L11,6 M6,1 L6,11"
+                        <Path Data="M0,6 L12,6 M6,0 L6,12"
                               Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                               Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                               Stretch="Uniform"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"
-                              StrokeStartLineCap="Round"
-                              StrokeEndLineCap="Round"/>
+                              StrokeStartLineCap="Flat"
+                              StrokeEndLineCap="Flat"/>
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="24"
