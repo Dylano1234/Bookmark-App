@@ -36,7 +36,7 @@
         <DataTemplate x:Key="StatusButtonContentTemplate">
             <TextBlock Text="{Binding}"
                        Foreground="White"
-                       FontSize="20"
+                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=20}"
                        TextWrapping="NoWrap"
                        TextTrimming="CharacterEllipsis"
                        HorizontalAlignment="Stretch"
@@ -126,8 +126,8 @@
             <RowDefinition Height="20*" 
                        MinHeight="60"/>
             <RowDefinition Height="6.8*" 
-                             MinHeight="40"
-                             MaxHeight="40"/>
+                             MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
+                             MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"/>
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
@@ -240,7 +240,7 @@
                 </Viewbox>
             </Grid>
         </Border>
-        <Border Grid.Row="1" MinHeight="40" VerticalAlignment="Stretch">
+        <Border Grid.Row="1" VerticalAlignment="Stretch">
             <Grid VerticalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>

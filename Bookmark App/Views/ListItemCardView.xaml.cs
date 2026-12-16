@@ -23,7 +23,16 @@ namespace Bookmark_App.Views
 
         private void ListItemCardView_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            CardSurface.Width = Math.Max(900, e.NewSize.Width - CardScaleViewbox.Margin.Left - CardScaleViewbox.Margin.Right);
+            var margin = CardSurface.Margin;
+            var logicalHeight = CardSurface.Height + margin.Top + margin.Bottom;
+            if (e.NewSize.Height <= 0 || logicalHeight <= 0)
+            {
+                return;
+            }
+
+            var scale = e.NewSize.Height / logicalHeight;
+            var widthAtCurrentScale = e.NewSize.Width / scale - margin.Left - margin.Right;
+            CardSurface.Width = Math.Max(900, widthAtCurrentScale);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

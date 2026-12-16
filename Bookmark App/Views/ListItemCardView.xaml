@@ -6,16 +6,16 @@
              xmlns:m="clr-namespace:Bookmark_App.Models"
              xmlns:local="clr-namespace:Bookmark_App.Views" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListViewModel}"
              mc:Ignorable="d"
-             MaxHeight="131"
+             MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=137}"
              HorizontalAlignment="Stretch"
              SizeChanged="ListItemCardView_SizeChanged">
              <Viewbox x:Name="CardScaleViewbox"
                       Stretch="Uniform"
                       StretchDirection="DownOnly"
-                      HorizontalAlignment="Stretch"
-                      Margin="4">
+                      HorizontalAlignment="Stretch">
                  <Border x:Name="CardSurface"
-                         Height="123"
+                         Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=129}"
+                         Margin="4"
                          CornerRadius="18"
                          Background="#292929"
                          Padding="4">
@@ -109,16 +109,16 @@
                     <TextBlock x:Name="TitleTextBlock"
                                Text="{Binding title}"
                                FontWeight="Bold"
-                               FontSize="24"
+                               FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=24}"
                                Foreground="White"
                                TextWrapping="Wrap"
                                TextTrimming="CharacterEllipsis"
                                TextAlignment="Left"
                                HorizontalAlignment="Left"
                                Margin="0,0,24,0"
-                               LineHeight="26"
+                               LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=26}"
                                LineStackingStrategy="BlockLineHeight"
-                               MaxHeight="52"
+                               MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=52}"
                                ToolTip="{Binding title}"/>
                     <Button HorizontalAlignment="Left"
                             VerticalAlignment="Top"
@@ -166,7 +166,7 @@
                 <!-- Genres -->
                 <TextBlock Grid.Row="1"
                            Text="{Binding GenresText}"
-                           FontSize="18"
+                           FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                            Foreground="#BBBBBB"
                            Margin="0"
                            VerticalAlignment="Center"
@@ -178,21 +178,21 @@
             <Grid Grid.Column="3" VerticalAlignment="Stretch" HorizontalAlignment="Right">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="125" MaxWidth="125"/>
+                        <ColumnDefinition Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=125}" MaxWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=125}"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     
                     <!-- Rating-->
-                    <Border Width="70"
-                            Height="70"
-                            CornerRadius="40"
+                    <Border Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
+                            Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
+                            CornerRadius="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=48}"
                             BorderBrush="#CCCCCC"
                             BorderThickness="1"
                             Background="Transparent"
                             VerticalAlignment="Center"
                             Grid.Column="0"
-                            Margin="0,0,0,0">
+                            Margin="0,0,10,0">
                         <Viewbox Stretch="Uniform">
                             <TextBlock Foreground="White"
                                        Margin="2,0,2,0">
@@ -213,33 +213,33 @@
                             </TextBlock>
                         </Viewbox>
                     </Border>
-                    <TextBlock Text="{Binding ReleaseSchedule}"
-                               Foreground="#BBBBBB"
-                               FontSize="16"
-                               TextTrimming="CharacterEllipsis"
-                               HorizontalAlignment="Left"
-                               VerticalAlignment="Top"
-                               Grid.Column="1"
-                               Grid.ColumnSpan="2"
-                               MaxWidth="150"
-                               Margin="10,8,0,0"/>
-                    <!-- Progress -->
+                    <!-- Release schedule and progress -->
                     <Viewbox Stretch="Uniform" StretchDirection="UpOnly"
-                             Grid.Column="1">
+                             Grid.Column="1"
+                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}">
                         <StackPanel VerticalAlignment="Center"
-                                Margin="5,2,5,0">
+                                    Height="90"
+                                    Margin="5,0,5,0">
+                            <TextBlock Text="{Binding ReleaseSchedule}"
+                                       Foreground="#BBBBBB"
+                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
+                                       LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
+                                       TextTrimming="CharacterEllipsis"
+                                       HorizontalAlignment="Left"
+                                       MaxWidth="150"/>
                             <TextBlock Text="Progress:"
-                                       Margin="0,5,0,0"
-                                   Foreground="White"
-                                   FontSize="16"
-                                   HorizontalAlignment="Left"/>
+                                       LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
+                                       Foreground="White"
+                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
+                                       HorizontalAlignment="Left"/>
                             <Viewbox Stretch="Uniform" StretchDirection="Both"> 
                                 <StackPanel Orientation="Horizontal"
                                     VerticalAlignment="Center"
                                      HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding ProgressText}"  
                                            Foreground="White"
-                                           FontSize="16"
+                                           FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
+                                           LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
                                            VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Viewbox>
@@ -247,8 +247,8 @@
                     </Viewbox>
                     <!-- '+' button -->
                     <Button Content="+" Grid.Column="2"
-                            Width="28"
-                            Height="28"
+                            Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
+                            Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                             CommandParameter="{Binding}"
                             Background="#3A3A3A"
@@ -256,10 +256,10 @@
                             BorderBrush="#707070"
                             FontWeight="Bold"
                             HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
+                            VerticalAlignment="Bottom"
                             Cursor="Hand"
-                            FontSize="20"
-                            Margin="0,43,0,0">
+                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=30}"
+                            Margin="0,0,0,12">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="24"
@@ -274,8 +274,8 @@
                         </Button.Template>
                     </Button>
                     <!-- '>' detail-knop -->
-                    <Button Width="50"
-                            Height="50"
+                    <Button Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
+                            Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
                             Content=">"
                             Command="{Binding DataContext.OpenListItemDetailViewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
@@ -287,11 +287,11 @@
                             Margin="10,0,0,0"
                             Cursor="Hand"
                             ToolTip="View Details and Edit Item"
-                            FontSize="25"
+                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
                             Grid.Column="3">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="25"
+                                <Border CornerRadius="35"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     Cursor="{TemplateBinding Cursor}"
