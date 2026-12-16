@@ -124,14 +124,14 @@
     <Grid Background="#1E1E1E">
         <Grid.RowDefinitions>
             <RowDefinition Height="20*" 
-                       MinHeight="60"/>
+                       MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"/>
             <RowDefinition Height="6.8*" 
                              MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
                              MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"/>
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#292929" MinHeight="60">
+        <Border Grid.Row="0" Background="#292929" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="280*" />
@@ -405,7 +405,9 @@
                     </Button>
             </Grid>
         </Border>
-        <Border Grid.Row="2" MinHeight="60" Margin="4,4,0,0">
+        <Border Grid.Row="2"
+                MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"
+                Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='4,4,0,0'}">
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <!-- Use a Grid to show either the ItemsControl or a 'No Items found' message -->
                 <Grid Width="{Binding ViewportWidth, ElementName=ContentScrollViewer}"
@@ -457,7 +459,7 @@
                 </Grid>
             </ScrollViewer>
         </Border>
-        <Border Grid.Row="3" MinHeight="20">
+        <Border Grid.Row="3" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=20}">
             <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Grid>
                     <Grid.ColumnDefinitions>

@@ -15,14 +15,14 @@
                       HorizontalAlignment="Stretch">
                  <Border x:Name="CardSurface"
                          Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=129}"
-                         Margin="4"
+                         Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
                          CornerRadius="18"
                          Background="#292929"
                          Padding="4">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="BorderBrush" Value="#555"/>
-                <Setter Property="BorderThickness" Value="3"/>
+                <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"/>
 
                 <Style.Triggers>
 
@@ -73,11 +73,11 @@
                     Width="75"
                     Height="75"
                     CornerRadius="39"
-                    BorderThickness="1"
+                    BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}"
                     BorderBrush="#707070"
                     Background="#3A3A3A"
                     VerticalAlignment="Center"
-                    Margin="4,0,12,0"
+                    Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='4,0,12,0'}"
                     ClipToBounds="True">
                     <Border Grid.Column="0"
                         Width="73"
@@ -99,7 +99,7 @@
             <Grid Grid.Column="1"
                   VerticalAlignment="Center"
                   HorizontalAlignment="Stretch"
-                  Margin="0,2,0,2">
+                  Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='0,2,0,2'}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -115,7 +115,7 @@
                                TextTrimming="CharacterEllipsis"
                                TextAlignment="Left"
                                HorizontalAlignment="Left"
-                               Margin="0,0,24,0"
+                               Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='0,0,24,0'}"
                                LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=26}"
                                LineStackingStrategy="BlockLineHeight"
                                MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=52}"
@@ -123,8 +123,9 @@
                                ToolTip="{Binding title}"/>
                     <Button HorizontalAlignment="Left"
                             VerticalAlignment="Top"
-                            Margin="6,0,0,0"
-                            Width="18" Height="18"
+                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='6,0,0,0'}"
+                            Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
+                            Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                             Padding="0"
                             Background="Transparent"
                             BorderBrush="Transparent"
@@ -149,7 +150,7 @@
                             </Style>
                         </Button.Style>
                         <TextBlock Text="↗"
-                                   FontSize="28"
+                                   FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
                                    FontWeight="Bold"
                                    Foreground="#AAAAAA"
                                    VerticalAlignment="Center"/>
@@ -179,8 +180,9 @@
             <Grid Grid.Column="3" VerticalAlignment="Stretch" HorizontalAlignment="Right">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=125}" MaxWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=125}"/>
+                        <ColumnDefinition x:Name="ProgressColumn" MinWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=100}" MaxWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=135}"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition x:Name="ProgressColumnGap" Width="0"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     
@@ -189,14 +191,14 @@
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
                             CornerRadius="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=48}"
                             BorderBrush="#CCCCCC"
-                            BorderThickness="1"
+                            BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}"
                             Background="Transparent"
                             VerticalAlignment="Center"
                             Grid.Column="0"
-                            Margin="0,0,10,0">
+                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='0,0,10,0'}">
                         <Viewbox Stretch="Uniform">
                             <TextBlock Foreground="White"
-                                       Margin="2,0,2,0">
+                                       Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,2,0'}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <!-- standaard: normale rating -->
@@ -220,10 +222,10 @@
                              Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}">
                         <StackPanel VerticalAlignment="Center"
                                     Height="90"
-                                    Margin="5,0,5,0">
+                                    Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='5,0,5,0'}">
                             <TextBlock Text="{Binding ReleaseSchedule}"
                                        Foreground="#BBBBBB"
-                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
+                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=15}"
                                        LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
                                        TextTrimming="CharacterEllipsis"
                                        HorizontalAlignment="Left"
@@ -260,14 +262,14 @@
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=30}"
-                            Margin="0,0,0,12">
+                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,0,8'}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="24"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="1">
+                                        BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}">
                                     <ContentPresenter HorizontalAlignment="Center"
                                   VerticalAlignment="Center"/>
                                 </Border>
@@ -285,18 +287,18 @@
                             BorderBrush="#707070"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
-                            Margin="10,0,0,0"
+                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='10,0,0,0'}"
                             Cursor="Hand"
                             ToolTip="View Details and Edit Item"
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
-                            Grid.Column="3">
+                            Grid.Column="4">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="35"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     Cursor="{TemplateBinding Cursor}"
-                                    BorderThickness="1">
+                                    BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}">
                                     <ContentPresenter HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"/>
                                 </Border>
