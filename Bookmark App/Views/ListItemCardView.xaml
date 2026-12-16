@@ -149,11 +149,15 @@
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
-                        <TextBlock Text="↗"
-                                   FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
-                                   FontWeight="Bold"
-                                   Foreground="#AAAAAA"
-                                   VerticalAlignment="Center"/>
+                        <Path Data="M8,3 H6.5 C4.6,3 3,4.6 3,6.5 V17.5 C3,19.4 4.6,21 6.5,21 H17.5 C19.4,21 21,19.4 21,17.5 V15.5 M9,15 L21,3 M14,3 H21 V9.5"
+                              Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
+                              Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
+                              Stretch="Uniform"
+                              Stroke="#AAAAAA"
+                              StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=2.5}"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"/>
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}"
@@ -248,8 +252,8 @@
                             </Viewbox>
                         </StackPanel>
                     </Viewbox>
-                    <!-- '+' button -->
-                    <Button Content="+" Grid.Column="2"
+                    <!-- Add progress button -->
+                    <Button Grid.Column="2"
                             Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
@@ -257,12 +261,18 @@
                             Background="#3A3A3A"
                             Foreground="White"
                             BorderBrush="#707070"
-                            FontWeight="Bold"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
-                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=30}"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,0,8'}">
+                        <Path Data="M1,6 L11,6 M6,1 L6,11"
+                              Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
+                              Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
+                              Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="24"
@@ -279,7 +289,6 @@
                     <!-- '>' detail-knop -->
                     <Button Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
-                            Content=">"
                             Command="{Binding DataContext.OpenListItemDetailViewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
                             Background="#3A3A3A"
@@ -291,10 +300,20 @@
                             Cursor="Hand"
                             ToolTip="View Details and Edit Item"
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
-                            Grid.Column="4">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="35"
+                                 Grid.Column="4">
+                            <Button.Content>
+                                <Path Data="M0,2.8 L10,8 L0,13.2"
+                                  Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=19}"
+                                  Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=19}"
+                                      Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border CornerRadius="35"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     Cursor="{TemplateBinding Cursor}"

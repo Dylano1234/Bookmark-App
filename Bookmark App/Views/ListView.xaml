@@ -153,7 +153,7 @@
                                    Grid.Column="0"/>
                 </Viewbox>
                 <Viewbox Grid.Column="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Button Style="{DynamicResource ButtonStyle1}" Content="+" 
+                    <Button Style="{DynamicResource ButtonStyle1}"
                             Background="#333" 
                             Foreground="White"
                             BorderBrush="#333"
@@ -163,11 +163,18 @@
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
-                            FontSize="10"
                             Command="{Binding DataContext.OpenListItemDetailViewNewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
                             Cursor="Hand"
                             ToolTip="Add new item to the list">
+                        <Path Data="M1,6 L11,6 M6,1 L6,11"
+                              Width="8"
+                              Height="8"
+                              Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
                     </Button>
                 </Viewbox>
                 <Viewbox Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -472,7 +479,6 @@
                     <Button Grid.Column="0"
                             Width="32"
                             Height="32"
-                            Content="&lt;&lt;"
                             Command="{Binding FirstPageCommand}"
                             Background="#3A3A3A"
                             Foreground="White"
@@ -481,9 +487,16 @@
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Go to first page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Go to first page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M10,2.8 L0,8 L10,13.2 M22,2.8 L12,8 L22,13.2"
+                                      Width="22" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
@@ -499,7 +512,6 @@
                     <Button Grid.Column="1"
                             Width="32"
                             Height="32"
-                            Content="&lt;"
                             Command="{Binding PreviousPageCommand}"
                             Background="#3A3A3A"
                             Foreground="White"
@@ -508,9 +520,16 @@
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Previous page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Previous page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M10,2.8 L0,8 L10,13.2"
+                                      Width="10" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
@@ -533,7 +552,6 @@
                     <Button Grid.Column="3"
                             Width="32"
                             Height="32"
-                            Content=">"
                             Command="{Binding NextPageCommand}"
                             Background="#3A3A3A"
                             Foreground="White"
@@ -542,9 +560,16 @@
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Next page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Next page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M0,2.8 L10,8 L0,13.2"
+                                      Width="10" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
@@ -560,7 +585,6 @@
                     <Button Grid.Column="4"
                             Width="32"
                             Height="32"
-                            Content=">>"
                             Command="{Binding LastPageCommand}"
                             Background="#3A3A3A"
                             Foreground="White"
@@ -569,9 +593,16 @@
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Go to last page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Go to last page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M0,2.8 L10,8 L0,13.2 M12,2.8 L22,8 L12,13.2"
+                                      Width="22" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"

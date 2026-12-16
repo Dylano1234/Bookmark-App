@@ -99,7 +99,7 @@
                 </ScrollViewer>
                 <Viewbox Grid.Row="2" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                     <StackPanel Background="#222" Width="100">
-                        <Button Style="{DynamicResource ButtonStyle1}" Content="+"
+                        <Button Style="{DynamicResource ButtonStyle1}"
                                             Background="#333" 
                                             Foreground="White"
                                             BorderBrush="#333"
@@ -109,9 +109,17 @@
                                             HorizontalContentAlignment="Center"
                                             VerticalContentAlignment="Center"
                                             HorizontalAlignment="Left"
-                                            FontSize="10"
                                             Command="{Binding OpenCreateListCommand}"
-                                            CommandParameter="{StaticResource TrueValue}"/>
+                                            CommandParameter="{StaticResource TrueValue}">
+                            <Path Data="M1,6 L11,6 M6,1 L6,11"
+                                  Width="8"
+                                  Height="8"
+                                  Stretch="Uniform"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.25"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"/>
+                        </Button>
                         <Button Style="{DynamicResource ButtonStyleDummy}" Background="#222"
                                             BorderBrush="#222"
                                             Width="100"
