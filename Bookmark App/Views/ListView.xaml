@@ -33,6 +33,16 @@
             </Style.Triggers>
         </Style>
 
+        <DataTemplate x:Key="StatusButtonContentTemplate">
+            <TextBlock Text="{Binding}"
+                       Foreground="White"
+                       FontSize="20"
+                       TextWrapping="NoWrap"
+                       TextTrimming="CharacterEllipsis"
+                       HorizontalAlignment="Stretch"
+                       TextAlignment="Center"/>
+        </DataTemplate>
+
         <Style x:Key="FlatComboBox" TargetType="ComboBox">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="#444"/>
@@ -115,8 +125,9 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="20*" 
                        MinHeight="60"/>
-            <RowDefinition Height="8*" 
-                           MinHeight="30"/>
+            <RowDefinition Height="6.8*" 
+                             MinHeight="40"
+                             MaxHeight="40"/>
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
@@ -229,28 +240,24 @@
                 </Viewbox>
             </Grid>
         </Border>
-        <Border Grid.Row="1" MinHeight="60">
-            <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" HorizontalAlignment="Left">
-                <Grid>
+        <Border Grid.Row="1" MinHeight="40" VerticalAlignment="Stretch">
+            <Grid VerticalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <!-- All -->
                     <Button Content="All"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="DarkSlateBlue"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="0"
                             Command="{Binding SetStatusCommand}"
@@ -271,9 +278,12 @@
 
                     <!-- In Progress -->
                     <Button Content="In Progress"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Green"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="1"
                             Command="{Binding SetStatusCommand}"
@@ -294,9 +304,12 @@
 
                     <!-- Completed -->
                     <Button Content="Completed"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="MidnightBlue"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="2"
                             Command="{Binding SetStatusCommand}"
@@ -317,9 +330,12 @@
 
                     <!-- On Hold -->
                     <Button Content="On Hold"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Orange"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="3"
                             Command="{Binding SetStatusCommand}"
@@ -340,9 +356,12 @@
 
                     <!-- Dropped -->
                     <Button Content="Dropped"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="DarkRed"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="4"
                             Command="{Binding SetStatusCommand}"
@@ -363,9 +382,12 @@
 
                     <!-- Planning -->
                     <Button Content="Planning"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Gray"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="5"
                             Command="{Binding SetStatusCommand}"
@@ -383,8 +405,7 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                </Grid>
-            </Viewbox>
+            </Grid>
         </Border>
         <Border Grid.Row="2" MinHeight="60" Margin="8,0,8,0">
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
