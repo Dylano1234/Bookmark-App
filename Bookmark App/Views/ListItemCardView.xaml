@@ -105,7 +105,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" VerticalAlignment="Center">
+                <Grid x:Name="TitleLayoutGrid" Grid.Row="0" VerticalAlignment="Center">
                     <TextBlock x:Name="TitleTextBlock"
                                Text="{Binding title}"
                                FontWeight="Bold"
@@ -119,6 +119,7 @@
                                LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=26}"
                                LineStackingStrategy="BlockLineHeight"
                                MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=52}"
+                               MaxWidth="{Binding ActualWidth, ElementName=TitleLayoutGrid}"
                                ToolTip="{Binding title}"/>
                     <Button HorizontalAlignment="Left"
                             VerticalAlignment="Top"
