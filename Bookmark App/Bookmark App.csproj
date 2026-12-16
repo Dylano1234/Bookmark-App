@@ -8,6 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\Bookmark App Logo.ico</ApplicationIcon>
+    <PlaywrightPlatform>win-x64</PlaywrightPlatform>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,6 +34,14 @@
   <ItemGroup>
     <Page Include="App.xaml" />
   </ItemGroup>
+
+  <Target Name="KeepPlaywrightNodeOutsideSingleFile" AfterTargets="CopyPlaywrightFilesToOutput">
+    <ItemGroup>
+      <Content Update="@(Content)" Condition="'%(Content.Link)' == '.playwright\node\win32_x64\node.exe'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </Content>
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <Resource Include="Assets\BookmarkAppLogo.png">
