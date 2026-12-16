@@ -407,7 +407,7 @@
                     </Button>
             </Grid>
         </Border>
-        <Border Grid.Row="2" MinHeight="60" Margin="8,0,8,0">
+        <Border Grid.Row="2" MinHeight="60" Margin="4,4,0,0">
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <!-- Use a Grid to show either the ItemsControl or a 'No Items found' message -->
                 <Grid HorizontalAlignment="Stretch">
