@@ -5,13 +5,20 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:m="clr-namespace:Bookmark_App.Models"
              xmlns:local="clr-namespace:Bookmark_App.Views" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListViewModel}"
-             mc:Ignorable="d" 
-
-             MinHeight="60">
-    <Border CornerRadius="18"
-            Background="#292929"
-            Padding="10"
-            Margin="4">
+             mc:Ignorable="d"
+             MaxHeight="131"
+             HorizontalAlignment="Stretch"
+             SizeChanged="ListItemCardView_SizeChanged">
+             <Viewbox x:Name="CardScaleViewbox"
+                      Stretch="Uniform"
+                      StretchDirection="DownOnly"
+                      HorizontalAlignment="Stretch"
+                      Margin="4">
+                 <Border x:Name="CardSurface"
+                         Height="123"
+                         CornerRadius="18"
+                         Background="#292929"
+                         Padding="4">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="BorderBrush" Value="#555"/>
@@ -52,20 +59,20 @@
         <Grid>
             <Grid.ColumnDefinitions>
                 <!-- cover -->
-                <ColumnDefinition Width="10*"/>
+                <ColumnDefinition Width="Auto"/>
                 <!-- titel + genres -->
                 <ColumnDefinition Width="55*" />
                 <ColumnDefinition Width="*" />
                 <!-- rating + progress + detail -->
-                <ColumnDefinition Width="25*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- COVER LINKS -->
             <Viewbox Grid.Column="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Left">
                 <Border
-                    Width="85"
-                    Height="85"
-                    CornerRadius="44"
+                    Width="75"
+                    Height="75"
+                    CornerRadius="39"
                     BorderThickness="1"
                     BorderBrush="#707070"
                     Background="#3A3A3A"
@@ -73,9 +80,9 @@
                     Margin="4,0,12,0"
                     ClipToBounds="True">
                     <Border Grid.Column="0"
-                        Width="83"
-                        Height="83"
-                        CornerRadius="44"
+                        Width="73"
+                        Height="73"
+                        CornerRadius="38"
                         VerticalAlignment="Center"
                         ClipToBounds="True">
                         <Border.Background>
@@ -89,46 +96,51 @@
 
             <!-- TITEL + URL + GENRES -->
 
-            <StackPanel Grid.Column="1"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Left"
-                        Margin="0,2,0,2"
-                        Orientation="Vertical">
+            <Grid Grid.Column="1"
+                  VerticalAlignment="Center"
+                  HorizontalAlignment="Stretch"
+                  Margin="0,2,0,2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <StackPanel Orientation="Horizontal"
-                            MinWidth="650">
-
-                    <!-- Titel -->
-                    <TextBlock Text="{Binding title}"
-                                FontWeight="Bold"
-                                FontSize="24"
-                                Foreground="White"
+                <Grid Grid.Row="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleTextBlock"
+                               Text="{Binding title}"
+                               FontWeight="Bold"
+                               FontSize="24"
+                               Foreground="White"
                                TextWrapping="Wrap"
-                                TextTrimming="CharacterEllipsis"
-                                VerticalAlignment="Center"
-                               MaxWidth="630"
-                               MaxHeight="70"
+                               TextTrimming="CharacterEllipsis"
+                               TextAlignment="Left"
+                               HorizontalAlignment="Left"
+                               Margin="0,0,24,0"
+                               LineHeight="26"
+                               LineStackingStrategy="BlockLineHeight"
+                               MaxHeight="52"
                                ToolTip="{Binding title}"/>
-
-                    <!-- Open URL -->
-                    <Button Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="{Binding url}"
+                    <Button HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
                             Margin="6,0,0,0"
-                            Padding="0"
                             Width="18" Height="18"
+                            Padding="0"
                             Background="Transparent"
                             BorderBrush="Transparent"
                             ToolTip="Open link"
-                            Cursor="Hand">
+                            Cursor="Hand"
+                            Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            CommandParameter="{Binding url}">
+                        <Button.RenderTransform>
+                            <TranslateTransform X="{Binding ActualWidth, ElementName=TitleTextBlock}"/>
+                        </Button.RenderTransform>
                         <Button.Style>
                             <Style TargetType="Button">
                                 <Setter Property="Visibility" Value="Visible"/>
                                 <Style.Triggers>
-                                    <!-- Collapsed when null -->
                                     <DataTrigger Binding="{Binding url}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
-                                    <!-- Collapsed when empty string -->
                                     <DataTrigger Binding="{Binding url}" Value="">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
@@ -139,10 +151,8 @@
                                    FontSize="28"
                                    FontWeight="Bold"
                                    Foreground="#AAAAAA"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,0,0"/>
+                                   VerticalAlignment="Center"/>
                         <Button.Template>
-                            <!-- Use a Border bound to the Button.Background so the control has a hit-testable area even when Background is Transparent -->
                             <ControlTemplate TargetType="Button">
                                 <Border Background="{TemplateBinding Background}"
                                         Cursor="{TemplateBinding Cursor}">
@@ -151,26 +161,26 @@
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
-                </StackPanel>
-
+                </Grid>
 
                 <!-- Genres -->
-                <TextBlock Text="{Binding GenresText}"
-                        FontSize="18"
-                        Foreground="#BBBBBB"
-                        Margin="0,4,0,0"
-                        TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
+                <TextBlock Grid.Row="1"
+                           Text="{Binding GenresText}"
+                           FontSize="18"
+                           Foreground="#BBBBBB"
+                           Margin="0"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
 
 
             <!-- RECHTERKANT: rating + progress + detail -->
-            <Viewbox Grid.Column="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                <Grid>
+            <Grid Grid.Column="3" VerticalAlignment="Stretch" HorizontalAlignment="Right">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="25*"/>
-                        <ColumnDefinition Width="150" MaxWidth="150"/>
-                        <ColumnDefinition Width="15*"/>
-                        <ColumnDefinition Width="20*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="125" MaxWidth="125"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     
                     <!-- Rating-->
@@ -182,7 +192,7 @@
                             Background="Transparent"
                             VerticalAlignment="Center"
                             Grid.Column="0"
-                            Margin="10,0,0,0">
+                            Margin="0,0,0,0">
                         <Viewbox Stretch="Uniform">
                             <TextBlock Foreground="White"
                                        Margin="2,0,2,0">
@@ -205,19 +215,19 @@
                     </Border>
                     <TextBlock Text="{Binding ReleaseSchedule}"
                                Foreground="#BBBBBB"
-                               FontSize="12"
+                               FontSize="16"
                                TextTrimming="CharacterEllipsis"
                                HorizontalAlignment="Left"
                                VerticalAlignment="Top"
                                Grid.Column="1"
                                Grid.ColumnSpan="2"
                                MaxWidth="150"
-                               Margin="35,0,0,0"/>
+                               Margin="10,8,0,0"/>
                     <!-- Progress -->
                     <Viewbox Stretch="Uniform" StretchDirection="UpOnly"
                              Grid.Column="1">
                         <StackPanel VerticalAlignment="Center"
-                                Margin="20,2,5,0">
+                                Margin="5,2,5,0">
                             <TextBlock Text="Progress:"
                                        Margin="0,5,0,0"
                                    Foreground="White"
@@ -237,11 +247,10 @@
                     </Viewbox>
                     <!-- '+' button -->
                     <Button Content="+" Grid.Column="2"
-                            Width="32"
-                            Height="32"
+                            Width="28"
+                            Height="28"
                             Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                             CommandParameter="{Binding}"
-                            Margin="0,52,0,0"
                             Background="#3A3A3A"
                             Foreground="White"
                             BorderBrush="#707070"
@@ -249,7 +258,8 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Cursor="Hand"
-                            FontSize="22">
+                            FontSize="20"
+                            Margin="0,43,0,0">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="24"
@@ -292,8 +302,8 @@
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
-                </Grid>
-            </Viewbox>
+            </Grid>
         </Grid>
     </Border>
+    </Viewbox>
 </UserControl>

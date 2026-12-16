@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -21,6 +19,11 @@ namespace Bookmark_App.Views
         public ListItemCardView()
         {
             InitializeComponent();
+        }
+
+        private void ListItemCardView_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            CardSurface.Width = Math.Max(900, e.NewSize.Width - CardScaleViewbox.Margin.Left - CardScaleViewbox.Margin.Right);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

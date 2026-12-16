@@ -389,9 +389,8 @@
         <Border Grid.Row="2" MinHeight="60" Margin="8,0,8,0">
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <!-- Use a Grid to show either the ItemsControl or a 'No Items found' message -->
-                <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" HorizontalAlignment="Center">
-                    <Grid>
-                        <ItemsControl ItemsSource="{Binding Items}">
+                <Grid HorizontalAlignment="Stretch">
+                        <ItemsControl ItemsSource="{Binding Items}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">
                                     <Setter Property="Visibility" Value="Visible" />
@@ -412,7 +411,7 @@
 
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <views:ListItemCardView />
+                                    <views:ListItemCardView HorizontalAlignment="Stretch" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -435,8 +434,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                    </Grid>
-                </Viewbox>
+                </Grid>
             </ScrollViewer>
         </Border>
         <Border Grid.Row="3" MinHeight="20">
