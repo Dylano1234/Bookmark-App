@@ -6,8 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d">
-
-    <Grid Background="#1E1E1E">
+             <Grid Background="#1E1E1E">
         <Grid.RowDefinitions>
             <RowDefinition Height="15*" 
                            MinHeight="60"/>
@@ -51,12 +50,12 @@
                 </TextBlock>
 
                 <!-- Lijstweergave -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <Viewbox Stretch="Uniform"
-                         StretchDirection="Both"
-                         VerticalAlignment="Top"
-                         HorizontalAlignment="Left">
-                        <ItemsControl ItemsSource="{Binding Lists}">
+                <ScrollViewer x:Name="ListsScrollViewer"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              SizeChanged="ListsScrollViewer_SizeChanged"
+                              ScrollChanged="ListsScrollViewer_ScrollChanged">
+                    <ItemsControl ItemsSource="{Binding Lists}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">
                                     <!-- standaard zichtbaar -->
@@ -70,20 +69,26 @@
                                 </Style>
                             </ItemsControl.Style>
 
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="3" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel ItemWidth="{Binding HomeCardWidth, RelativeSource={RelativeSource AncestorType={x:Type views:HomeView}}}"
+                                                                   ItemHeight="{Binding HomeCardHeight, RelativeSource={RelativeSource AncestorType={x:Type views:HomeView}}}"
+                                                                   HorizontalAlignment="Stretch" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
 
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <views:ListCardView/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Viewbox>
-                </ScrollViewer>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Viewbox Width="{Binding HomeCardWidth, RelativeSource={RelativeSource AncestorType={x:Type views:HomeView}}}"
+                                                                 Height="{Binding HomeCardHeight, RelativeSource={RelativeSource AncestorType={x:Type views:HomeView}}}"
+                                                                 Stretch="Uniform"
+                                                                 StretchDirection="Both">
+                                                            <views:ListCardView />
+                                                        </Viewbox>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
             </Grid>
         </Border>
     </Grid>

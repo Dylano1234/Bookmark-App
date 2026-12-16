@@ -20,6 +20,8 @@
 
     <Border CornerRadius="16"
             Margin="8"
+            Width="244"
+            Height="164"
             SnapsToDevicePixels="True"
             ClipToBounds="True"
             Background="Gray">
@@ -117,5 +119,5 @@
             </Grid>
         </Border>
     </Border>
-    
+
 </UserControl>
