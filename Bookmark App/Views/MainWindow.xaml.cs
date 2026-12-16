@@ -20,6 +20,11 @@ namespace Bookmark_App.Views
             SourceInitialized += OnSourceInitialized;
         }
 
+        private void LayoutRoot_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SidebarColumn.Width = new GridLength(e.NewSize.Height * (380.0 / 1009.0));
+        }
+
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= MainWindow_Loaded;
