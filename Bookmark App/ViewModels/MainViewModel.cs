@@ -360,10 +360,7 @@ namespace Bookmark_App.ViewModels
             CreateListViewModel.CurrentList = currentList;
             CreateListViewModel.ListTitle = currentList.title;
             CreateListViewModel.CoverImageData = currentList.coverImage;
-            if (currentList.coverImage != null)
-            {
-                CreateListViewModel.CoverPreview = currentList.coverImage;
-            }
+            CreateListViewModel.CoverPreview = currentList.coverImage;
             IsCreateListOpen = true;
         }
         private async Task InitializeAsync()

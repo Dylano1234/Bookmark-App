@@ -5,6 +5,9 @@
              xmlns:converters="clr-namespace:Bookmark_App.Converters">
     <Application.Resources>
         <converters:ScreenHeightScaleConverter x:Key="ScreenHeightScaleConverter"/>
+        <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter"/>
+        <BitmapImage x:Key="ListCoverWatermark" UriSource="pack://application:,,,/Assets/List%20Cover%20Watermark.png"/>
+        <BitmapImage x:Key="ItemCoverPlaceholder" UriSource="pack://application:,,,/Assets/Item%20Cover%20Placeholder.png"/>
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Width" Value="12"/>
             <Setter Property="Background" Value="#1E1E1E"/>

@@ -14,6 +14,8 @@
 
   <ItemGroup>
     <None Remove="Assets\BookmarkAppLogo.png" />
+    <None Remove="Assets\Item Cover Placeholder.png" />
+    <None Remove="Assets\List Cover Watermark.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -48,6 +50,8 @@
     <Resource Include="Assets\BookmarkAppLogo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Resource>
+    <Resource Include="Assets\Item Cover Placeholder.png" />
+    <Resource Include="Assets\List Cover Watermark.png" />
   </ItemGroup>
 
 </Project>

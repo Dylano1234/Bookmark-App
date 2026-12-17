@@ -87,7 +87,7 @@
                         VerticalAlignment="Center"
                         ClipToBounds="True">
                         <Border.Background>
-                            <ImageBrush ImageSource="{Binding coverImage}"
+                            <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}, TargetNullValue={StaticResource ItemCoverPlaceholder}}"
                                         Stretch="UniformToFill"
                                         RenderOptions.BitmapScalingMode="Fant"/>
                         </Border.Background>

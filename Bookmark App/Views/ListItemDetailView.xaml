@@ -308,50 +308,50 @@
                                 BorderBrush="#666"
                                 BorderThickness="1"
                                 Margin="0,0,0,10"
-                                ClipToBounds="True">
+                                ClipToBounds="True"
+                                Background="#333">
 
                             <!-- Image Preview -->
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding CurrentListItem.coverImage}"
-                                            Stretch="UniformToFill"/>
-                            </Border.Background>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                            <Setter Property="Background" Value="#333"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
                             <Grid>
-
-                                <!-- Placeholder -->
+                                <Border CornerRadius="75"
+                                        ClipToBounds="True">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding CurrentListItem.coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                                    Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
                                 <StackPanel HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
+                                            VerticalAlignment="Center">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
-                                            <!-- standaard verborgen -->
-                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
-                                                <!-- Als CoverPreview null is → tonen -->
                                                 <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-
                                     <TextBlock Text="No image selected"
-                                       Foreground="#AAAAAA"
-                                       TextAlignment="Center"
-                                       Margin="0,0,0,4"/>
-                                    <TextBlock Text="Press 'Choose File' or 'Paste Image' to add an image"
-                                               MaxWidth="100"
-                                       Foreground="#777"
-                                       FontSize="11"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Center"/>
+                                               Foreground="#AAAAAA"
+                                               TextAlignment="Center"
+                                               Margin="0,0,0,4"/>
+                                    <TextBlock MaxWidth="100"
+                                               Foreground="#777"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Press 'Choose File' or 'Paste Image' to add an image"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                                        <Setter Property="Text" Value="Switch to edit mode to add an image"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Grid>
                         </Border>

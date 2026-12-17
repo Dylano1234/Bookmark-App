@@ -51,26 +51,37 @@
 
                     <!-- Preview-image -->
                     <Border.Background>
-                        <ImageBrush ImageSource="{Binding CoverPreview}"
+                        <ImageBrush ImageSource="{Binding CoverPreview, Converter={StaticResource ByteArrayToImageSourceConverter}}"
                                     Stretch="UniformToFill"/>
                     </Border.Background>
                     <Grid>
-                        <!-- Placeholder -->
+                        <Image Source="{StaticResource ListCoverWatermark}"
+                               Stretch="UniformToFill"
+                               Opacity="0.88"
+                               IsHitTestVisible="False">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CoverPreview}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
                         <StackPanel HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                             <StackPanel.Style>
                                 <Style TargetType="StackPanel">
-                                    <!-- standaard verborgen -->
-                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
-                                        <!-- Als CoverPreview null is → tonen -->
                                         <DataTrigger Binding="{Binding CoverPreview}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </StackPanel.Style>
-
                             <TextBlock Text="No image selected"
                                        Foreground="#AAAAAA"
                                        TextAlignment="Center"
