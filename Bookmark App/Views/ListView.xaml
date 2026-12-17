@@ -127,9 +127,9 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="20*" 
                        MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"/>
-            <RowDefinition Height="6.8*" 
-                             MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
-                             MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"/>
+            <RowDefinition x:Name="StatusButtonsRow" Height="6.8*"
+                              MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
+                              MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"/>
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
@@ -179,12 +179,12 @@
                               StrokeEndLineCap="Flat"/>
                     </Button>
                 </Viewbox>
-                <Viewbox Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <Viewbox Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Bottom" HorizontalAlignment="Right">
                     <StackPanel Orientation="Horizontal">
                         <ComboBox Width="120"
                                   Height="30"
                                   Style="{StaticResource FlatComboBox}"
-                                  Margin="20,0,10,5"
+                                  Margin="20,0,10,10"
                                   VerticalAlignment="Center"
                                   HorizontalAlignment="Right"
                                   FontSize="10"
@@ -201,7 +201,7 @@
                         <ComboBox Width="180"
                                   Height="30"
                                   Style="{StaticResource FlatComboBox}"
-                                  Margin="10,0,10,5"
+                                  Margin="10,0,10,10"
                                   VerticalAlignment="Center"
                                   HorizontalAlignment="Right"
                                   FontSize="10"
@@ -218,7 +218,7 @@
                         <Grid>
                             <TextBox x:Name="FilterTextBox" Width="150"
                                      Height="30"
-                                     Margin="10,0,20,5"
+                                     Margin="10,0,20,10"
                                      VerticalAlignment="Center"
                                      HorizontalAlignment="Right"
                                      FontSize="16"
@@ -247,8 +247,18 @@
                 </Viewbox>
             </Grid>
         </Border>
-        <Border Grid.Row="1" VerticalAlignment="Stretch">
-            <Grid VerticalAlignment="Stretch">
+        <Border x:Name="StatusButtonsContainer"
+            Grid.Row="1"
+            VerticalAlignment="Stretch"
+            Loaded="StatusButtonsContainer_Loaded"
+            SizeChanged="StatusButtonsContainer_SizeChanged">
+            <Viewbox Stretch="Uniform"
+                     StretchDirection="DownOnly"
+                     HorizontalAlignment="Stretch">
+                <Grid x:Name="StatusButtonsGrid"
+                      Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=780}"
+                      Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
+                      VerticalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
@@ -412,7 +422,8 @@
                             </Style>
                         </Button.Style>
                     </Button>
-            </Grid>
+                </Grid>
+            </Viewbox>
         </Border>
         <Border Grid.Row="2"
                 MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"
