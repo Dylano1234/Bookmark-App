@@ -1,5 +1,10 @@
-﻿using Bookmark_App.ViewModels;
+﻿using Bookmark_App.DataAccess;
+using Bookmark_App.Settings;
+using Bookmark_App.ViewModels;
 using System.ComponentModel;
+using System.IO;
+using System.Security;
+using System.Text.Json;
 using System.Windows;
 
 namespace Bookmark_App.Views
@@ -10,9 +15,11 @@ namespace Bookmark_App.Views
     public partial class MainWindow : Window
     {
         private bool _allowClose = false;
+        private readonly AppSettings _settings;
 
         public MainWindow()
         {
+            _settings = LoadSettings();
             InitializeComponent();
             DataContext = new MainViewModel();
             Loaded += MainWindow_Loaded;
@@ -55,27 +62,108 @@ namespace Bookmark_App.Views
         // Call this from VM when sync is finished:
         public void AllowCloseAndShutdown()
         {
+            SaveSettings();
             _allowClose = true;
             Application.Current.Shutdown();
         }
 
+        private static AppSettings LoadSettings()
+        {
+            try
+            {
+                return AppSettingsStore.Load();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or JsonException)
+            {
+                MessageBox.Show(
+                    $"Window settings could not be loaded. Default settings will be used.\n\n{ex.Message}",
+                    "Settings warning",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return new AppSettings();
+            }
+        }
+
+        private void SaveSettings()
+        {
+            var bounds = WindowState == WindowState.Maximized
+                ? RestoreBounds
+                : new Rect(Left, Top, ActualWidth, ActualHeight);
+
+            _settings.MainWindow = new WindowSettings
+            {
+                Left = bounds.Left,
+                Top = bounds.Top,
+                Width = bounds.Width,
+                Height = bounds.Height,
+                IsMaximized = WindowState == WindowState.Maximized
+            };
+
+            try
+            {
+                AppSettingsStore.Save(_settings);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+            {
+                MessageBox.Show(
+                    $"Window settings could not be saved.\n\n{ex.Message}",
+                    "Settings warning",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
         private void OnSourceInitialized(object sender, System.EventArgs e)
         {
-            var workArea = SystemParameters.WorkArea;
+            var savedWindow = _settings.MainWindow;
+            if (savedWindow is not null &&
+                double.IsFinite(savedWindow.Left) &&
+                double.IsFinite(savedWindow.Top) &&
+                double.IsFinite(savedWindow.Width) &&
+                double.IsFinite(savedWindow.Height) &&
+                savedWindow.Width >= MinWidth &&
+                savedWindow.Height >= MinHeight)
+            {
+                Width = Math.Min(savedWindow.Width, SystemParameters.VirtualScreenWidth);
+                Height = Math.Min(savedWindow.Height, SystemParameters.VirtualScreenHeight);
+                Left = savedWindow.Left;
+                Top = savedWindow.Top;
 
-            double maxWidth = workArea.Width * 0.7;   // use 70% of screen
-            double width = maxWidth;
+                if (!IsVisibleOnCurrentScreens(Left, Top, Width, Height))
+                {
+                    var workArea = SystemParameters.WorkArea;
+                    Left = workArea.Left + (workArea.Width - Width) / 2;
+                    Top = workArea.Top + (workArea.Height - Height) / 2;
+                }
+
+                WindowState = savedWindow.IsMaximized ? WindowState.Maximized : WindowState.Normal;
+                return;
+            }
+
+            var defaultWorkArea = SystemParameters.WorkArea;
+            double width = defaultWorkArea.Width * 0.7;
             double height = width / (16.0 / 8.75);
 
-            // If height is too large, scale based on height instead
-            if (height > workArea.Height * 0.7)
+            if (height > defaultWorkArea.Height * 0.7)
             {
-                height = workArea.Height * 0.7;
+                height = defaultWorkArea.Height * 0.7;
                 width = height * (16.0 / 8.75);
             }
 
             Width = width;
             Height = height;
+        }
+
+        private static bool IsVisibleOnCurrentScreens(double left, double top, double width, double height)
+        {
+            var virtualLeft = SystemParameters.VirtualScreenLeft;
+            var virtualTop = SystemParameters.VirtualScreenTop;
+            var virtualRight = virtualLeft + SystemParameters.VirtualScreenWidth;
+            var virtualBottom = virtualTop + SystemParameters.VirtualScreenHeight;
+
+            var visibleWidth = Math.Min(left + width, virtualRight) - Math.Max(left, virtualLeft);
+            var visibleHeight = Math.Min(top + height, virtualBottom) - Math.Max(top, virtualTop);
+            return visibleWidth >= 100 && visibleHeight >= 40;
         }
     }
 }

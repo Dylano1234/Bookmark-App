@@ -9,6 +9,15 @@ namespace Bookmark_App.DataAccess
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "BookmarkApp");
 
+        public static string SettingsFilePath
+        {
+            get
+            {
+                Directory.CreateDirectory(AppDataRoot);
+                return Path.Combine(AppDataRoot, "appsettings.json");
+            }
+        }
+
         public static string DatabasePath
         {
             get
