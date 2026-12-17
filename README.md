@@ -20,15 +20,18 @@ It is developed using C# and WPF, with SQLite for local data storage and Google 
 ## Screenshots
 ### Home view  
 
-<img width="1919" height="1008" alt="image" src="https://github.com/user-attachments/assets/5b131005-ce70-4ec4-8efa-c81ef62fc052" />  
+<img width="1919" height="1007" alt="image" src="https://github.com/user-attachments/assets/8c6864a9-7027-46ae-910c-d128e6fc7f79" />
+
 
 ### List view  
 
-<img width="1919" height="1008" alt="image" src="https://github.com/user-attachments/assets/48310435-924f-4490-a551-2d2a2f090fd4" />  
+<img width="1919" height="1008" alt="image" src="https://github.com/user-attachments/assets/530a9479-3947-44c1-aa17-49cfbb795cea" />
+
 
 ### Detail view  
 
-<img width="1919" height="1007" alt="image" src="https://github.com/user-attachments/assets/0bd41de9-d3c0-4cb8-8982-3904340ae362" />  
+<img width="1919" height="1007" alt="image" src="https://github.com/user-attachments/assets/74c93347-d7aa-4fd2-ac9b-1f73369c8ef1" />
+
 
 ## Cloud Synchronization
 
