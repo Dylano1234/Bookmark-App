@@ -29,12 +29,14 @@ namespace Bookmark_App.CloudSync
 
                 // 2) Create + write manifest
                 var state = SyncStateStore.LoadOrCreate();
+                var appVersion = typeof(CloudSyncService).Assembly.GetName().Version?.ToString(3)
+                    ?? throw new InvalidOperationException("Application version is not available.");
 
                 var manifest = await ManifestService.CreateManifestForSnapshotAsync(
                     AppDataConfig.SnapshotPath,
                     deviceId: state.DeviceId,
                     schemaVersion: 1,
-                    appVersion: "1.0.0",
+                    appVersion: appVersion,
                     ct: ct);
 
                 await ManifestService.WriteManifestAsync(AppDataConfig.ManifestFilePath, manifest, ct);
