@@ -551,7 +551,7 @@ namespace Bookmark_App.ViewModels
                 await syncProvider.DownloadManifestAsync(
                     AppDataConfig.IncomingManifestFilePath,
                     activityChanged: ReportSyncActivity,
-                    activityText: "Checking for cloud updates...");
+                    activityText: "Checking for cloud updates");
 
                 var syncManifest = await ManifestService.ReadManifestAsync(
                     AppDataConfig.IncomingManifestFilePath);
