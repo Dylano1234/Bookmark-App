@@ -77,11 +77,11 @@ namespace Bookmark_App.ViewModels
             try
             {
                 await syncProvider.DownloadSnapshotAsync(
-                    DbConfig.IncomingSnapshotFilePath,
+                    AppDataConfig.IncomingSnapshotFilePath,
                     activityChanged: MainViewModel.ReportSyncActivity);
-                await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
+                await DatabaseSnapshotService.RestoreFromSnapshotAsync(AppDataConfig.IncomingSnapshotFilePath);
                 var syncManifest = await ManifestService.ReadManifestAsync(
-                       DbConfig.IncomingManifestFilePath);
+                       AppDataConfig.IncomingManifestFilePath);
                 var state = SyncStateStore.LoadOrCreate();
                 state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
                 state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;

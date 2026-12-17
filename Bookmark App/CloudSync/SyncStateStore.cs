@@ -13,7 +13,7 @@ namespace Bookmark_App.CloudSync
         };
 
         public static string StateFilePath =>
-            Path.Combine(DbConfig.AppDataRoot, "sync_state.json");
+            Path.Combine(AppDataConfig.AppDataRoot, "sync_state.json");
 
         /// <summary>
         /// Loads sync state or creates a new one on first run.

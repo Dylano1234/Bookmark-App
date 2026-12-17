@@ -549,12 +549,12 @@ namespace Bookmark_App.ViewModels
                 var syncProvider = new GoogleDriveSyncProvider(_drive);
 
                 await syncProvider.DownloadManifestAsync(
-                    DbConfig.IncomingManifestFilePath,
+                    AppDataConfig.IncomingManifestFilePath,
                     activityChanged: ReportSyncActivity,
                     activityText: "Checking for cloud updates...");
 
                 var syncManifest = await ManifestService.ReadManifestAsync(
-                    DbConfig.IncomingManifestFilePath);
+                    AppDataConfig.IncomingManifestFilePath);
 
                 if (syncManifest == null) return;
 
@@ -583,9 +583,9 @@ namespace Bookmark_App.ViewModels
                     SyncStatusColor = Brushes.Gold;
 
                     await syncProvider.DownloadSnapshotAsync(
-                        DbConfig.IncomingSnapshotFilePath,
+                        AppDataConfig.IncomingSnapshotFilePath,
                         activityChanged: ReportSyncActivity);
-                    await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
+                    await DatabaseSnapshotService.RestoreFromSnapshotAsync(AppDataConfig.IncomingSnapshotFilePath);
                     state = SyncStateStore.LoadOrCreate();
                     state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
                     state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;

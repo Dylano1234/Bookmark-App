@@ -31,7 +31,7 @@ namespace Bookmark_App.DataAccess
 
         public static void Initialize()
         {
-            var templatePath = Path.Combine(DbConfig.ScrapingConfigDirectory, "template.json");
+            var templatePath = Path.Combine(AppDataConfig.ScrapingConfigDirectory, "template.json");
             if (!File.Exists(templatePath))
             {
                 File.WriteAllText(templatePath, TemplateJson + Environment.NewLine);

@@ -52,7 +52,7 @@ namespace Bookmark_App.ViewModels
         {
             var dialog = new OpenFileDialog
             {
-                InitialDirectory = DbConfig.ScrapingConfigDirectory,
+                InitialDirectory = AppDataConfig.ScrapingConfigDirectory,
                 Filter = "JSON files (*.json)|*.json",
                 DefaultExt = ".json",
                 CheckFileExists = true,

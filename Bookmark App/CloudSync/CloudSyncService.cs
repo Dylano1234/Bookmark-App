@@ -24,26 +24,26 @@ namespace Bookmark_App.CloudSync
                 // 1) Create snapshot
                 await DatabaseSnapshotService.CreateSnapshotAsync(ct);
 
-                if (!System.IO.File.Exists(DbConfig.SnapshotPath))
-                    throw new InvalidOperationException($"Snapshot did not get created at: {DbConfig.SnapshotPath}");
+                if (!System.IO.File.Exists(AppDataConfig.SnapshotPath))
+                    throw new InvalidOperationException($"Snapshot did not get created at: {AppDataConfig.SnapshotPath}");
 
                 // 2) Create + write manifest
                 var state = SyncStateStore.LoadOrCreate();
 
                 var manifest = await ManifestService.CreateManifestForSnapshotAsync(
-                    DbConfig.SnapshotPath,
+                    AppDataConfig.SnapshotPath,
                     deviceId: state.DeviceId,
                     schemaVersion: 1,
                     appVersion: "1.0.0",
                     ct: ct);
 
-                await ManifestService.WriteManifestAsync(DbConfig.ManifestFilePath, manifest, ct);
+                await ManifestService.WriteManifestAsync(AppDataConfig.ManifestFilePath, manifest, ct);
 
                 // 3) Upload snapshot + manifest
                 var provider = new GoogleDriveSyncProvider(_drive);
                 await provider.UploadSnapshotAndManifestAsync(
-                    DbConfig.SnapshotPath,
-                    DbConfig.ManifestFilePath,
+                    AppDataConfig.SnapshotPath,
+                    AppDataConfig.ManifestFilePath,
                     ct,
                     stage => SyncActivityChanged?.Invoke(stage));
 
@@ -54,8 +54,8 @@ namespace Bookmark_App.CloudSync
                 SyncStateStore.Save(newState);
 
                 // 5) Cleanup local outgoing files (optional)
-                //SafeDelete(DbConfig.SnapshotPath);
-                //SafeDelete(DbConfig.ManifestFilePath);
+                //SafeDelete(AppDataConfig.SnapshotPath);
+                //SafeDelete(AppDataConfig.ManifestFilePath);
             }
             catch (Exception ex) when (ct.IsCancellationRequested)
             {

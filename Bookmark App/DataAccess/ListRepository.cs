@@ -9,7 +9,7 @@ namespace Bookmark_App.DataAccess
         public List<List> GetAll()
         {
             var result = new List<List>();
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             using var cmd = connection.CreateCommand();
@@ -43,7 +43,7 @@ namespace Bookmark_App.DataAccess
 
         public int Insert(List list)
         {
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             using var cmd = connection.CreateCommand();
@@ -71,7 +71,7 @@ namespace Bookmark_App.DataAccess
             if (list == null) throw new ArgumentNullException(nameof(list));
             if (string.IsNullOrWhiteSpace(title)) throw new ArgumentException("title must not be null or whitespace", nameof(title));
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             using var cmd = connection.CreateCommand();
@@ -97,7 +97,7 @@ namespace Bookmark_App.DataAccess
         public void Delete(List list)
         {
             if (list == null) throw new ArgumentNullException(nameof(list));
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
             using var cmd = connection.CreateCommand();
             cmd.CommandText = @"

@@ -2,7 +2,7 @@
 
 namespace Bookmark_App.DataAccess
 {
-    public static class DbConfig
+    public static class AppDataConfig
     {
         public static readonly string AppDataRoot =
             Path.Combine(

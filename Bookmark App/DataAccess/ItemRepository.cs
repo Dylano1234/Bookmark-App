@@ -15,7 +15,7 @@ namespace Bookmark_App.DataAccess
             var result = new List<ListItem>();
             var itemsById = new Dictionary<int, ListItem>();
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             // Determine ORDER BY clause (same logic as before)
@@ -239,7 +239,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
         {
             if (list == null) throw new ArgumentNullException(nameof(list));
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             using var cmd = connection.CreateCommand();
@@ -288,7 +288,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
         {
             if (listItem == null) throw new ArgumentNullException(nameof(listItem));
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
             bool changed = false;
             using var transaction = connection.BeginTransaction();
@@ -381,7 +381,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
         {
             if (listItem == null) throw new ArgumentNullException(nameof(listItem));
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             bool changed = false;
@@ -477,7 +477,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
         {
             if (listItem == null) throw new ArgumentNullException(nameof(listItem));
 
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
             bool changed = false;
             using var transaction = connection.BeginTransaction();
