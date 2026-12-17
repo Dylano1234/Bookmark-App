@@ -48,7 +48,7 @@
                     <Border.Background>
                         <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark%20outline.png"
                                     Stretch="UniformToFill"
-                                    Opacity="0.75"/>
+                                    Opacity="0.60"/>
                     </Border.Background>
                 </Border>
 

@@ -115,6 +115,10 @@ namespace Bookmark_App.Views
 
         private void OnSourceInitialized(object sender, System.EventArgs e)
         {
+            var defaultWorkArea = SystemParameters.WorkArea;
+            MinHeight = defaultWorkArea.Height * 0.36;
+            MinWidth = MinHeight * (16.0 / 9.0);
+
             var savedWindow = _settings.MainWindow;
             if (savedWindow is not null &&
                 double.IsFinite(savedWindow.Left) &&
@@ -140,18 +144,8 @@ namespace Bookmark_App.Views
                 return;
             }
 
-            var defaultWorkArea = SystemParameters.WorkArea;
-            double width = defaultWorkArea.Width * 0.7;
-            double height = width / (16.0 / 8.75);
-
-            if (height > defaultWorkArea.Height * 0.7)
-            {
-                height = defaultWorkArea.Height * 0.7;
-                width = height * (16.0 / 8.75);
-            }
-
-            Width = width;
-            Height = height;
+            Height = defaultWorkArea.Height * 0.7;
+            Width = Height * (16.0 / 9.0);
         }
 
         private static bool IsVisibleOnCurrentScreens(double left, double top, double width, double height)
