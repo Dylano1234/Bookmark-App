@@ -25,6 +25,43 @@ namespace Bookmark_App.Views
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
             SourceInitialized += OnSourceInitialized;
+            SizeChanged += MainWindow_SizeChanged;
+        }
+
+        private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateMinimumWidth(e.NewSize.Height);
+        }
+
+        private void UpdateMinimumWidth(double height)
+        {
+            if (!double.IsFinite(height) ||
+                !double.IsFinite(MinHeight) ||
+                !double.IsFinite(MaxHeight))
+            {
+                return;
+            }
+
+            MinWidth = GetMinimumWidth(height, MinHeight, MaxHeight);
+        }
+
+        private static double GetMinimumWidth(double height, double minimumHeight, double maximumHeight)
+        {
+            if (!double.IsFinite(height) ||
+                !double.IsFinite(minimumHeight) ||
+                !double.IsFinite(maximumHeight))
+            {
+                return 0;
+            }
+
+            var heightRange = maximumHeight - minimumHeight;
+            var progress = heightRange > 0
+                ? Math.Clamp((height - minimumHeight) / heightRange, 0, 1)
+                : 0;
+            var minimumWidthAtMinimumHeight = minimumHeight * (16.0 / 9.0);
+            var minimumWidthAtMaximumHeight = maximumHeight * (3.0 / 4.0);
+            return minimumWidthAtMinimumHeight +
+                   (minimumWidthAtMaximumHeight - minimumWidthAtMinimumHeight) * progress;
         }
 
         private void LayoutRoot_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -117,7 +154,7 @@ namespace Bookmark_App.Views
         {
             var defaultWorkArea = SystemParameters.WorkArea;
             MinHeight = defaultWorkArea.Height * 0.36;
-            MinWidth = MinHeight * (16.0 / 9.0);
+            MaxHeight = SystemParameters.PrimaryScreenHeight;
 
             var savedWindow = _settings.MainWindow;
             if (savedWindow is not null &&
@@ -125,9 +162,10 @@ namespace Bookmark_App.Views
                 double.IsFinite(savedWindow.Top) &&
                 double.IsFinite(savedWindow.Width) &&
                 double.IsFinite(savedWindow.Height) &&
-                savedWindow.Width >= MinWidth &&
-                savedWindow.Height >= MinHeight)
+                savedWindow.Height >= MinHeight &&
+                savedWindow.Width >= GetMinimumWidth(savedWindow.Height, MinHeight, MaxHeight))
             {
+                UpdateMinimumWidth(savedWindow.Height);
                 Width = Math.Min(savedWindow.Width, SystemParameters.VirtualScreenWidth);
                 Height = Math.Min(savedWindow.Height, SystemParameters.VirtualScreenHeight);
                 Left = savedWindow.Left;
@@ -145,6 +183,7 @@ namespace Bookmark_App.Views
             }
 
             Height = defaultWorkArea.Height * 0.7;
+            UpdateMinimumWidth(Height);
             Width = Height * (16.0 / 9.0);
         }
 
