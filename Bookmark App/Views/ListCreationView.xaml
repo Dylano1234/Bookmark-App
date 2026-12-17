@@ -55,9 +55,24 @@
                                     Stretch="UniformToFill"/>
                     </Border.Background>
                     <Grid>
-                        <Image Source="{StaticResource ListCoverWatermark}"
+                        <Image Source="/Assets/List%20Cover%20Watermark.png"
                                Stretch="UniformToFill"
-                               Opacity="0.88"
+                               Opacity="0.5"
+                               IsHitTestVisible="False">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CoverPreview}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                        <Image Source="/Assets/List%20Cover%20Watermark%20outline.png"
+                               Stretch="UniformToFill"
+                               Opacity="0.9"
                                IsHitTestVisible="False">
                             <Image.Style>
                                 <Style TargetType="Image">

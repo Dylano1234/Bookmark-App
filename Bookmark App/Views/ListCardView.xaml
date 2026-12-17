@@ -28,29 +28,29 @@
         <Border CornerRadius="16"
                 Margin="0"
                 SnapsToDevicePixels="True"
-                ClipToBounds="True">
-            <Border.Background>
-                <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}, TargetNullValue={StaticResource ListCoverWatermark}}"
-                            Stretch="UniformToFill"/>
-            </Border.Background>
-
-
+                ClipToBounds="True"
+                Background="Gray">
             <Grid>
-                <Image Source="{StaticResource ListCoverWatermark}"
-                       Stretch="UniformToFill"
-                       Opacity="0.88"
-                       IsHitTestVisible="False">
-                    <Image.Style>
-                        <Style TargetType="Image">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding coverImage}" Value="{x:Null}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Image.Style>
-                </Image>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                    Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark.png"
+                                    Stretch="UniformToFill"
+                                    Opacity="0.5"/>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark%20outline.png"
+                                    Stretch="UniformToFill"
+                                    Opacity="0.75"/>
+                    </Border.Background>
+                </Border>
 
                 <!-- Donkere overlay onderaan met afgeronde onderhoeken -->
                 <Border Background="#80000000"

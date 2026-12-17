@@ -16,6 +16,7 @@
     <None Remove="Assets\BookmarkAppLogo.png" />
     <None Remove="Assets\Item Cover Placeholder.png" />
     <None Remove="Assets\List Cover Watermark.png" />
+    <None Remove="Assets\List Cover Watermark outline.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,6 +53,7 @@
     </Resource>
     <Resource Include="Assets\Item Cover Placeholder.png" />
     <Resource Include="Assets\List Cover Watermark.png" />
+    <Resource Include="Assets\List Cover Watermark outline.png" />
   </ItemGroup>
 
 </Project>

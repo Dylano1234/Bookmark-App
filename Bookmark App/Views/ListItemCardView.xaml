@@ -86,11 +86,32 @@
                         CornerRadius="38"
                         VerticalAlignment="Center"
                         ClipToBounds="True">
-                        <Border.Background>
-                            <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}, TargetNullValue={StaticResource ItemCoverPlaceholder}}"
-                                        Stretch="UniformToFill"
-                                        RenderOptions.BitmapScalingMode="Fant"/>
-                        </Border.Background>
+                        <Grid>
+                            <Grid.Clip>
+                                <EllipseGeometry Center="36.5,36.5" RadiusX="36.5" RadiusY="36.5"/>
+                            </Grid.Clip>
+                            <Border>
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                                Stretch="UniformToFill"
+                                                RenderOptions.BitmapScalingMode="Fant"/>
+                                </Border.Background>
+                            </Border>
+                            <Image Source="/Assets/Item%20Cover%20Placeholder.png"
+                                   Stretch="UniformToFill"
+                                   IsHitTestVisible="False">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding coverImage}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+                        </Grid>
                     </Border>
                 </Border>
             </Viewbox>
