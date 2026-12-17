@@ -53,8 +53,7 @@
                 <ScrollViewer x:Name="ListsScrollViewer"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
-                              SizeChanged="ListsScrollViewer_SizeChanged"
-                              ScrollChanged="ListsScrollViewer_ScrollChanged">
+                              SizeChanged="ListsScrollViewer_SizeChanged">
                     <ItemsControl ItemsSource="{Binding Lists}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">

@@ -43,22 +43,12 @@ namespace Bookmark_App.Views
             UpdateCardDimensions();
         }
 
-        private void ListsScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
-        {
-            UpdateCardDimensions();
-        }
-
         private void UpdateCardDimensions()
         {
             var screenScale = SystemParameters.PrimaryScreenHeight / 1080.0;
             var baseWidth = 390 * screenScale;
             var baseHeight = 270 * screenScale;
-            var availableWidth = ListsScrollViewer.ViewportWidth;
-
-            if (double.IsNaN(availableWidth) || double.IsInfinity(availableWidth) || availableWidth <= 0)
-            {
-                availableWidth = ListsScrollViewer.ActualWidth;
-            }
+            var availableWidth = ListsScrollViewer.ActualWidth - SystemParameters.VerticalScrollBarWidth;
 
             if (availableWidth <= 0)
             {
