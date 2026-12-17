@@ -1,6 +1,13 @@
-﻿using Bookmark_App.ViewModels;
+﻿using Bookmark_App.DataAccess;
+using Bookmark_App.Settings;
+using Bookmark_App.ViewModels;
 using System.ComponentModel;
+using System.IO;
+using System.Security;
+using System.Text.Json;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace Bookmark_App.Views
 {
@@ -9,15 +16,99 @@ namespace Bookmark_App.Views
     /// </summary>
     public partial class MainWindow : Window
     {
+        private const int WmSizing = 0x0214;
+        private const int WmszLeft = 1;
+        private const int WmszTopLeft = 4;
+        private const int WmszBottomLeft = 7;
+
         private bool _allowClose = false;
+        private readonly AppSettings _settings;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeRect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetClientRect(IntPtr hWnd, out NativeRect rect);
 
         public MainWindow()
         {
+            _settings = LoadSettings();
             InitializeComponent();
             DataContext = new MainViewModel();
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
             SourceInitialized += OnSourceInitialized;
+        }
+
+        private static double GetMinimumWidth(double height, double minimumHeight, double maximumHeight)
+        {
+            if (!double.IsFinite(height) ||
+                !double.IsFinite(minimumHeight) ||
+                !double.IsFinite(maximumHeight))
+            {
+                return 0;
+            }
+
+            var heightRange = maximumHeight - minimumHeight;
+            var progress = heightRange > 0
+                ? Math.Clamp((height - minimumHeight) / heightRange, 0, 1)
+                : 0;
+            var minimumWidthAtMinimumHeight = minimumHeight * (16.0 / 9.0);
+            var minimumWidthAtMaximumHeight = maximumHeight * (3.0 / 4.0);
+            return minimumWidthAtMinimumHeight +
+                   (minimumWidthAtMaximumHeight - minimumWidthAtMinimumHeight) * progress;
+        }
+
+        private IntPtr MainWindowHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (message != WmSizing || lParam == IntPtr.Zero ||
+                PresentationSource.FromVisual(this) is not HwndSource source ||
+                !GetWindowRect(hwnd, out var windowRect) ||
+                !GetClientRect(hwnd, out var clientRect))
+            {
+                return IntPtr.Zero;
+            }
+
+            var proposedRect = Marshal.PtrToStructure<NativeRect>(lParam);
+            var nonClientWidth = windowRect.Right - windowRect.Left - (clientRect.Right - clientRect.Left);
+            var nonClientHeight = windowRect.Bottom - windowRect.Top - (clientRect.Bottom - clientRect.Top);
+            var scale = source.CompositionTarget.TransformToDevice;
+            var proposedHeight = (proposedRect.Bottom - proposedRect.Top - nonClientHeight) / scale.M22;
+            var minimumWidth = GetMinimumWidth(proposedHeight, MinHeight, MaxHeight);
+            var minimumOuterWidth = (int)Math.Ceiling(minimumWidth * scale.M11 + nonClientWidth);
+
+            if (proposedRect.Right - proposedRect.Left < minimumOuterWidth)
+            {
+                if (wParam.ToInt32() is WmszLeft or WmszTopLeft or WmszBottomLeft)
+                {
+                    proposedRect.Left = proposedRect.Right - minimumOuterWidth;
+                }
+                else
+                {
+                    proposedRect.Right = proposedRect.Left + minimumOuterWidth;
+                }
+
+                Marshal.StructureToPtr(proposedRect, lParam, false);
+                handled = true;
+            }
+
+            return IntPtr.Zero;
+        }
+
+        private void LayoutRoot_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            SidebarColumn.Width = new GridLength(e.NewSize.Height * (380.0 / 1009.0));
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -50,27 +141,107 @@ namespace Bookmark_App.Views
         // Call this from VM when sync is finished:
         public void AllowCloseAndShutdown()
         {
+            SaveSettings();
             _allowClose = true;
             Application.Current.Shutdown();
         }
 
+        private static AppSettings LoadSettings()
+        {
+            try
+            {
+                return AppSettingsStore.Load();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or JsonException)
+            {
+                MessageBox.Show(
+                    $"Window settings could not be loaded. Default settings will be used.\n\n{ex.Message}",
+                    "Settings warning",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return new AppSettings();
+            }
+        }
+
+        private void SaveSettings()
+        {
+            var bounds = WindowState == WindowState.Maximized
+                ? RestoreBounds
+                : new Rect(Left, Top, ActualWidth, ActualHeight);
+
+            _settings.MainWindow = new WindowSettings
+            {
+                Left = bounds.Left,
+                Top = bounds.Top,
+                Width = bounds.Width,
+                Height = bounds.Height,
+                IsMaximized = WindowState == WindowState.Maximized
+            };
+
+            try
+            {
+                AppSettingsStore.Save(_settings);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+            {
+                MessageBox.Show(
+                    $"Window settings could not be saved.\n\n{ex.Message}",
+                    "Settings warning",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
         private void OnSourceInitialized(object sender, System.EventArgs e)
         {
-            var workArea = SystemParameters.WorkArea;
-
-            double maxWidth = workArea.Width * 0.7;   // use 70% of screen
-            double width = maxWidth;
-            double height = width / (16.0 / 8.75);
-
-            // If height is too large, scale based on height instead
-            if (height > workArea.Height * 0.7)
+            var defaultWorkArea = SystemParameters.WorkArea;
+            MinHeight = defaultWorkArea.Height * 0.36;
+            MaxHeight = SystemParameters.PrimaryScreenHeight;
+            MinWidth = MinHeight * (16.0 / 9.0);
+            if (PresentationSource.FromVisual(this) is HwndSource source)
             {
-                height = workArea.Height * 0.7;
-                width = height * (16.0 / 8.75);
+                source.AddHook(MainWindowHook);
             }
 
-            Width = width;
-            Height = height;
+            var savedWindow = _settings.MainWindow;
+            if (savedWindow is not null &&
+                double.IsFinite(savedWindow.Left) &&
+                double.IsFinite(savedWindow.Top) &&
+                double.IsFinite(savedWindow.Width) &&
+                double.IsFinite(savedWindow.Height) &&
+                savedWindow.Height >= MinHeight &&
+                savedWindow.Width >= GetMinimumWidth(savedWindow.Height, MinHeight, MaxHeight))
+            {
+                Width = Math.Min(savedWindow.Width, SystemParameters.VirtualScreenWidth);
+                Height = Math.Min(savedWindow.Height, SystemParameters.VirtualScreenHeight);
+                Left = savedWindow.Left;
+                Top = savedWindow.Top;
+
+                if (!IsVisibleOnCurrentScreens(Left, Top, Width, Height))
+                {
+                    var workArea = SystemParameters.WorkArea;
+                    Left = workArea.Left + (workArea.Width - Width) / 2;
+                    Top = workArea.Top + (workArea.Height - Height) / 2;
+                }
+
+                WindowState = savedWindow.IsMaximized ? WindowState.Maximized : WindowState.Normal;
+                return;
+            }
+
+            Height = defaultWorkArea.Height * 0.7;
+            Width = Height * (16.0 / 9.0);
+        }
+
+        private static bool IsVisibleOnCurrentScreens(double left, double top, double width, double height)
+        {
+            var virtualLeft = SystemParameters.VirtualScreenLeft;
+            var virtualTop = SystemParameters.VirtualScreenTop;
+            var virtualRight = virtualLeft + SystemParameters.VirtualScreenWidth;
+            var virtualBottom = virtualTop + SystemParameters.VirtualScreenHeight;
+
+            var visibleWidth = Math.Min(left + width, virtualRight) - Math.Max(left, virtualLeft);
+            var visibleHeight = Math.Min(top + height, virtualBottom) - Math.Max(top, virtualTop);
+            return visibleWidth >= 100 && visibleHeight >= 40;
         }
     }
 }

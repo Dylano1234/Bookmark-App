@@ -334,6 +334,15 @@ namespace Bookmark_App.ViewModels
                 ListItemDetailViewModel.CurrentListid = listVM._list.id;
             }
 
+            var byId = ListItemDetailViewModel.Genres.ToDictionary(g => g.id);
+            var noneGenre = ListItemDetailViewModel.Genres.FirstOrDefault(g => g.id == -1) ?? new Genre { id = -1, name = "None" };
+            var itemGenres = selectedListItem.genres;
+            AssignGenreProperty(1, itemGenres, byId, noneGenre);
+            AssignGenreProperty(2, itemGenres, byId, noneGenre);
+            AssignGenreProperty(3, itemGenres, byId, noneGenre);
+            AssignGenreProperty(4, itemGenres, byId, noneGenre);
+            AssignGenreProperty(5, itemGenres, byId, noneGenre);
+            AssignGenreProperty(6, itemGenres, byId, noneGenre);
         }
         public void CloseListItemDetailView()
         {
@@ -351,10 +360,7 @@ namespace Bookmark_App.ViewModels
             CreateListViewModel.CurrentList = currentList;
             CreateListViewModel.ListTitle = currentList.title;
             CreateListViewModel.CoverImageData = currentList.coverImage;
-            if (currentList.coverImage != null)
-            {
-                CreateListViewModel.CoverPreview = currentList.coverImage;
-            }
+            CreateListViewModel.CoverPreview = currentList.coverImage;
             IsCreateListOpen = true;
         }
         private async Task InitializeAsync()
@@ -540,12 +546,12 @@ namespace Bookmark_App.ViewModels
                 var syncProvider = new GoogleDriveSyncProvider(_drive);
 
                 await syncProvider.DownloadManifestAsync(
-                    DbConfig.IncomingManifestFilePath,
+                    AppDataConfig.IncomingManifestFilePath,
                     activityChanged: ReportSyncActivity,
-                    activityText: "Checking for cloud updates...");
+                    activityText: "Checking for cloud updates");
 
                 var syncManifest = await ManifestService.ReadManifestAsync(
-                    DbConfig.IncomingManifestFilePath);
+                    AppDataConfig.IncomingManifestFilePath);
 
                 if (syncManifest == null) return;
 
@@ -574,9 +580,9 @@ namespace Bookmark_App.ViewModels
                     SyncStatusColor = Brushes.Gold;
 
                     await syncProvider.DownloadSnapshotAsync(
-                        DbConfig.IncomingSnapshotFilePath,
+                        AppDataConfig.IncomingSnapshotFilePath,
                         activityChanged: ReportSyncActivity);
-                    await DatabaseSnapshotService.RestoreFromSnapshotAsync(DbConfig.IncomingSnapshotFilePath);
+                    await DatabaseSnapshotService.RestoreFromSnapshotAsync(AppDataConfig.IncomingSnapshotFilePath);
                     state = SyncStateStore.LoadOrCreate();
                     state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
                     state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;

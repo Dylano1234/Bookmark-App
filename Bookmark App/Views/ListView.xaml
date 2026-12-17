@@ -5,7 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:vm="clr-namespace:Bookmark_App.ViewModels"
              xmlns:m="clr-namespace:Bookmark_App.Models"
-             xmlns:views="clr-namespace:Bookmark_App.Views" d:DataContext="{d:DesignInstance Type=vm:ListViewModel}"
+             xmlns:views="clr-namespace:Bookmark_App.Views"
+             xmlns:app="clr-namespace:Bookmark_App" d:DataContext="{d:DesignInstance Type=vm:ListViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -32,6 +33,16 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <DataTemplate x:Key="StatusButtonContentTemplate">
+            <TextBlock Text="{Binding}"
+                       Foreground="White"
+                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=20}"
+                       TextWrapping="NoWrap"
+                       TextTrimming="CharacterEllipsis"
+                       HorizontalAlignment="Stretch"
+                       TextAlignment="Center"/>
+        </DataTemplate>
 
         <Style x:Key="FlatComboBox" TargetType="ComboBox">
             <Setter Property="Foreground" Value="White"/>
@@ -67,8 +78,9 @@
 
                             <!-- toggle button with hollow 'V' arrow -->
                             <ToggleButton Grid.Column="1"
-                                      Focusable="false"
-                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                     app:ButtonInteractionBehavior.IsEnabled="True"
+                                     Focusable="false"
+                                     IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                       Background="Transparent"
                                       BorderThickness="0"
                                       HorizontalAlignment="Right"
@@ -114,13 +126,14 @@
     <Grid Background="#1E1E1E">
         <Grid.RowDefinitions>
             <RowDefinition Height="20*" 
-                       MinHeight="60"/>
-            <RowDefinition Height="8*" 
-                           MinHeight="30"/>
+                       MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"/>
+            <RowDefinition x:Name="StatusButtonsRow" Height="6.8*"
+                              MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
+                              MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"/>
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#292929" MinHeight="60">
+        <Border Grid.Row="0" Background="#292929" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="280*" />
@@ -142,7 +155,7 @@
                                    Grid.Column="0"/>
                 </Viewbox>
                 <Viewbox Grid.Column="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Button Style="{DynamicResource ButtonStyle1}" Content="+" 
+                    <Button Style="{DynamicResource ButtonStyle1}"
                             Background="#333" 
                             Foreground="White"
                             BorderBrush="#333"
@@ -152,111 +165,122 @@
                             HorizontalContentAlignment="Center"
                             VerticalContentAlignment="Center"
                             HorizontalAlignment="Left"
-                            FontSize="10"
                             Command="{Binding DataContext.OpenListItemDetailViewNewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
                             Cursor="Hand"
                             ToolTip="Add new item to the list">
+                        <Path Data="M0,6 L12,6 M6,0 L6,12"
+                              Width="8"
+                              Height="8"
+                              Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25"
+                              StrokeStartLineCap="Flat"
+                              StrokeEndLineCap="Flat"/>
                     </Button>
                 </Viewbox>
-                <Viewbox Grid.Column="1" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ComboBox Width="120"
-                              Height="30"
-                              Style="{StaticResource FlatComboBox}"
-                              Margin="0,0,10,5"
-                              VerticalAlignment="Center"
-                              HorizontalAlignment="Right"
-                              FontSize="10"
-                              SelectedItem="{Binding SelectedGenreSortOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              ItemsSource="{Binding Genres}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding name}"  
-                                           FontSize="16" 
-                                           Padding="4"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </Viewbox>
-                <Viewbox Grid.Column="2" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ComboBox Width="180"
-                              Height="30"
-                              Style="{StaticResource FlatComboBox}"
-                              Margin="10,0,10,5"
-                              VerticalAlignment="Center"
-                              HorizontalAlignment="Right"
-                              FontSize="10"
-                              SelectedItem="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              ItemsSource="{Binding SortingOptions}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}"  
-                                           FontSize="16" 
-                                           Padding="4"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </Viewbox>
-                <Viewbox Grid.Column="3" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Grid>
-                        <TextBox x:Name="FilterTextBox" Width="150"
-                                 Height="30"
-                                 Margin="10,0,20,5"
-                                 VerticalAlignment="Center"
-                                 HorizontalAlignment="Right"
-                                 FontSize="16"
-                                 Foreground="White"
-                                 Background="#3A3A3A"
-                                 BorderBrush="#707070"
-                                 Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                        </TextBox>
-                        <TextBlock Text="Search by Title"
-                                   Foreground="Gray"
-                                   Margin="15,5,20,5"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=FilterTextBox}" Value="">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
+                <Viewbox Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox Width="120"
+                                  Height="30"
+                                  Style="{StaticResource FlatComboBox}"
+                                  Margin="20,0,10,10"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Right"
+                                  FontSize="10"
+                                  SelectedItem="{Binding SelectedGenreSortOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  ItemsSource="{Binding Genres}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding name}"  
+                                               FontSize="16" 
+                                               Padding="4"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Width="180"
+                                  Height="30"
+                                  Style="{StaticResource FlatComboBox}"
+                                  Margin="10,0,10,10"
+                                  VerticalAlignment="Center"
+                                  HorizontalAlignment="Right"
+                                  FontSize="10"
+                                  SelectedItem="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  ItemsSource="{Binding SortingOptions}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"  
+                                               FontSize="16" 
+                                               Padding="4"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Grid>
+                            <TextBox x:Name="FilterTextBox" Width="150"
+                                     Height="30"
+                                     Margin="10,0,20,10"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Right"
+                                     FontSize="16"
+                                     Foreground="White"
+                                     Background="#3A3A3A"
+                                     BorderBrush="#707070"
+                                     Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                            </TextBox>
+                            <TextBlock Text="Search by Title"
+                                       Foreground="Gray"
+                                       Margin="15,5,20,5"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=FilterTextBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </StackPanel>
                 </Viewbox>
             </Grid>
         </Border>
-        <Border Grid.Row="1" MinHeight="60">
-            <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" HorizontalAlignment="Left">
-                <Grid>
+        <Border x:Name="StatusButtonsContainer"
+            Grid.Row="1"
+            VerticalAlignment="Stretch"
+            Loaded="StatusButtonsContainer_Loaded"
+            SizeChanged="StatusButtonsContainer_SizeChanged">
+            <Viewbox Stretch="Uniform"
+                     StretchDirection="DownOnly"
+                     HorizontalAlignment="Stretch">
+                <Grid x:Name="StatusButtonsGrid"
+                      Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=780}"
+                      Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
+                      VerticalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
-                        <ColumnDefinition Width="1*"
-                                          MinWidth="130"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <!-- All -->
                     <Button Content="All"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="DarkSlateBlue"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="0"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.All}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -271,15 +295,18 @@
 
                     <!-- In Progress -->
                     <Button Content="In Progress"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Green"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="1"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.InProgress}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -294,15 +321,18 @@
 
                     <!-- Completed -->
                     <Button Content="Completed"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="MidnightBlue"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="2"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.Completed}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -317,15 +347,18 @@
 
                     <!-- On Hold -->
                     <Button Content="On Hold"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Orange"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="3"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.OnHold}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -340,15 +373,18 @@
 
                     <!-- Dropped -->
                     <Button Content="Dropped"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="DarkRed"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="4"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.Dropped}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -363,15 +399,18 @@
 
                     <!-- Planning -->
                     <Button Content="Planning"
+                            ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="Gray"
                             Foreground="White"
                             FontSize="20"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
                             VerticalContentAlignment="Center"
                             Grid.Column="5"
                             Command="{Binding SetStatusCommand}"
                             CommandParameter="{x:Static m:ItemStatus.Planning}">
                         <Button.Style>
-                            <Style TargetType="Button">
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
@@ -386,12 +425,14 @@
                 </Grid>
             </Viewbox>
         </Border>
-        <Border Grid.Row="2" MinHeight="60" Margin="8,0,8,0">
+        <Border Grid.Row="2"
+                MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"
+                Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='4,4,0,0'}">
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <!-- Use a Grid to show either the ItemsControl or a 'No Items found' message -->
-                <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" HorizontalAlignment="Center">
-                    <Grid>
-                        <ItemsControl ItemsSource="{Binding Items}">
+                <Grid Width="{Binding ViewportWidth, ElementName=ContentScrollViewer}"
+                      HorizontalAlignment="Left">
+                        <ItemsControl ItemsSource="{Binding Items}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">
                                     <Setter Property="Visibility" Value="Visible" />
@@ -412,7 +453,7 @@
 
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <views:ListItemCardView />
+                                    <views:ListItemCardView HorizontalAlignment="Stretch" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -435,11 +476,10 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                    </Grid>
-                </Viewbox>
+                </Grid>
             </ScrollViewer>
         </Border>
-        <Border Grid.Row="3" MinHeight="20">
+        <Border Grid.Row="3" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=20}">
             <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -452,24 +492,30 @@
                     <Button Grid.Column="0"
                             Width="32"
                             Height="32"
-                            Content="&lt;&lt;"
                             Command="{Binding FirstPageCommand}"
-                            Background="#3A3A3A"
+                            Background="#333"
                             Foreground="White"
-                            BorderBrush="#707070"
+                            BorderBrush="#333"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Go to first page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Go to first page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M10,2.8 L0,8 L10,13.2 M22,2.8 L12,8 L22,13.2"
+                                      Width="22" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="1">
+                                        BorderThickness="2.133333">
                                     <ContentPresenter HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"/>
                                 </Border>
@@ -479,24 +525,30 @@
                     <Button Grid.Column="1"
                             Width="32"
                             Height="32"
-                            Content="&lt;"
                             Command="{Binding PreviousPageCommand}"
-                            Background="#3A3A3A"
+                            Background="#333"
                             Foreground="White"
-                            BorderBrush="#707070"
+                            BorderBrush="#333"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Previous page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Previous page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M10,2.8 L0,8 L10,13.2"
+                                      Width="10" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="1">
+                                        BorderThickness="2.133333">
                                     <ContentPresenter HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"/>
                                 </Border>
@@ -513,24 +565,30 @@
                     <Button Grid.Column="3"
                             Width="32"
                             Height="32"
-                            Content=">"
                             Command="{Binding NextPageCommand}"
-                            Background="#3A3A3A"
+                            Background="#333"
                             Foreground="White"
-                            BorderBrush="#707070"
+                            BorderBrush="#333"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Next page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Next page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M0,2.8 L10,8 L0,13.2"
+                                      Width="10" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="1">
+                                        BorderThickness="2.133333">
                                     <ContentPresenter HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"/>
                                 </Border>
@@ -540,24 +598,30 @@
                     <Button Grid.Column="4"
                             Width="32"
                             Height="32"
-                            Content=">>"
                             Command="{Binding LastPageCommand}"
-                            Background="#3A3A3A"
+                            Background="#333"
                             Foreground="White"
-                            BorderBrush="#707070"
+                            BorderBrush="#333"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
                             Cursor="Hand"
-                            ToolTip="Go to last page"
-                            FontSize="12">
-                        <Button.Template>
+                                 ToolTip="Go to last page"
+                                 FontSize="12">
+                            <Button.Content>
+                                <Path Data="M0,2.8 L10,8 L0,13.2 M12,2.8 L22,8 L12,13.2"
+                                      Width="22" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button.Content>
+                            <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Border CornerRadius="32"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="1">
+                                        BorderThickness="2.133333">
                                     <ContentPresenter HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"/>
                                 </Border>

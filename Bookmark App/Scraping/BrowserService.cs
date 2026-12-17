@@ -30,7 +30,7 @@ namespace Bookmark_App.Scraping
                 return;
 
             _playwright = await Playwright.CreateAsync();
-            var userDataDirectory = Path.Combine(DbConfig.AppDataRoot, "browser-user-data");
+            var userDataDirectory = Path.Combine(AppDataConfig.AppDataRoot, "browser-user-data");
             Directory.CreateDirectory(userDataDirectory);
 
             try

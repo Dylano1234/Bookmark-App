@@ -4,7 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:views="clr-namespace:Bookmark_App.Views"
-             xmlns:local="clr-namespace:Bookmark_App.Views" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListItemDetailViewModel}"
+             xmlns:local="clr-namespace:Bookmark_App.Views"
+             xmlns:app="clr-namespace:Bookmark_App" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListItemDetailViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -37,6 +38,8 @@
             <Setter Property="Background" Value="#444"/>
             <Setter Property="BorderBrush" Value="#333"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <Setter Property="Focusable" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
@@ -66,6 +69,7 @@
 
                             <!-- toggle button with hollow 'V' arrow -->
                             <ToggleButton Grid.Column="1"
+                                          app:ButtonInteractionBehavior.IsEnabled="True"
                                           Focusable="false"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                           Background="Transparent"
@@ -74,6 +78,16 @@
                                           VerticalAlignment="Center"
                                           Width="20" Height="20"
                                           Padding="0" Margin="0">
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ToggleButton.Style>
                                 <Viewbox Width="12" Height="12">
                                     <!-- V shape (outlined) -->
                                     <Path Data="M1,2 L6,8 L11,2"
@@ -108,6 +122,13 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                    <Setter Property="Background" Value="#1f1f1f"/>
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                    <Setter Property="Focusable" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
     <Grid>
@@ -120,318 +141,25 @@
                    Margin="0,0,0,20" 
                    HorizontalAlignment="Center"/>
             <Grid>
-                <!-- Detail View when IsEditMode = False-->
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="8*"/>
-                    <RowDefinition Height="2*"/>
-                </Grid.RowDefinitions>
-
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property= "Visibility"  Value="Visible"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <!-- Information Fields -->
-                <Grid Grid.Row="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="3*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                        <TextBlock Text="Title:"
-                       Foreground="White"/>
-                        <Border Width="130"
-                                Height="40"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                                <TextBlock Width="125"
-                                            TextWrapping="Wrap"
-                                            Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}" 
-                                            Foreground="White"       
-                                            Margin="3,0,0,0"/>
-                            </ScrollViewer>
-                        </Border>
-
-                        <TextBlock Text="Current Progress:"
-                       Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="130"
-                                       Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="Rating:"
-                                   Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="125"
-                                       Text="{Binding CurrentListItem.rating, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="Increment Amount:"
-                                   Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="125"
-                                       Text="{Binding CurrentListItem.IncrementAmount, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="Release Schedule:"
-                                   Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="125"
-                                       Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                        <TextBlock Text="Url:"
-                       Foreground="White"/>
-                        <Border Width="130"
-                                Height="40"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <ScrollViewer VerticalScrollBarVisibility="Hidden">
-                                <TextBlock Width="125"
-                                       TextWrapping="Wrap"
-                                       Text="{Binding CurrentListItem.url, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                            </ScrollViewer>
-                        </Border>
-                        <TextBlock Text="Max Progress:"
-                        Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="130"
-                                       Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="Status:"
-                       Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="130"
-                                       Text="{Binding CurrentListItem.status, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="Increment Limit:"
-                                   Foreground="White"/>
-                        <Border Width="130"
-                                Height="18"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,0,10">
-                            <TextBlock Width="130"
-                                       Text="{Binding CurrentListItem.IncrementLimit, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,0,0,0"
-                                       Foreground="White"/>
-                        </Border>
-
-
-                    </StackPanel>
-                    <!-- Rechter kant: uploadvak -->
-                    <StackPanel Grid.Column="2"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Center">
-
-                        <!-- Vak met afbeelding of placeholder -->
-                        <Border Width="145"
-                                Height="145"
-                                CornerRadius="75"
-                                BorderBrush="#666"
-                                BorderThickness="1"
-                            
-                                ClipToBounds="True"
-                                Margin="0,0,0,115">
-
-                            <!-- Preview-image -->
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding CurrentListItem.coverImage}"
-                                            Stretch="UniformToFill"/>
-                            </Border.Background>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                            <Setter Property="Background" Value="#333"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Grid>
-                                <!-- Placeholder -->
-                                <StackPanel HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <!-- standaard verborgen -->
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <!-- Als CoverPreview null is → tonen -->
-                                                <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-
-                                    <TextBlock Text="No image found"
-                                               Foreground="#AAAAAA"
-                                               TextAlignment="Center"
-                                               Margin="0,0,0,4"/>
-                                    <TextBlock Text="Press 'Edit' to add an image"
-                                               Foreground="#777"
-                                               FontSize="11"
-                                               TextAlignment="Center"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-                <StackPanel Grid.Row="1" Orientation="Vertical">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" >
-                            <TextBlock Text="Genres:"
-                                       Foreground="White"
-                                       Margin="0,0,0,0"/>
-                            <Border Width="130"
-                                    Height="25"
-                                    Background="#1f1f1f"
-                                    CornerRadius="6"
-                                    Margin="0,0,65,0">
-                                <TextBlock Width="120"
-                                           Height="25"
-                                           FontSize="14"
-                                           Text="{Binding CurrentListItem.genres[0].name, UpdateSourceTrigger=PropertyChanged}" 
-                                           Margin="3,2,0,0"
-                                           Foreground="White"/>
-                            </Border>
-                        </StackPanel>
-                        <Border Width="130"
-                                Height="25"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,65,0"
-                                VerticalAlignment="Bottom">
-                            <TextBlock Width="120"
-                                       Height="25"
-                                       FontSize="14"
-                                       Text="{Binding CurrentListItem.genres[1].name, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,2,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <Border Width="130"
-                                Height="25"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,10,0"
-                                VerticalAlignment="Bottom">
-                            <TextBlock Width="120"
-                                         Height="25"
-                                         FontSize="14"
-                                         Text="{Binding CurrentListItem.genres[2].name, UpdateSourceTrigger=PropertyChanged}" 
-                                         Margin="3,2,0,0"
-                                         Foreground="White"/>
-                        </Border>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" >
-                            <Border Width="130"
-                                    Height="25"
-                                    Background="#1f1f1f"
-                                    CornerRadius="6"
-                                    Margin="0,0,65,0">
-                                <TextBlock Width="120"
-                                           Height="25"
-                                           FontSize="14"
-                                           Text="{Binding CurrentListItem.genres[3].name, UpdateSourceTrigger=PropertyChanged}" 
-                                           Margin="3,2,0,0"
-                                           Foreground="White"/>
-                            </Border>
-                        </StackPanel>
-                        <Border Width="130"
-                                Height="25"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,65,0"
-                                VerticalAlignment="Bottom">
-                            <TextBlock Width="120"
-                                       Height="25"
-                                       FontSize="14"
-                                       Text="{Binding CurrentListItem.genres[4].name, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,2,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                        <Border Width="130"
-                                Height="25"
-                                Background="#1f1f1f"
-                                CornerRadius="6"
-                                Margin="0,0,10,0"
-                                VerticalAlignment="Bottom">
-                            <TextBlock Width="120"
-                                       Height="25"
-                                       FontSize="14"
-                                       Text="{Binding CurrentListItem.genres[5].name, UpdateSourceTrigger=PropertyChanged}" 
-                                       Margin="3,2,0,0"
-                                       Foreground="White"/>
-                        </Border>
-                    </StackPanel>
-                </StackPanel>
-            </Grid>
-
-            <Grid>
                 <!-- Edit Mode when IsEditMode = True-->
                 <Grid.RowDefinitions>
                     <RowDefinition Height="8*"/>
                     <RowDefinition Height="2*"/>
                 </Grid.RowDefinitions>
 
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property= "Visibility"  Value="Collapsed"/>
+                <Grid.Resources>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="app:ButtonInteractionBehavior.IsOutlineEnabled" Value="{Binding IsEditMode}"/>
+                            <Setter Property="IsReadOnly" Value="True"/>
+                        <Setter Property="Background" Value="#1f1f1f"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                <Setter Property="Visibility" Value="Visible" />
+                                <Setter Property="IsReadOnly" Value="False"/>
+                                <Setter Property="Background" Value="#444"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Grid.Style>
+                </Grid.Resources>
 
                 <!-- Information Fields -->
                 <Grid Grid.Row="0">
@@ -449,7 +177,6 @@
                                  Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,0,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"/>
                         <TextBlock Text="Current Progress:"
                                    Foreground="White"/>
@@ -457,7 +184,6 @@
                                  Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"/>
                         <TextBlock Text="Rating:"
                                     Foreground="White"/>
@@ -465,7 +191,6 @@
                                  Text="{Binding CurrentListItem.rating, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"/>
                         <TextBlock Text="Increment Amount:"
                                    Foreground="White"
@@ -474,7 +199,6 @@
                                  Text="{Binding CurrentListItem.IncrementAmount, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"
                                  ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2."/>
                         <TextBlock Text="Release Schedule:"
@@ -485,7 +209,6 @@
                                      Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=LostFocus}" 
                                      Margin="0,0,0,10"
                                      Foreground="White"
-                                     Background="#444"
                                      BorderBrush="#333"
                                      ToolTip="Small text that appears above the progress."/>
                             <TextBlock Text="e.g. Wednesday weekly"
@@ -496,9 +219,13 @@
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Text, ElementName=ScheduleTextBox}" Value="">
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsEditMode}" Value="True"/>
+                                                    <Condition Binding="{Binding Text, ElementName=ScheduleTextBox}" Value=""/>
+                                                </MultiDataTrigger.Conditions>
                                                 <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
+                                            </MultiDataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
@@ -521,7 +248,7 @@
                                     Width="40"
                                     FontSize="9">
                                 <Button.Style>
-                                    <Style TargetType="Button">
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -542,7 +269,6 @@
                                  Text="{Binding CurrentListItem.url, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,10,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"/>
                         <TextBlock Text="Max Progress:"
                                    Foreground="White"/>
@@ -550,7 +276,6 @@
                                  Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"/>
                         <TextBlock Text="Status:"
                                    Foreground="White"/>
@@ -567,7 +292,6 @@
                                  Text="{Binding CurrentListItem.IncrementLimit, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
                                  Foreground="White"
-                                 Background="#444"
                                  BorderBrush="#333"
                                  ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1."/>
 
@@ -584,56 +308,67 @@
                                 BorderBrush="#666"
                                 BorderThickness="1"
                                 Margin="0,0,0,10"
-                                ClipToBounds="True">
+                                ClipToBounds="True"
+                                Background="#333">
 
                             <!-- Image Preview -->
-                            <Border.Background>
-                                <ImageBrush ImageSource="{Binding CurrentListItem.coverImage}"
-                                            Stretch="UniformToFill"/>
-                            </Border.Background>
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                            <Setter Property="Background" Value="#333"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
                             <Grid>
-
-                                <!-- Placeholder -->
+                                <Border CornerRadius="75"
+                                        ClipToBounds="True">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding CurrentListItem.coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                                    Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
                                 <StackPanel HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
+                                            VerticalAlignment="Center">
                                     <StackPanel.Style>
                                         <Style TargetType="StackPanel">
-                                            <!-- standaard verborgen -->
-                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
-                                                <!-- Als CoverPreview null is → tonen -->
                                                 <DataTrigger Binding="{Binding CurrentListItem.coverImage}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </StackPanel.Style>
-
                                     <TextBlock Text="No image selected"
-                                       Foreground="#AAAAAA"
-                                       TextAlignment="Center"
-                                       Margin="0,0,0,4"/>
-                                    <TextBlock Text="Press 'Choose File' or 'Paste Image' to add an image"
-                                               MaxWidth="100"
-                                       Foreground="#777"
-                                       FontSize="11"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Center"/>
+                                               Foreground="#AAAAAA"
+                                               TextAlignment="Center"
+                                               Margin="0,0,0,4"/>
+                                    <TextBlock MaxWidth="100"
+                                               Foreground="#777"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="Press 'Choose File' or 'Paste Image' to add an image"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                                        <Setter Property="Text" Value="Switch to edit mode to add an image"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
                         <!-- Upload-knop -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5" Height="23">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5" Height="23"
+                                    IsEnabled="{Binding IsEditMode}">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                            <Setter Property="Visibility" Value="Hidden"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
                             <Button Content="Choose File"
                                     Command="{Binding SelectImageCommand}"
                                     Padding="12,2"
@@ -661,7 +396,19 @@
                                 Background="#444"
                                 BorderBrush="#444"
                                 Height="23"
-                                ToolTip="Get image from clipboard"/>
+                                ToolTip="Get image from clipboard"
+                                IsEnabled="{Binding IsEditMode}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                            <Setter Property="Visibility" Value="Hidden"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
                     </StackPanel>
                 </Grid>
                 <StackPanel Grid.Row="1" Orientation="Vertical" Margin="0,27,0,0">
@@ -777,7 +524,7 @@
                         BorderBrush="#444"
                         Command="{Binding SaveListItemCommand}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -788,13 +535,14 @@
                     </Button.Style>
                 </Button>
                 <Button Content="Delete"
+                        app:ButtonInteractionBehavior.IsDestructive="True"
                         Margin="10,0,10,0"
                         Foreground="White"
                         Background="#444"
                         BorderBrush="#444"
                         Command="{Binding DeleteListItemCommand}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -815,7 +563,7 @@
                         Command="{Binding DataContext.OpenListItemDetailViewEditCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Visible"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">

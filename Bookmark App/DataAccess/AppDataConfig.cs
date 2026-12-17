@@ -2,12 +2,21 @@
 
 namespace Bookmark_App.DataAccess
 {
-    public static class DbConfig
+    public static class AppDataConfig
     {
         public static readonly string AppDataRoot =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "BookmarkApp");
+
+        public static string SettingsFilePath
+        {
+            get
+            {
+                Directory.CreateDirectory(AppDataRoot);
+                return Path.Combine(AppDataRoot, "appsettings.json");
+            }
+        }
 
         public static string DatabasePath
         {

@@ -15,7 +15,7 @@ namespace Bookmark_App.CloudSync
         private const string ClientSecretsFileName = "client_secret.json";
 
         public static string TokenDirNextToExe =>
-            Path.Combine(DbConfig.AppDataRoot, "_tokens");
+            Path.Combine(AppDataConfig.AppDataRoot, "_tokens");
 
         public static bool TokenDirHasTokens()
         {

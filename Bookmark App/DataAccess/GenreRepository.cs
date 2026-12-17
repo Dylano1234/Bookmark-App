@@ -8,7 +8,7 @@ namespace Bookmark_App.DataAccess
         public List<Genre> GetAll()
         {
             var result = new List<Genre>();
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
             using var cmd = connection.CreateCommand();
             cmd.CommandText = "SELECT id, name FROM genres;";

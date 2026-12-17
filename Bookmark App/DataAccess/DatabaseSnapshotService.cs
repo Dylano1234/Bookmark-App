@@ -8,13 +8,13 @@ namespace Bookmark_App.DataAccess
     public static class DatabaseSnapshotService
     {
         /// <summary>
-        /// Creates a consistent snapshot of the live DB at DbConfig.DatabasePath
+        /// Creates a consistent snapshot of the live DB at AppDataConfig.DatabasePath
         /// and writes it to snapshotPath. Safe to use while the app is running.
         /// </summary>
         /// 
         public static async Task CreateSnapshotAsync(CancellationToken ct = default)
         {
-            var snapshotPath = DbConfig.SnapshotPath;
+            var snapshotPath = AppDataConfig.SnapshotPath;
             Directory.CreateDirectory(Path.GetDirectoryName(snapshotPath)!);
 
             // If you keep failing here due to locks, move snapshot folder to %TEMP% (see below)
@@ -28,7 +28,7 @@ namespace Bookmark_App.DataAccess
             }
                 
 
-            await using (var source = new SqliteConnection(DbConfig.ConnectionString))
+            await using (var source = new SqliteConnection(AppDataConfig.ConnectionString))
             {
                 await source.OpenAsync(ct);
 
@@ -74,7 +74,7 @@ namespace Bookmark_App.DataAccess
                 throw new FileNotFoundException("Snapshot file not found.", snapshotPath);
 
             // Restore into a temp db file first
-            var livePath = DbConfig.DatabasePath;
+            var livePath = AppDataConfig.DatabasePath;
             var liveDir = Path.GetDirectoryName(livePath)!;
             Directory.CreateDirectory(liveDir);
 

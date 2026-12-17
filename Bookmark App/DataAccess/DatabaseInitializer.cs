@@ -7,7 +7,7 @@ namespace Bookmark_App.DataAccess
     {
         public static void Initialize()
         {
-            using var connection = new SqliteConnection(DbConfig.ConnectionString);
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
 
             CreateTables(connection);

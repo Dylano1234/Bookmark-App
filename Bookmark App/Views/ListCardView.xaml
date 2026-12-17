@@ -20,20 +20,38 @@
 
     <Border CornerRadius="16"
             Margin="8"
+            Width="244"
+            Height="164"
             SnapsToDevicePixels="True"
             ClipToBounds="True"
             Background="Gray">
         <Border CornerRadius="16"
                 Margin="0"
                 SnapsToDevicePixels="True"
-                ClipToBounds="True">
-            <Border.Background>
-                <ImageBrush ImageSource="{Binding coverImage}"
-                            Stretch="UniformToFill"/>
-            </Border.Background>
-
-
+                ClipToBounds="True"
+                Background="Gray">
             <Grid>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="{Binding coverImage, Converter={StaticResource ByteArrayToImageSourceConverter}}"
+                                    Stretch="UniformToFill"/>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark.png"
+                                    Stretch="UniformToFill"
+                                    Opacity="0.5"/>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="16" IsHitTestVisible="False">
+                    <Border.Background>
+                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark%20outline.png"
+                                    Stretch="UniformToFill"
+                                    Opacity="0.60"/>
+                    </Border.Background>
+                </Border>
+
                 <!-- Donkere overlay onderaan met afgeronde onderhoeken -->
                 <Border Background="#80000000"
                         VerticalAlignment="Bottom"
@@ -74,6 +92,7 @@
                         <!-- Use a Border bound to the Button.Background so the control has a hit-testable area even when Background is Transparent -->
                         <ControlTemplate TargetType="Button">
                             <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="16"
                                     Cursor="{TemplateBinding Cursor}">
                                 <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                             </Border>
@@ -91,6 +110,9 @@
                         Cursor="Hand"
                         Focusable="False"
                         Panel.ZIndex="2"
+                        Background="#3A3A3A"
+                        BorderBrush="#707070"
+                        BorderThickness="1"
                         Command="{Binding DataContext.OpenEditListCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
                 <Button.Template>
@@ -98,9 +120,9 @@
                             <Border Width="{TemplateBinding Width}"
                                     Height="{TemplateBinding Height}"
                                     CornerRadius="18"
-                                    Background="#3A3A3A"
-                                    BorderBrush="#707070"
-                                    BorderThickness="1"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
                                     Cursor="{TemplateBinding Cursor}">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
@@ -117,5 +139,5 @@
             </Grid>
         </Border>
     </Border>
-    
+
 </UserControl>
