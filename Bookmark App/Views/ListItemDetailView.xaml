@@ -4,7 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:views="clr-namespace:Bookmark_App.Views"
-             xmlns:local="clr-namespace:Bookmark_App.Views" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListItemDetailViewModel}"
+             xmlns:local="clr-namespace:Bookmark_App.Views"
+             xmlns:app="clr-namespace:Bookmark_App" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ListItemDetailViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -68,6 +69,7 @@
 
                             <!-- toggle button with hollow 'V' arrow -->
                             <ToggleButton Grid.Column="1"
+                                          app:ButtonInteractionBehavior.IsEnabled="True"
                                           Focusable="false"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                           Background="Transparent"
@@ -77,7 +79,7 @@
                                           Width="20" Height="20"
                                           Padding="0" Margin="0">
                                 <ToggleButton.Style>
-                                    <Style TargetType="ToggleButton">
+                                    <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -146,8 +148,9 @@
                 </Grid.RowDefinitions>
 
                 <Grid.Resources>
-                    <Style TargetType="TextBox">
-                        <Setter Property="IsReadOnly" Value="True"/>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="app:ButtonInteractionBehavior.IsOutlineEnabled" Value="{Binding IsEditMode}"/>
+                            <Setter Property="IsReadOnly" Value="True"/>
                         <Setter Property="Background" Value="#1f1f1f"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -245,7 +248,7 @@
                                     Width="40"
                                     FontSize="9">
                                 <Button.Style>
-                                    <Style TargetType="Button">
+                                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -396,7 +399,7 @@
                                 ToolTip="Get image from clipboard"
                                 IsEnabled="{Binding IsEditMode}">
                             <Button.Style>
-                                <Style TargetType="Button">
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                     <Setter Property="Visibility" Value="Visible"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsEditMode}" Value="False">
@@ -521,7 +524,7 @@
                         BorderBrush="#444"
                         Command="{Binding SaveListItemCommand}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -532,13 +535,14 @@
                     </Button.Style>
                 </Button>
                 <Button Content="Delete"
+                        app:ButtonInteractionBehavior.IsDestructive="True"
                         Margin="10,0,10,0"
                         Foreground="White"
                         Background="#444"
                         BorderBrush="#444"
                         Command="{Binding DeleteListItemCommand}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">
@@ -559,7 +563,7 @@
                         Command="{Binding DataContext.OpenListItemDetailViewEditCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
                     <Button.Style>
-                        <Style TargetType="Button">
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                             <Setter Property="Visibility" Value="Visible"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsEditMode}" Value="True">

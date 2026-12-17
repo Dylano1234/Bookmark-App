@@ -1,0 +1,296 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+
+namespace Bookmark_App;
+
+public static class ButtonInteractionBehavior
+{
+    private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
+        "State",
+        typeof(ControlState),
+        typeof(ButtonInteractionBehavior));
+
+    private static readonly DependencyProperty OutlineStateProperty = DependencyProperty.RegisterAttached(
+        "OutlineState",
+        typeof(ControlState),
+        typeof(ButtonInteractionBehavior));
+
+    private static readonly DependencyPropertyDescriptor? BackgroundDescriptor =
+        DependencyPropertyDescriptor.FromProperty(Control.BackgroundProperty, typeof(Control));
+
+    private static readonly DependencyPropertyDescriptor? BorderBrushDescriptor =
+        DependencyPropertyDescriptor.FromProperty(Control.BorderBrushProperty, typeof(Control));
+
+    private static readonly DependencyPropertyDescriptor? IsPressedDescriptor =
+        DependencyPropertyDescriptor.FromProperty(ButtonBase.IsPressedProperty, typeof(ButtonBase));
+
+    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsEnabled",
+        typeof(bool),
+        typeof(ButtonInteractionBehavior),
+        new PropertyMetadata(false, OnIsEnabledChanged));
+
+    public static bool GetIsEnabled(DependencyObject element) => (bool)element.GetValue(IsEnabledProperty);
+
+    public static void SetIsEnabled(DependencyObject element, bool value) => element.SetValue(IsEnabledProperty, value);
+
+    public static readonly DependencyProperty IsDestructiveProperty = DependencyProperty.RegisterAttached(
+        "IsDestructive",
+        typeof(bool),
+        typeof(ButtonInteractionBehavior),
+        new PropertyMetadata(false));
+
+    public static bool GetIsDestructive(DependencyObject element) => (bool)element.GetValue(IsDestructiveProperty);
+
+    public static void SetIsDestructive(DependencyObject element, bool value) => element.SetValue(IsDestructiveProperty, value);
+
+    public static readonly DependencyProperty IsOutlineEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsOutlineEnabled",
+        typeof(bool),
+        typeof(ButtonInteractionBehavior),
+        new PropertyMetadata(false, OnIsOutlineEnabledChanged));
+
+    public static bool GetIsOutlineEnabled(DependencyObject element) => (bool)element.GetValue(IsOutlineEnabledProperty);
+
+    public static void SetIsOutlineEnabled(DependencyObject element, bool value) => element.SetValue(IsOutlineEnabledProperty, value);
+
+    private static void OnIsEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
+    {
+        if (dependencyObject is not Control control || control is not ButtonBase)
+        {
+            return;
+        }
+
+        if ((bool)e.NewValue)
+        {
+            var state = new ControlState(control.Background);
+            control.SetValue(StateProperty, state);
+            control.Loaded += OnLoaded;
+            control.MouseEnter += OnMouseStateChanged;
+            control.MouseLeave += OnMouseStateChanged;
+            control.IsEnabledChanged += OnEnabledStateChanged;
+            BackgroundDescriptor?.AddValueChanged(control, OnBackgroundChanged);
+            IsPressedDescriptor?.AddValueChanged(control, OnMouseStateChanged);
+
+            if (control.IsLoaded)
+            {
+                state.BaseBrush = control.Background;
+            }
+        }
+        else if (control.GetValue(StateProperty) is ControlState state)
+        {
+            control.Loaded -= OnLoaded;
+            control.MouseEnter -= OnMouseStateChanged;
+            control.MouseLeave -= OnMouseStateChanged;
+            control.IsEnabledChanged -= OnEnabledStateChanged;
+            BackgroundDescriptor?.RemoveValueChanged(control, OnBackgroundChanged);
+            IsPressedDescriptor?.RemoveValueChanged(control, OnMouseStateChanged);
+            SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+            control.ClearValue(StateProperty);
+        }
+    }
+
+    private static void OnIsOutlineEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
+    {
+        if (dependencyObject is not TextBox textBox)
+        {
+            return;
+        }
+
+        if ((bool)e.NewValue)
+        {
+            var state = new ControlState(textBox.BorderBrush);
+            textBox.SetValue(OutlineStateProperty, state);
+            textBox.Loaded += OnOutlineLoaded;
+            textBox.MouseEnter += OnOutlineStateChanged;
+            textBox.MouseLeave += OnOutlineStateChanged;
+            textBox.GotKeyboardFocus += OnOutlineStateChanged;
+            textBox.LostKeyboardFocus += OnOutlineStateChanged;
+            textBox.IsEnabledChanged += OnOutlineEnabledStateChanged;
+            BorderBrushDescriptor?.AddValueChanged(textBox, OnOutlineBrushChanged);
+            if (textBox.IsLoaded)
+            {
+                state.BaseBrush = textBox.BorderBrush;
+            }
+        }
+        else if (textBox.GetValue(OutlineStateProperty) is ControlState state)
+        {
+            textBox.Loaded -= OnOutlineLoaded;
+            textBox.MouseEnter -= OnOutlineStateChanged;
+            textBox.MouseLeave -= OnOutlineStateChanged;
+            textBox.GotKeyboardFocus -= OnOutlineStateChanged;
+            textBox.LostKeyboardFocus -= OnOutlineStateChanged;
+            textBox.IsEnabledChanged -= OnOutlineEnabledStateChanged;
+            BorderBrushDescriptor?.RemoveValueChanged(textBox, OnOutlineBrushChanged);
+            SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
+            textBox.ClearValue(OutlineStateProperty);
+        }
+    }
+
+    private static void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
+        {
+            state.BaseBrush = control.Background;
+            ApplyInteractionBackground(control, state);
+        }
+    }
+
+    private static void OnMouseStateChanged(object? sender, EventArgs e)
+    {
+        if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
+        {
+            ApplyInteractionBackground(control, state);
+        }
+    }
+
+    private static void OnEnabledStateChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
+        {
+            ApplyInteractionBackground(control, state);
+        }
+    }
+
+    private static void OnBackgroundChanged(object? sender, EventArgs e)
+    {
+        if (sender is Control control && control.GetValue(StateProperty) is ControlState state && !state.IsApplying)
+        {
+            state.BaseBrush = control.Background;
+            ApplyInteractionBackground(control, state);
+        }
+    }
+
+    private static void ApplyInteractionBackground(Control control, ControlState state)
+    {
+        var isPressed = control is ButtonBase buttonBase && buttonBase.IsPressed;
+        if (!control.IsEnabled || (!control.IsMouseOver && !isPressed))
+        {
+            SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+            return;
+        }
+
+        var adjustedBrush = control is Button button && GetIsDestructive(button)
+            ? GetDestructiveBrush(state.BaseBrush, isPressed)
+            : AdjustBrush(state.BaseBrush, isPressed ? -0.12 : 0.12, isPressed);
+        if (adjustedBrush is not null)
+        {
+            SetControlBrush(control, state, Control.BackgroundProperty, adjustedBrush);
+        }
+    }
+
+    private static void OnOutlineLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
+        {
+            state.BaseBrush = textBox.BorderBrush;
+            ApplyOutlineBrush(textBox, state);
+        }
+    }
+
+    private static void OnOutlineStateChanged(object? sender, RoutedEventArgs e)
+    {
+        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
+        {
+            ApplyOutlineBrush(textBox, state);
+        }
+    }
+
+    private static void OnOutlineEnabledStateChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
+        {
+            ApplyOutlineBrush(textBox, state);
+        }
+    }
+
+    private static void OnOutlineBrushChanged(object? sender, EventArgs e)
+    {
+        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state && !state.IsApplying)
+        {
+            state.BaseBrush = textBox.BorderBrush;
+            ApplyOutlineBrush(textBox, state);
+        }
+    }
+
+    private static void ApplyOutlineBrush(TextBox textBox, ControlState state)
+    {
+        if (!textBox.IsEnabled || (!textBox.IsMouseOver && !textBox.IsKeyboardFocusWithin))
+        {
+            SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
+            return;
+        }
+
+        var adjustment = textBox.IsKeyboardFocusWithin ? -0.12 : 0.12;
+        var adjustedBrush = AdjustBrush(state.BaseBrush, adjustment, isPressed: false);
+        if (adjustedBrush is not null)
+        {
+            SetControlBrush(textBox, state, Control.BorderBrushProperty, adjustedBrush);
+        }
+    }
+
+    private static Brush? GetDestructiveBrush(Brush? baseBrush, bool isPressed)
+    {
+        if (baseBrush is not SolidColorBrush brush)
+        {
+            return null;
+        }
+
+        var color = isPressed ? Color.FromRgb(139, 37, 37) : Color.FromRgb(200, 75, 75);
+        return new SolidColorBrush(Color.FromArgb(brush.Color.A, color.R, color.G, color.B)) { Opacity = brush.Opacity };
+    }
+
+    private static Brush? AdjustBrush(Brush? baseBrush, double adjustment, bool isPressed)
+    {
+        if (baseBrush is not SolidColorBrush brush)
+        {
+            return null;
+        }
+
+        var color = brush.Color;
+        var alpha = color.A;
+        if (alpha == 0)
+        {
+            color = isPressed ? Colors.Black : Colors.White;
+            alpha = isPressed ? (byte)36 : (byte)24;
+        }
+
+        var adjustedColor = Color.FromArgb(
+            alpha,
+            Adjust(color.R, adjustment),
+            Adjust(color.G, adjustment),
+            Adjust(color.B, adjustment));
+        return new SolidColorBrush(adjustedColor) { Opacity = brush.Opacity };
+    }
+
+    private static byte Adjust(byte component, double amount)
+    {
+        var adjusted = amount > 0
+            ? component + (byte.MaxValue - component) * amount
+            : component * (1 + amount);
+        return (byte)Math.Clamp((int)Math.Round(adjusted), 0, byte.MaxValue);
+    }
+
+    private static void SetControlBrush(Control control, ControlState state, DependencyProperty property, Brush? brush)
+    {
+        state.IsApplying = true;
+        try
+        {
+            control.SetCurrentValue(property, brush);
+        }
+        finally
+        {
+            state.IsApplying = false;
+        }
+    }
+
+    private sealed class ControlState(Brush? baseBrush)
+    {
+        public Brush? BaseBrush { get; set; } = baseBrush;
+
+        public bool IsApplying { get; set; }
+    }
+}

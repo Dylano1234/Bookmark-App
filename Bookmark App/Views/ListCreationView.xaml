@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="Bookmark_App.Views.ListCreationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Bookmark_App"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Bookmark_App.Views"
@@ -134,12 +135,13 @@
                     BorderBrush="#444"
                     Command="{Binding SaveListCommand}" />
             <Button Content="Delete"
+                    app:ButtonInteractionBehavior.IsDestructive="True"
                     Foreground="White"
                     Background="#444"
                     BorderBrush="#444"
                     Command="{Binding DeleteListCommand}">
                 <Button.Style>
-                    <Style TargetType="Button">
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                         <Setter Property="Visibility" Value="Visible"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsNewList}" Value="True">
