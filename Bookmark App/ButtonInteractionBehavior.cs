@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace Bookmark_App;
 
@@ -16,6 +17,11 @@ public static class ButtonInteractionBehavior
     private static readonly DependencyProperty OutlineStateProperty = DependencyProperty.RegisterAttached(
         "OutlineState",
         typeof(ControlState),
+        typeof(ButtonInteractionBehavior));
+
+    private static readonly DependencyProperty IconStateProperty = DependencyProperty.RegisterAttached(
+        "IconState",
+        typeof(IconState),
         typeof(ButtonInteractionBehavior));
 
     private static readonly DependencyPropertyDescriptor? BackgroundDescriptor =
@@ -57,6 +63,16 @@ public static class ButtonInteractionBehavior
 
     public static void SetIsOutlineEnabled(DependencyObject element, bool value) => element.SetValue(IsOutlineEnabledProperty, value);
 
+    public static readonly DependencyProperty IsIconInteractionEnabledProperty = DependencyProperty.RegisterAttached(
+        "IsIconInteractionEnabled",
+        typeof(bool),
+        typeof(ButtonInteractionBehavior),
+        new PropertyMetadata(false, OnIsIconInteractionEnabledChanged));
+
+    public static bool GetIsIconInteractionEnabled(DependencyObject element) => (bool)element.GetValue(IsIconInteractionEnabledProperty);
+
+    public static void SetIsIconInteractionEnabled(DependencyObject element, bool value) => element.SetValue(IsIconInteractionEnabledProperty, value);
+
     private static void OnIsEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
     {
         if (dependencyObject is not Control control || control is not ButtonBase)
@@ -90,6 +106,39 @@ public static class ButtonInteractionBehavior
             IsPressedDescriptor?.RemoveValueChanged(control, OnMouseStateChanged);
             SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
             control.ClearValue(StateProperty);
+        }
+    }
+
+    private static void OnIsIconInteractionEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
+    {
+        if (dependencyObject is not Button button)
+        {
+            return;
+        }
+
+        if ((bool)e.NewValue)
+        {
+            var state = new IconState();
+            button.SetValue(IconStateProperty, state);
+            button.Loaded += OnIconButtonLoaded;
+            button.MouseEnter += OnIconButtonStateChanged;
+            button.MouseLeave += OnIconButtonStateChanged;
+            button.IsEnabledChanged += OnIconButtonEnabledChanged;
+            IsPressedDescriptor?.AddValueChanged(button, OnIconButtonStateChanged);
+            if (button.IsLoaded)
+            {
+                CaptureIcon(button, state);
+            }
+        }
+        else if (button.GetValue(IconStateProperty) is IconState state)
+        {
+            button.Loaded -= OnIconButtonLoaded;
+            button.MouseEnter -= OnIconButtonStateChanged;
+            button.MouseLeave -= OnIconButtonStateChanged;
+            button.IsEnabledChanged -= OnIconButtonEnabledChanged;
+            IsPressedDescriptor?.RemoveValueChanged(button, OnIconButtonStateChanged);
+            SetIconStroke(state, state.BaseStroke);
+            button.ClearValue(IconStateProperty);
         }
     }
 
@@ -127,6 +176,71 @@ public static class ButtonInteractionBehavior
             BorderBrushDescriptor?.RemoveValueChanged(textBox, OnOutlineBrushChanged);
             SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
             textBox.ClearValue(OutlineStateProperty);
+        }
+    }
+
+    private static void OnIconButtonLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        {
+            CaptureIcon(button, state);
+        }
+    }
+
+    private static void CaptureIcon(Button button, IconState state)
+    {
+        state.Icon = button.Content as Path;
+        state.BaseStroke = state.Icon?.Stroke;
+        ApplyIconStroke(button, state);
+    }
+
+    private static void OnIconButtonStateChanged(object? sender, EventArgs e)
+    {
+        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        {
+            ApplyIconStroke(button, state);
+        }
+    }
+
+    private static void OnIconButtonEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        {
+            ApplyIconStroke(button, state);
+        }
+    }
+
+    private static void ApplyIconStroke(Button button, IconState state)
+    {
+        if (state.Icon is null || state.BaseStroke is null)
+        {
+            return;
+        }
+
+        if (!button.IsEnabled || (!button.IsMouseOver && !button.IsPressed))
+        {
+            SetIconStroke(state, state.BaseStroke);
+            return;
+        }
+
+        var adjustment = button.IsPressed ? -0.12 : 0.3;
+        var adjustedStroke = AdjustBrush(state.BaseStroke, adjustment, button.IsPressed);
+        if (adjustedStroke is not null)
+        {
+            SetIconStroke(state, adjustedStroke);
+        }
+    }
+
+    private static void SetIconStroke(IconState state, Brush? stroke)
+    {
+        state.IsApplying = true;
+        try
+        {
+            state.Icon?.SetCurrentValue(Shape.StrokeProperty, stroke);
+        }
+        finally
+        {
+            state.IsApplying = false;
         }
     }
 
@@ -290,6 +404,15 @@ public static class ButtonInteractionBehavior
     private sealed class ControlState(Brush? baseBrush)
     {
         public Brush? BaseBrush { get; set; } = baseBrush;
+
+        public bool IsApplying { get; set; }
+    }
+
+    private sealed class IconState
+    {
+        public Path? Icon { get; set; }
+
+        public Brush? BaseStroke { get; set; }
 
         public bool IsApplying { get; set; }
     }
