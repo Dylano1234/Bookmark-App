@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace Bookmark_App;
 
@@ -271,11 +272,23 @@ public static class ButtonInteractionBehavior
 
     private static void OnBackgroundChanged(object? sender, EventArgs e)
     {
-        if (sender is Control control && control.GetValue(StateProperty) is ControlState state && !state.IsApplying)
+        if (sender is not Control control ||
+            control.GetValue(StateProperty) is not ControlState state ||
+            state.IsApplying)
         {
+            return;
+        }
+
+        control.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+        {
+            if (!ReferenceEquals(control.GetValue(StateProperty), state) || state.IsApplying)
+            {
+                return;
+            }
+
             state.BaseBrush = control.Background;
             ApplyInteractionBackground(control, state);
-        }
+        }));
     }
 
     private static void ApplyInteractionBackground(Control control, ControlState state)
