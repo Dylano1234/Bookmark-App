@@ -10,8 +10,8 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#444"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
             <Setter Property="Padding" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -24,19 +24,19 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#555"/>
-                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#4a4a4a"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="FlatComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#444"/>
-            <Setter Property="BorderBrush" Value="#333"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="IsHitTestVisible" Value="True"/>
             <Setter Property="Focusable" Value="True"/>
@@ -92,7 +92,7 @@
                                     <!-- V shape (outlined) -->
                                     <Path Data="M1,2 L6,8 L11,2"
                                           Fill="Transparent"
-                                          Stroke="White"
+                                          Stroke="{DynamicResource Theme.Text}"
                                           StrokeThickness="1.4"
                                           StrokeLineJoin="Round"
                                           StrokeEndLineCap="Round"
@@ -124,7 +124,7 @@
             </Setter>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsEditMode}" Value="False">
-                    <Setter Property="Background" Value="#1f1f1f"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
                     <Setter Property="IsHitTestVisible" Value="False"/>
                     <Setter Property="Focusable" Value="False"/>
                 </DataTrigger>
@@ -135,7 +135,7 @@
         <StackPanel Margin="20">
             <!-- Title Field -->
             <TextBlock Text="{Binding HeaderTitle}"
-                   Foreground="White"
+                   Foreground="{DynamicResource Theme.Text}"
                    FontSize="24"
                    FontWeight="Bold"
                    Margin="0,0,0,20" 
@@ -151,11 +151,11 @@
                         <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                             <Setter Property="app:ButtonInteractionBehavior.IsOutlineEnabled" Value="{Binding IsEditMode}"/>
                             <Setter Property="IsReadOnly" Value="True"/>
-                        <Setter Property="Background" Value="#1f1f1f"/>
+                        <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
                                 <Setter Property="IsReadOnly" Value="False"/>
-                                <Setter Property="Background" Value="#444"/>
+                                <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -170,49 +170,49 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" HorizontalAlignment="Center">
                         <TextBlock Text="Title:"
-                                    Foreground="White"/>
+                                    Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Height="40"
                                  TextWrapping="Wrap"
                                  Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,0,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"/>
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"/>
                         <TextBlock Text="Current Progress:"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"/>
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"/>
                         <TextBlock Text="Rating:"
-                                    Foreground="White"/>
+                                    Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.rating, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"/>
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"/>
                         <TextBlock Text="Increment Amount:"
-                                   Foreground="White"
+                                   Foreground="{DynamicResource Theme.Text}"
                                    ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2."/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.IncrementAmount, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"
                                  ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2."/>
                         <TextBlock Text="Release Schedule:"
-                                   Foreground="White"
+                                   Foreground="{DynamicResource Theme.Text}"
                                    ToolTip="Small text that appear above the progress."/>
                         <Grid>
                             <TextBox Width="130" Name="ScheduleTextBox"
                                      Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=LostFocus}" 
                                      Margin="0,0,0,10"
-                                     Foreground="White"
-                                     BorderBrush="#333"
+                                     Foreground="{DynamicResource Theme.Text}"
+                                     BorderBrush="{DynamicResource Theme.Border}"
                                      ToolTip="Small text that appears above the progress."/>
                             <TextBlock Text="e.g. Wednesday weekly"
-                                       Foreground="Gray"
+                                       Foreground="{DynamicResource Theme.PlaceholderText}"
                                        Margin="3,0,0,5"
                                        IsHitTestVisible="False">
                                 <TextBlock.Style>
@@ -236,12 +236,12 @@
                     <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Url:"
-                                       Foreground="White"/>
+                                       Foreground="{DynamicResource Theme.Text}"/>
                             <Button Content="Scrape"
                                     Margin="72,0,0,1"
-                                    Foreground="White"
-                                    Background="#444"
-                                    BorderBrush="#444"
+                                    Foreground="{DynamicResource Theme.Text}"
+                                    Background="{DynamicResource Theme.Button}"
+                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Command="{Binding OpenScrapingViewCommand}"
                                     HorizontalAlignment="Right"
                                     Height="15"
@@ -268,17 +268,17 @@
                                  TextWrapping="Wrap"
                                  Text="{Binding CurrentListItem.url, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,10,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"/>
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"/>
                         <TextBlock Text="Max Progress:"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"/>
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"/>
                         <TextBlock Text="Status:"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource Theme.Text}"/>
                         <ComboBox Width="130"
                                   Margin="0,0,10,8"
                                   Height="20"
@@ -286,13 +286,13 @@
                                   SelectedValue="{Binding CurrentListItem.status, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                   ItemsSource="{Binding Statuses}"/>
                         <TextBlock Text="Increment Limit:"
-                                   Foreground="White"
+                                   Foreground="{DynamicResource Theme.Text}"
                                    ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1."/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.IncrementLimit, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
-                                 Foreground="White"
-                                 BorderBrush="#333"
+                                 Foreground="{DynamicResource Theme.Text}"
+                                 BorderBrush="{DynamicResource Theme.Border}"
                                  ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1."/>
 
                     </StackPanel>
@@ -305,11 +305,11 @@
                         <Border Width="145"
                                 Height="145"
                                 CornerRadius="75"
-                                BorderBrush="#666"
+                                BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1"
                                 Margin="0,0,0,10"
                                 ClipToBounds="True"
-                                Background="#333">
+                                Background="{DynamicResource Theme.Background}">
 
                             <!-- Image Preview -->
                             <Grid>
@@ -333,11 +333,11 @@
                                         </Style>
                                     </StackPanel.Style>
                                     <TextBlock Text="No image selected"
-                                               Foreground="#AAAAAA"
+                                               Foreground="{DynamicResource Theme.SecondaryText}"
                                                TextAlignment="Center"
                                                Margin="0,0,0,4"/>
                                     <TextBlock MaxWidth="100"
-                                               Foreground="#777"
+                                               Foreground="{DynamicResource Theme.PlaceholderText}"
                                                FontSize="11"
                                                TextWrapping="Wrap"
                                                TextAlignment="Center">
@@ -374,17 +374,17 @@
                                     Padding="12,2"
                                     HorizontalAlignment="Center"
                                     Margin="0,0,10,0"
-                                    Foreground="White"
-                                    Background="#444"
-                                    BorderBrush="#444"
+                                    Foreground="{DynamicResource Theme.Text}"
+                                    Background="{DynamicResource Theme.Button}"
+                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Height="23"/>
                             <Button Content="Remove Image"
                                     Command="{Binding RemoveImageCommand}"
                                     Padding="12,2"
                                     HorizontalAlignment="Center"
-                                    Foreground="White"
-                                    Background="#444"
-                                    BorderBrush="#444"
+                                    Foreground="{DynamicResource Theme.Text}"
+                                    Background="{DynamicResource Theme.Button}"
+                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Height="23"/>
                         </StackPanel>
 
@@ -392,9 +392,9 @@
                                 Command="{Binding GetImageFromClipboardCommand}"
                                 Padding="12,2"
                                 HorizontalAlignment="Right"
-                                Foreground="White"
-                                Background="#444"
-                                BorderBrush="#444"
+                                Foreground="{DynamicResource Theme.Text}"
+                                Background="{DynamicResource Theme.Button}"
+                                BorderBrush="{DynamicResource Theme.Button}"
                                 Height="23"
                                 ToolTip="Get image from clipboard"
                                 IsEnabled="{Binding IsEditMode}">
@@ -415,7 +415,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" >
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" >
                             <TextBlock Text="Genres:"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource Theme.Text}"
                                        Margin="0,0,0,0"/>
                             <ComboBox Width="120"
                                       Height="25"
@@ -512,16 +512,16 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
                 <Button Content="Cancel"
                         Margin="0,0,10,0"
-                        Foreground="White"
-                        Background="#444"
-                        BorderBrush="#444"
+                        Foreground="{DynamicResource Theme.Text}"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.CloseListItemDetailViewCommand,
                                           RelativeSource={RelativeSource AncestorType=Window}}" />
 
                 <Button Content="Save"
-                        Foreground="White"
-                        Background="#444"
-                        BorderBrush="#444"
+                        Foreground="{DynamicResource Theme.Text}"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding SaveListItemCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -537,9 +537,9 @@
                 <Button Content="Delete"
                         app:ButtonInteractionBehavior.IsDestructive="True"
                         Margin="10,0,10,0"
-                        Foreground="White"
-                        Background="#444"
-                        BorderBrush="#444"
+                        Foreground="{DynamicResource Theme.Text}"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DeleteListItemCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -557,9 +557,9 @@
                 </Button>
                 <Button Content="Edit"
                         Margin="0,0,10,0"
-                        Foreground="White"
-                        Background="#444"
-                        BorderBrush="#444"
+                        Foreground="{DynamicResource Theme.Text}"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.OpenListItemDetailViewEditCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
                     <Button.Style>
@@ -590,7 +590,7 @@
              Margin="50,50,50,50">
                 <Border 
                 Padding="20"
-                Background="#292929"
+                Background="{DynamicResource Theme.Surface}"
                 CornerRadius="12"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">

@@ -126,6 +126,16 @@ namespace Bookmark_App.ViewModels
         public ListItemDetailViewModel? ListItemDetailViewModel { get; set; }
         public SyncChoiceViewModel? SyncChoiceViewModel { get; set; }
         public ExitSyncViewModel? ExitSyncViewModel { get; set; }
+        public ThemeViewModel ThemeViewModel { get; }
+
+        private bool _isThemeViewOpen;
+        public bool IsThemeViewOpen
+        {
+            get => _isThemeViewOpen;
+            set => SetProperty(ref _isThemeViewOpen, value);
+        }
+
+        public ICommand OpenThemeViewCommand { get; }
 
         public ICommand OpenCreateListCommand { get; }
         public ICommand CloseCreateListCommand { get; }
@@ -164,6 +174,12 @@ namespace Bookmark_App.ViewModels
             ListItemDetailViewModel = new ListItemDetailViewModel(this, _itemService, _genreService);
             SyncChoiceViewModel = new SyncChoiceViewModel(this);
             ExitSyncViewModel = new ExitSyncViewModel(this);
+            ThemeViewModel = new ThemeViewModel(this);
+            OpenThemeViewCommand = new RelayCommand(() =>
+            {
+                ThemeViewModel.Open();
+                IsThemeViewOpen = true;
+            });
 
             OpenCreateListCommand = new RelayCommand(OpenCreateList);
             CloseCreateListCommand = new RelayCommand(CloseCreateList);
@@ -600,6 +616,7 @@ namespace Bookmark_App.ViewModels
                     state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;
                     SyncStateStore.Save(state);
                     SyncStateManager.Reload();
+                    ThemeService.ReloadAfterRestore();
                     LoadLists();
                     if (CurrentViewModel is HomeViewModel HomeVM)
                     {

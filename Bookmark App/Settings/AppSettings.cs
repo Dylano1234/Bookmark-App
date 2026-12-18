@@ -3,6 +3,11 @@ namespace Bookmark_App.Settings
     public sealed class AppSettings
     {
         public WindowSettings MainWindow { get; set; } = new();
+
+        /// <summary>
+        /// Name of the applied theme. Local to this device, never synced; null means the Dark theme.
+        /// </summary>
+        public string? SelectedTheme { get; set; }
     }
 
     public sealed class WindowSettings

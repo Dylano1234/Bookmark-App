@@ -194,19 +194,16 @@ namespace Bookmark_App.Views
 
         private static AppSettings LoadSettings()
         {
-            try
-            {
-                return AppSettingsStore.Load();
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or JsonException)
+            var settings = AppSettingsStore.Current;
+            if (AppSettingsStore.LoadError is { } ex)
             {
                 MessageBox.Show(
                     $"Window settings could not be loaded. Default settings will be used.\n\n{ex.Message}",
                     "Settings warning",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
-                return new AppSettings();
             }
+            return settings;
         }
 
         private void SaveSettings()

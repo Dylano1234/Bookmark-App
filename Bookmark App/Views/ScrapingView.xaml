@@ -10,7 +10,7 @@
     <StackPanel>
         <!-- velden voor titel, cover, etc. -->
         <TextBlock Text="Scrape Item Details from URL"
-               Foreground="White"
+               Foreground="{DynamicResource Theme.Text}"
                FontSize="24"
                FontWeight="Bold"
                Margin="0,0,0,20" 
@@ -21,27 +21,27 @@
         <StackPanel Orientation="Horizontal">
             <StackPanel Margin="10,0,10,0">
                 <TextBlock Text="Url:"
-                           Foreground="White"/>
+                           Foreground="{DynamicResource Theme.Text}"/>
                 <TextBox Width="130"
                          Height="40"
                          TextWrapping="Wrap"
                          Text="{Binding ScrapingUrl, UpdateSourceTrigger=PropertyChanged}" 
                          Margin="0,0,0,0"
-                         Foreground="White"
-                         Background="#444"
-                         BorderBrush="#333"
+                         Foreground="{DynamicResource Theme.Text}"
+                         Background="{DynamicResource Theme.Control}"
+                         BorderBrush="{DynamicResource Theme.Border}"
                          />
             </StackPanel>
             <StackPanel Margin="10,0,10,0" HorizontalAlignment="Right">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="Website Config:"
-                               Foreground="White"
+                               Foreground="{DynamicResource Theme.Text}"
                                ToolTip="Select a configuration for the website you want to scrape. &#x0a;Read the app's GitHub README to learn how to create your own configurations."/>
                     <Button Content="Select"
                             Margin="13,0,0,0"
-                            Foreground="White"
-                            Background="#444"
-                            BorderBrush="#444"
+                            Foreground="{DynamicResource Theme.Text}"
+                            Background="{DynamicResource Theme.Button}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             Command="{Binding SelectConfigCommand}"
                             HorizontalAlignment="Right"
                             Height="15"
@@ -55,8 +55,8 @@
                            TextWrapping="Wrap"
                            Text="{Binding ConfigFileName, UpdateSourceTrigger=PropertyChanged}" 
                            Margin="0,0,0,0"
-                           Foreground="White"
-                           Background="#444"
+                           Foreground="{DynamicResource Theme.Text}"
+                           Background="{DynamicResource Theme.Control}"
                            ToolTip="Select a configuration for the website you want to scrape. &#x0a;Read the app's GitHub README to learn how to create your own configurations."/>
             </StackPanel>
 
@@ -65,15 +65,15 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
             <Button Content="Cancel"
             Margin="0,0,10,0"
-            Foreground="White"
-            Background="#444"
-            BorderBrush="#444"
+            Foreground="{DynamicResource Theme.Text}"
+            Background="{DynamicResource Theme.Button}"
+            BorderBrush="{DynamicResource Theme.Button}"
             Command="{Binding CloseScrapingViewCommand}" />
 
             <Button Content="Scrape"
-            Foreground="White"
-            Background="#444"
-            BorderBrush="#444"
+            Foreground="{DynamicResource Theme.Text}"
+            Background="{DynamicResource Theme.Button}"
+            BorderBrush="{DynamicResource Theme.Button}"
             Command="{Binding StartScrapingCommand}"/>
         </StackPanel>
 

@@ -7,9 +7,46 @@
         <converters:ScreenHeightScaleConverter x:Key="ScreenHeightScaleConverter"/>
         <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter"/>
 
+        <!-- Theme color groups. These are the Dark defaults; ThemeService replaces them at startup
+             and when another theme is applied, so always use them as DynamicResource. -->
+        <SolidColorBrush x:Key="Theme.Background" Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="Theme.Sidebar" Color="#222222"/>
+        <SolidColorBrush x:Key="Theme.Surface" Color="#292929"/>
+        <SolidColorBrush x:Key="Theme.Button" Color="#333333"/>
+        <SolidColorBrush x:Key="Theme.Control" Color="#444444"/>
+        <SolidColorBrush x:Key="Theme.Highlight" Color="#555555"/>
+        <SolidColorBrush x:Key="Theme.Border" Color="#707070"/>
+        <SolidColorBrush x:Key="Theme.Accent" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.Danger" Color="#C84B4B"/>
+        <SolidColorBrush x:Key="Theme.Text" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.SecondaryText" Color="#AAAAAA"/>
+        <SolidColorBrush x:Key="Theme.PlaceholderText" Color="#808080"/>
+        <SolidColorBrush x:Key="Theme.StatusText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusAll" Color="#483D8B"/>
+        <SolidColorBrush x:Key="Theme.StatusInProgress" Color="#008000"/>
+        <SolidColorBrush x:Key="Theme.StatusCompleted" Color="#191970"/>
+        <SolidColorBrush x:Key="Theme.StatusOnHold" Color="#FFA500"/>
+        <SolidColorBrush x:Key="Theme.StatusDropped" Color="#8B0000"/>
+        <SolidColorBrush x:Key="Theme.StatusPlanning" Color="#808080"/>
+
+        <!-- Palette icon (24x24): a paint palette with a thumb notch and four paint wells cut out. -->
+        <CombinedGeometry x:Key="PaletteIconGeometry" GeometryCombineMode="Exclude">
+            <CombinedGeometry.Geometry1>
+                <PathGeometry Figures="M12,2 C6.5,2 2,6.3 2,11.6 C2,16.9 6.3,21.2 11.6,21.2 C13.1,21.2 14,20.4 14,19.2 C14,18.6 13.7,18.1 13.4,17.7 C13.1,17.3 12.9,16.9 12.9,16.3 C12.9,15.2 13.8,14.4 14.9,14.4 L17.2,14.4 C19.9,14.4 22,12.2 22,9.5 C22,5.3 17.5,2 12,2 Z"/>
+            </CombinedGeometry.Geometry1>
+            <CombinedGeometry.Geometry2>
+                <GeometryGroup>
+                    <EllipseGeometry Center="6.6,11.4" RadiusX="1.7" RadiusY="1.7"/>
+                    <EllipseGeometry Center="9.4,6.8" RadiusX="1.7" RadiusY="1.7"/>
+                    <EllipseGeometry Center="14.6,6.8" RadiusX="1.7" RadiusY="1.7"/>
+                    <EllipseGeometry Center="17.6,10.2" RadiusX="1.7" RadiusY="1.7"/>
+                </GeometryGroup>
+            </CombinedGeometry.Geometry2>
+        </CombinedGeometry>
+
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Width" Value="12"/>
-            <Setter Property="Background" Value="#1E1E1E"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
@@ -18,7 +55,7 @@
                                    IsDirectionReversed="True"
                                    Orientation="{TemplateBinding Orientation}">
                                 <Track.Thumb>
-                                    <Thumb Background="#333">
+                                    <Thumb Background="{DynamicResource Theme.Button}">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="{x:Type Thumb}">
                                                 <Border x:Name="ThumbBorder"
@@ -26,7 +63,7 @@
                                                         CornerRadius="4"/>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#292929"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource Theme.Surface}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -89,9 +126,9 @@
         </Style>
         <Style TargetType="{x:Type Button}">
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
-            <Setter Property="Background" Value="{DynamicResource Button.Static.Background}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Button.Static.Border}"/>
-            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Button}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Button}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="1"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>

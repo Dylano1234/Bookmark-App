@@ -220,10 +220,21 @@ public static class ButtonInteractionBehavior
 
         if (!button.IsEnabled || (!button.IsMouseOver && !button.IsPressed))
         {
-            SetIconStroke(state, state.BaseStroke);
+            if (state.IsAdjusted)
+            {
+                SetIconStroke(state, state.BaseStroke);
+                state.IsAdjusted = false;
+            }
             return;
         }
 
+        // Re-read the resting stroke so a theme change since the last hover is picked up.
+        if (!state.IsAdjusted && state.Icon.Stroke is not null)
+        {
+            state.BaseStroke = state.Icon.Stroke;
+        }
+
+        state.IsAdjusted = true;
         var adjustment = button.IsPressed ? -0.12 : 0.3;
         var adjustedStroke = AdjustBrush(state.BaseStroke, adjustment, button.IsPressed);
         if (adjustedStroke is not null)
@@ -296,8 +307,19 @@ public static class ButtonInteractionBehavior
         var isPressed = control is ButtonBase buttonBase && buttonBase.IsPressed;
         if (!control.IsEnabled || (!control.IsMouseOver && !isPressed))
         {
-            SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+            // Only undo our own change. Writing the base brush unconditionally could pin a brush
+            // captured before the style applied (null), e.g. when a command disables the button early.
+            if (state.IsAdjusted)
+            {
+                SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+                state.IsAdjusted = false;
+            }
             return;
+        }
+
+        if (!state.IsAdjusted)
+        {
+            state.BaseBrush = control.Background;
         }
 
         var adjustedBrush = control is Button button && GetIsDestructive(button)
@@ -306,6 +328,7 @@ public static class ButtonInteractionBehavior
         if (adjustedBrush is not null)
         {
             SetControlBrush(control, state, Control.BackgroundProperty, adjustedBrush);
+            state.IsAdjusted = true;
         }
     }
 
@@ -347,14 +370,24 @@ public static class ButtonInteractionBehavior
     {
         if (!textBox.IsEnabled || (!textBox.IsMouseOver && !textBox.IsKeyboardFocusWithin))
         {
-            SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
+            if (state.IsAdjusted)
+            {
+                SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
+                state.IsAdjusted = false;
+            }
             return;
+        }
+
+        if (!state.IsAdjusted)
+        {
+            state.BaseBrush = textBox.BorderBrush;
         }
 
         var adjustment = textBox.IsKeyboardFocusWithin ? -0.12 : 0.12;
         var adjustedBrush = AdjustBrush(state.BaseBrush, adjustment, isPressed: false);
         if (adjustedBrush is not null)
         {
+            state.IsAdjusted = true;
             SetControlBrush(textBox, state, Control.BorderBrushProperty, adjustedBrush);
         }
     }
@@ -366,8 +399,13 @@ public static class ButtonInteractionBehavior
             return null;
         }
 
-        var color = isPressed ? Color.FromRgb(139, 37, 37) : Color.FromRgb(200, 75, 75);
-        return new SolidColorBrush(Color.FromArgb(brush.Color.A, color.R, color.G, color.B)) { Opacity = brush.Opacity };
+        var danger = GetThemeColor("Theme.Danger", Color.FromRgb(200, 75, 75));
+        if (isPressed)
+        {
+            danger = Color.FromRgb(Adjust(danger.R, -0.3), Adjust(danger.G, -0.3), Adjust(danger.B, -0.3));
+        }
+
+        return new SolidColorBrush(Color.FromArgb(brush.Color.A, danger.R, danger.G, danger.B)) { Opacity = brush.Opacity };
     }
 
     private static Brush? AdjustBrush(Brush? baseBrush, double adjustment, bool isPressed)
@@ -381,8 +419,14 @@ public static class ButtonInteractionBehavior
         var alpha = color.A;
         if (alpha == 0)
         {
-            color = isPressed ? Colors.Black : Colors.White;
+            // Transparent buttons get a faint tint of the text color, so it shows on light and dark themes.
+            color = isPressed ? Colors.Black : GetThemeColor("Theme.Text", Colors.White);
             alpha = isPressed ? (byte)36 : (byte)24;
+        }
+        else if (IsLight(color))
+        {
+            // Lightening a light color barely shows, so light colors darken instead.
+            adjustment = adjustment > 0 ? -adjustment * 0.6 : adjustment * 1.6;
         }
 
         var adjustedColor = Color.FromArgb(
@@ -391,6 +435,21 @@ public static class ButtonInteractionBehavior
             Adjust(color.G, adjustment),
             Adjust(color.B, adjustment));
         return new SolidColorBrush(adjustedColor) { Opacity = brush.Opacity };
+    }
+
+    private static Color GetThemeColor(string key, Color fallback) =>
+        Application.Current?.TryFindResource(key) is SolidColorBrush brush ? brush.Color : fallback;
+
+    private static bool IsLight(Color color)
+    {
+        static double Linear(byte c)
+        {
+            var s = c / 255.0;
+            return s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+        }
+
+        var luminance = 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        return luminance > 0.5;
     }
 
     private static byte Adjust(byte component, double amount)
@@ -418,6 +477,9 @@ public static class ButtonInteractionBehavior
     {
         public Brush? BaseBrush { get; set; } = baseBrush;
 
+        /// <summary>True while the behavior's hover/press brush is showing instead of the base brush.</summary>
+        public bool IsAdjusted { get; set; }
+
         public bool IsApplying { get; set; }
     }
 
@@ -426,6 +488,8 @@ public static class ButtonInteractionBehavior
         public Path? Icon { get; set; }
 
         public Brush? BaseStroke { get; set; }
+
+        public bool IsAdjusted { get; set; }
 
         public bool IsApplying { get; set; }
     }
