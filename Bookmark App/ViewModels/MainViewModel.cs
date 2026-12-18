@@ -75,6 +75,7 @@ namespace Bookmark_App.ViewModels
         }
 
         private double? _syncDebounceProgress;
+        private long _lastSyncDebounceProgressVersion;
         public double? SyncDebounceProgress
         {
             get => _syncDebounceProgress;
@@ -489,16 +490,27 @@ namespace Bookmark_App.ViewModels
                 syncActionAsync: cloudSync.UploadCurrentDbAsync,
                 debounceDelay: TimeSpan.FromSeconds(20),
                 maxWait: TimeSpan.FromMinutes(2));
-            _syncScheduler.DebounceProgressChanged += progress =>
+            _syncScheduler.DebounceProgressChanged += (progress, version) =>
             {
                 var dispatcher = Application.Current.Dispatcher;
+                void ApplyProgress()
+                {
+                    if (version <= _lastSyncDebounceProgressVersion)
+                    {
+                        return;
+                    }
+
+                    _lastSyncDebounceProgressVersion = version;
+                    SyncDebounceProgress = progress;
+                }
+
                 if (dispatcher.CheckAccess())
                 {
-                    SyncDebounceProgress = progress;
+                    ApplyProgress();
                 }
                 else
                 {
-                    dispatcher.Invoke(() => SyncDebounceProgress = progress);
+                    dispatcher.Invoke(ApplyProgress);
                 }
             };
 

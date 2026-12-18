@@ -19,10 +19,12 @@ namespace Bookmark_App.CloudSync
         private bool _maxWaitRunning;
         private bool _syncInProgress;
         private bool _pendingChangeWhileSyncing;
+        private long _debounceGeneration;
+        private long _progressUpdateVersion;
 
         private bool _disposed;
 
-        public event Action<double?>? DebounceProgressChanged;
+        public event Action<double?, long>? DebounceProgressChanged;
 
         /// <summary>
         /// Exposed to allow callers to detect if a sync is currently running.
@@ -59,6 +61,7 @@ namespace Bookmark_App.CloudSync
 
             CancellationTokenSource debounceLocal;
             CancellationTokenSource? maxWaitLocalToStart = null;
+            long debounceGeneration;
 
             lock (_gate)
             {
@@ -73,6 +76,7 @@ namespace Bookmark_App.CloudSync
                 _debounceCts?.Dispose();
                 _debounceCts = new CancellationTokenSource();
                 debounceLocal = _debounceCts;
+                debounceGeneration = ++_debounceGeneration;
 
                 // Start max-wait timer only once per "burst"
                 if (!_maxWaitRunning)
@@ -87,7 +91,7 @@ namespace Bookmark_App.CloudSync
             }
 
             // Fire-and-forget timers (they call SyncAsync when they win).
-            _ = DebounceTimerAsync(debounceLocal.Token);
+            _ = DebounceTimerAsync(debounceLocal.Token, debounceGeneration);
 
             if (maxWaitLocalToStart != null)
                 _ = MaxWaitTimerAsync(maxWaitLocalToStart.Token);
@@ -129,7 +133,7 @@ namespace Bookmark_App.CloudSync
             await TriggerSyncAsync(ct);
         }
 
-        private async Task DebounceTimerAsync(CancellationToken ct)
+        private async Task DebounceTimerAsync(CancellationToken ct, long debounceGeneration)
         {
             var stopwatch = Stopwatch.StartNew();
             var updateInterval = TimeSpan.FromMilliseconds(50);
@@ -152,14 +156,13 @@ namespace Bookmark_App.CloudSync
                     }
 
                     var progress = 1 - remaining.TotalMilliseconds / _debounceDelay.TotalMilliseconds;
-                    DebounceProgressChanged?.Invoke(Math.Clamp(progress, 0, 1));
+                    PublishDebounceProgress(Math.Clamp(progress, 0, 1), debounceGeneration, ct);
 
                     var debounceRemaining = _debounceDelay - stopwatch.Elapsed;
                     await Task.Delay(debounceRemaining < updateInterval ? debounceRemaining : updateInterval, ct);
                 }
 
-                DebounceProgressChanged?.Invoke(null);
-                await TriggerSyncAsync(CancellationToken.None);
+                await TriggerSyncAsync(CancellationToken.None, debounceGeneration);
             }
             catch (OperationCanceledException) { }
         }
@@ -174,12 +177,12 @@ namespace Bookmark_App.CloudSync
             catch (OperationCanceledException) { }
         }
 
-        private async Task TriggerSyncAsync(CancellationToken externalCt)
+        private async Task TriggerSyncAsync(CancellationToken externalCt, long? expectedDebounceGeneration = null)
         {
             // Ensure only one sync runs at a time.
             lock (_gate)
             {
-                if (_syncInProgress)
+                if ((expectedDebounceGeneration.HasValue && expectedDebounceGeneration.Value != _debounceGeneration) || _syncInProgress)
                     return;
 
                 _syncInProgress = true;
@@ -236,8 +239,11 @@ namespace Bookmark_App.CloudSync
 
         private void CancelTimers()
         {
+            long progressUpdateVersion;
             lock (_gate)
             {
+                _debounceGeneration++;
+                progressUpdateVersion = ++_progressUpdateVersion;
                 _debounceCts?.Cancel();
                 _debounceCts?.Dispose();
                 _debounceCts = null;
@@ -250,7 +256,23 @@ namespace Bookmark_App.CloudSync
                 _maxWaitRunning = false;
             }
 
-            DebounceProgressChanged?.Invoke(null);
+            DebounceProgressChanged?.Invoke(null, progressUpdateVersion);
+        }
+
+        private void PublishDebounceProgress(double progress, long debounceGeneration, CancellationToken ct)
+        {
+            long progressUpdateVersion;
+            lock (_gate)
+            {
+                if (ct.IsCancellationRequested || debounceGeneration != _debounceGeneration)
+                {
+                    return;
+                }
+
+                progressUpdateVersion = ++_progressUpdateVersion;
+            }
+
+            DebounceProgressChanged?.Invoke(progress, progressUpdateVersion);
         }
 
         private void ThrowIfDisposed()
