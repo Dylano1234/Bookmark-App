@@ -99,34 +99,44 @@
         <DockPanel Grid.Row="1" Grid.Column="0" Margin="0,0,20,0">
             <TextBlock DockPanel.Dock="Top" Text="Saved themes" Style="{StaticResource SectionHeader}"/>
             <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                <Button Content="Apply theme"
+                <Button Content="Delete theme"
                         Style="{StaticResource PanelButton}"
-                        FontWeight="Bold"
                         Padding="12,6"
-                        Command="{Binding ApplyThemeCommand}"/>
+                        app:ButtonInteractionBehavior.IsDestructive="True"
+                        ToolTip="Delete this theme (built-in themes cannot be deleted)"
+                        Command="{Binding DeleteThemeCommand}"/>
                 <Grid Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/>
                         <ColumnDefinition Width="6"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <Button Content="Edit a copy"
+                    <Button Content="Create copy"
                             Style="{StaticResource PanelButton}"
-                            ToolTip="Load this theme's colors into the editor"
-                            Command="{Binding LoadIntoEditorCommand}"/>
+                            ToolTip="Create a new theme with the selected theme's colors"
+                            Command="{Binding CreateCopyCommand}"/>
                     <Button Grid.Column="2"
-                            Content="Delete"
+                            Content="Create new"
                             Style="{StaticResource PanelButton}"
-                            app:ButtonInteractionBehavior.IsDestructive="True"
-                            ToolTip="Delete this theme (built-in themes cannot be deleted)"
-                            Command="{Binding DeleteThemeCommand}"/>
+                            ToolTip="Create a new theme starting from the Dark colors"
+                            Command="{Binding CreateNewCommand}"/>
                 </Grid>
             </StackPanel>
-            <ListBox ItemsSource="{Binding Themes}"
+            <!-- The list must not decide the popup's height, or every new theme makes it taller.
+                 ListSpace asks for no height of its own and stretches to whatever the preview and
+                 color editor columns leave; the list takes exactly that height and scrolls. -->
+            <Grid>
+            <Border x:Name="ListSpace"/>
+            <ListBox x:Name="ThemeList"
+                     ItemsSource="{Binding Themes}"
+                     SelectionChanged="ThemeList_SelectionChanged"
                      SelectedItem="{Binding SelectedTheme}"
                      ItemContainerStyle="{StaticResource ThemeListItem}"
                      Background="Transparent"
                      BorderThickness="0"
+                     Height="{Binding ActualHeight, ElementName=ListSpace}"
+                     VerticalAlignment="Top"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:ThemeItemViewModel}">
@@ -173,6 +183,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
+            </Grid>
         </DockPanel>
 
         <!-- Mockup -->
@@ -436,7 +447,35 @@
                            Height="32"
                            Margin="0,2,0,6"/>
                 <controls:ColorPicker SelectedColor="{Binding ActiveColor.Color, Mode=TwoWay}"
-                                      HorizontalAlignment="Left"/>
+                                      IsEnabled="{Binding IsEditable}"
+                                      HorizontalAlignment="Left">
+                    <controls:ColorPicker.Style>
+                        <Style TargetType="controls:ColorPicker">
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:ColorPicker.Style>
+                </controls:ColorPicker>
+                <TextBlock Text="Built-in themes can't be edited. Create a copy to customize."
+                           Foreground="{DynamicResource Theme.SecondaryText}"
+                           FontSize="12"
+                           FontStyle="Italic"
+                           TextWrapping="Wrap"
+                           Margin="0,6,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <!-- Hidden, not Collapsed, so the screen keeps its size between themes. -->
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEditable}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </StackPanel>
             <ScrollViewer Margin="0,12,0,0"
                           Height="250"
@@ -500,7 +539,7 @@
             </ScrollViewer>
         </DockPanel>
 
-        <!-- Create bar -->
+        <!-- Bottom bar -->
         <Border Grid.Row="2"
                 Grid.ColumnSpan="3"
                 Margin="0,16,0,0"
@@ -508,48 +547,69 @@
                 BorderBrush="{DynamicResource Theme.Control}"
                 BorderThickness="0,1,0,0">
             <Grid>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="New theme name:"
-                               Foreground="{DynamicResource Theme.Text}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,8,0"/>
-                    <Grid Width="200">
-                        <TextBox x:Name="NewThemeNameBox"
-                                 Text="{Binding NewThemeName, UpdateSourceTrigger=PropertyChanged}"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 Background="{DynamicResource Theme.Control}"
-                                 BorderBrush="{DynamicResource Theme.Border}"
-                                 CaretBrush="{DynamicResource Theme.Text}"
-                                 BorderThickness="1"
-                                 Padding="4,3"
-                                 MaxLength="40"/>
-                        <TextBlock Text="e.g. Midnight blue"
-                                   Foreground="{DynamicResource Theme.PlaceholderText}"
-                                   Margin="7,4,0,0"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=NewThemeNameBox}" Value="">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
-                    <Button Content="Create theme"
-                            Style="{StaticResource PanelButton}"
-                            FontWeight="Bold"
-                            Margin="8,0,0,0"
-                            Command="{Binding CreateThemeCommand}"/>
-                </StackPanel>
-                <TextBlock Text="{Binding ErrorMessage}"
-                           Foreground="{DynamicResource Theme.Danger}"
+                <TextBlock Text="Changes are saved automatically. Press Apply theme to use them in the app."
+                           Foreground="{DynamicResource Theme.SecondaryText}"
+                           FontSize="12"
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"/>
+                <Button Content="Apply theme"
+                        Style="{StaticResource PanelButton}"
+                        FontWeight="Bold"
+                        Padding="20,6"
+                        HorizontalAlignment="Right"
+                        Command="{Binding ApplyThemeCommand}"/>
             </Grid>
+        </Border>
+
+        <!-- Name popup for "Create copy" / "Create new" -->
+        <!-- Margin -20 / CornerRadius 12 match the host panel in MainWindow, so the dim covers it edge to edge. -->
+        <Border Grid.RowSpan="3"
+                Grid.ColumnSpan="3"
+                Margin="-20"
+                CornerRadius="12"
+                Background="#80000000"
+                Visibility="{Binding IsNamePopupOpen, Converter={StaticResource BoolToVisibility}}"
+                IsVisibleChanged="NamePopup_IsVisibleChanged">
+            <Border Width="360"
+                    Padding="20"
+                    Background="{DynamicResource Theme.Surface}"
+                    BorderBrush="{DynamicResource Theme.Border}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <Border.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding ConfirmNameCommand}"/>
+                    <KeyBinding Key="Escape" Command="{Binding CancelNameCommand}"/>
+                </Border.InputBindings>
+                <StackPanel>
+                    <TextBlock Text="{Binding NamePopupTitle}" Style="{StaticResource SectionHeader}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Name:" Foreground="{DynamicResource Theme.Text}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="PendingNameBox"
+                             Text="{Binding PendingName, UpdateSourceTrigger=PropertyChanged}"
+                             Foreground="{DynamicResource Theme.Text}"
+                             Background="{DynamicResource Theme.Control}"
+                             BorderBrush="{DynamicResource Theme.Border}"
+                             CaretBrush="{DynamicResource Theme.Text}"
+                             BorderThickness="1"
+                             Padding="4,3"
+                             MaxLength="40"/>
+                    <TextBlock Text="{Binding NameError}"
+                               Foreground="{DynamicResource Theme.Danger}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Cancel"
+                                Style="{StaticResource PanelButton}"
+                                Margin="0,0,8,0"
+                                Command="{Binding CancelNameCommand}"/>
+                        <Button Content="Create"
+                                Style="{StaticResource PanelButton}"
+                                FontWeight="Bold"
+                                Command="{Binding ConfirmNameCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </UserControl>

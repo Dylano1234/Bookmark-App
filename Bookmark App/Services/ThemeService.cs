@@ -29,7 +29,7 @@ namespace Bookmark_App.Services
             }
             catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException)
             {
-                return [Theme.CreateDark(), Theme.CreateLight()];
+                return BuiltInThemes.All.ToList();
             }
         }
 
@@ -76,6 +76,15 @@ namespace Bookmark_App.Services
             theme.Id = Repository.Insert(theme);
             ThemesChanged?.Invoke();
             return theme;
+        }
+
+        /// <summary>
+        /// Saves edited colors. Does not re-apply: changes to the applied theme reach the app
+        /// when the user presses Apply (or on the next start).
+        /// </summary>
+        public static void SaveColors(Theme theme)
+        {
+            Repository.UpdateColors(theme);
         }
 
         public static void Delete(Theme theme)

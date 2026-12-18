@@ -62,6 +62,26 @@ namespace Bookmark_App.Views
         private static DependencyObject? GetParent(DependencyObject element) =>
             element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
 
+        private void ThemeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Keep the selected theme visible, e.g. a newly created one at the bottom of a long list.
+            if (ThemeList.SelectedItem is { } item)
+                ThemeList.ScrollIntoView(item);
+        }
+
+        private void NamePopup_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.NewValue is true)
+            {
+                // Let the popup render first, then put the caret in the name box with the text selected.
+                Dispatcher.BeginInvoke(() =>
+                {
+                    PendingNameBox.Focus();
+                    PendingNameBox.SelectAll();
+                }, System.Windows.Threading.DispatcherPriority.Input);
+            }
+        }
+
         private void ColorRow_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (_viewModel is not null && sender is FrameworkElement { DataContext: ThemeColorEntry entry })

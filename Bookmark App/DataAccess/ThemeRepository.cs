@@ -40,8 +40,10 @@ CREATE TABLE IF NOT EXISTS themes (
             }
 
             // Built-in themes always match the code, so improvements to them reach existing installs.
-            foreach (var theme in new[] { Theme.CreateDark(), Theme.CreateLight() })
+            foreach (var theme in BuiltInThemes.All)
             {
+                RenameClashingCustomTheme(connection, theme.Name);
+
                 using var upsert = connection.CreateCommand();
                 var updates = string.Join(", ", ThemeColors.All.Select(info => $"{info.Column} = excluded.{info.Column}"));
                 upsert.CommandText = $@"
@@ -119,6 +121,24 @@ SELECT last_insert_rowid();";
             return (int)newId;
         }
 
+        public void UpdateColors(Theme theme)
+        {
+            ArgumentNullException.ThrowIfNull(theme);
+            if (theme.IsBuiltIn)
+                throw new InvalidOperationException("Built-in themes cannot be edited.");
+
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            var assignments = string.Join(", ", ThemeColors.All.Select(info => $"{info.Column} = ${info.Column}"));
+            cmd.CommandText = $"UPDATE themes SET {assignments} WHERE id = $id AND is_builtin = 0;";
+            foreach (var info in ThemeColors.All)
+                cmd.Parameters.AddWithValue("$" + info.Column, ThemeColors.ToHex(theme[info.Group]));
+            cmd.Parameters.AddWithValue("$id", theme.Id);
+            cmd.ExecuteNonQuery();
+            MarkDirty();
+        }
+
         public void Delete(Theme theme)
         {
             ArgumentNullException.ThrowIfNull(theme);
@@ -139,6 +159,37 @@ SELECT last_insert_rowid();";
             cmd.Parameters.AddWithValue("$name", theme.Name.Trim());
             foreach (var info in ThemeColors.All)
                 cmd.Parameters.AddWithValue("$" + info.Column, ThemeColors.ToHex(theme[info.Group]));
+        }
+
+        /// <summary>
+        /// A custom theme may already use the name of a newly added built-in theme. Rename it
+        /// ("Midnight" becomes "Midnight (custom)") so the built-in does not overwrite it.
+        /// </summary>
+        private static void RenameClashingCustomTheme(SqliteConnection connection, string builtInName)
+        {
+            using var find = connection.CreateCommand();
+            find.CommandText = "SELECT id FROM themes WHERE name = $name AND is_builtin = 0;";
+            find.Parameters.AddWithValue("$name", builtInName);
+            if (find.ExecuteScalar() is not long id)
+                return;
+
+            var newName = $"{builtInName} (custom)";
+            for (var n = 2; NameTaken(connection, newName); n++)
+                newName = $"{builtInName} (custom {n})";
+
+            using var rename = connection.CreateCommand();
+            rename.CommandText = "UPDATE themes SET name = $newName WHERE id = $id;";
+            rename.Parameters.AddWithValue("$newName", newName);
+            rename.Parameters.AddWithValue("$id", id);
+            rename.ExecuteNonQuery();
+        }
+
+        private static bool NameTaken(SqliteConnection connection, string name)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM themes WHERE name = $name;";
+            cmd.Parameters.AddWithValue("$name", name);
+            return (long)cmd.ExecuteScalar()! > 0;
         }
 
         private static HashSet<string> GetColumns(SqliteConnection connection)

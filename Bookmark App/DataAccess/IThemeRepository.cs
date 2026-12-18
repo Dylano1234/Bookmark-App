@@ -7,6 +7,7 @@ namespace Bookmark_App.DataAccess
         List<Theme> GetAll();
         bool NameExists(string name);
         int Insert(Theme theme);
+        void UpdateColors(Theme theme);
         void Delete(Theme theme);
     }
 }
