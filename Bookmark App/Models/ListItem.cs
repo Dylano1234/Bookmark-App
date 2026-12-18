@@ -227,7 +227,8 @@ namespace Bookmark_App.Models
 
         private void RecomputeProgressText()
         {
-            ProgressText = FormattableString.Invariant($"{progressCurrent} / {progressMax}");
+            const string progressFormat = "0.############################";
+            ProgressText = FormattableString.Invariant($"{progressCurrent.ToString(progressFormat, System.Globalization.CultureInfo.InvariantCulture)} / {progressMax.ToString(progressFormat, System.Globalization.CultureInfo.InvariantCulture)}");
         }
 
         // INotifyPropertyChanged
