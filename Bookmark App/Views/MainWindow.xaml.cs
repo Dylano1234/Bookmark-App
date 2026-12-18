@@ -17,9 +17,11 @@ namespace Bookmark_App.Views
     public partial class MainWindow : Window
     {
         private const int WmSizing = 0x0214;
+        private const int WmWindowPosChanging = 0x0046;
         private const int WmszLeft = 1;
         private const int WmszTopLeft = 4;
         private const int WmszBottomLeft = 7;
+        private const uint SwpNoSize = 0x0001;
 
         private bool _allowClose = false;
         private readonly AppSettings _settings;
@@ -31,6 +33,18 @@ namespace Bookmark_App.Views
             public int Top;
             public int Right;
             public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeWindowPos
+        {
+            public IntPtr Hwnd;
+            public IntPtr HwndInsertAfter;
+            public int X;
+            public int Y;
+            public int Cx;
+            public int Cy;
+            public uint Flags;
         }
 
         [DllImport("user32.dll", SetLastError = true)]
@@ -72,8 +86,15 @@ namespace Bookmark_App.Views
 
         private IntPtr MainWindowHook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            if (message == WmWindowPosChanging && lParam != IntPtr.Zero &&
+                PresentationSource.FromVisual(this) is HwndSource source)
+            {
+                EnforceMinimumWidthForWindowPos(hwnd, lParam, source);
+                return IntPtr.Zero;
+            }
+
             if (message != WmSizing || lParam == IntPtr.Zero ||
-                PresentationSource.FromVisual(this) is not HwndSource source ||
+                PresentationSource.FromVisual(this) is not HwndSource sizingSource ||
                 !GetWindowRect(hwnd, out var windowRect) ||
                 !GetClientRect(hwnd, out var clientRect))
             {
@@ -83,7 +104,7 @@ namespace Bookmark_App.Views
             var proposedRect = Marshal.PtrToStructure<NativeRect>(lParam);
             var nonClientWidth = windowRect.Right - windowRect.Left - (clientRect.Right - clientRect.Left);
             var nonClientHeight = windowRect.Bottom - windowRect.Top - (clientRect.Bottom - clientRect.Top);
-            var scale = source.CompositionTarget.TransformToDevice;
+            var scale = sizingSource.CompositionTarget.TransformToDevice;
             var proposedHeight = (proposedRect.Bottom - proposedRect.Top - nonClientHeight) / scale.M22;
             var minimumWidth = GetMinimumWidth(proposedHeight, MinHeight, MaxHeight);
             var minimumOuterWidth = (int)Math.Ceiling(minimumWidth * scale.M11 + nonClientWidth);
@@ -106,8 +127,33 @@ namespace Bookmark_App.Views
             return IntPtr.Zero;
         }
 
+        private void EnforceMinimumWidthForWindowPos(IntPtr hwnd, IntPtr lParam, HwndSource source)
+        {
+            var windowPos = Marshal.PtrToStructure<NativeWindowPos>(lParam);
+            if ((windowPos.Flags & SwpNoSize) != 0 || windowPos.Cy <= 0 ||
+                !GetWindowRect(hwnd, out var windowRect) ||
+                !GetClientRect(hwnd, out var clientRect))
+            {
+                return;
+            }
+
+            var nonClientWidth = windowRect.Right - windowRect.Left - (clientRect.Right - clientRect.Left);
+            var nonClientHeight = windowRect.Bottom - windowRect.Top - (clientRect.Bottom - clientRect.Top);
+            var scale = source.CompositionTarget.TransformToDevice;
+            var proposedHeight = (windowPos.Cy - nonClientHeight) / scale.M22;
+            var minimumWidth = GetMinimumWidth(proposedHeight, MinHeight, MaxHeight);
+            var minimumOuterWidth = (int)Math.Ceiling(minimumWidth * scale.M11 + nonClientWidth);
+
+            if (windowPos.Cx < minimumOuterWidth)
+            {
+                windowPos.Cx = minimumOuterWidth;
+                Marshal.StructureToPtr(windowPos, lParam, false);
+            }
+        }
+
         private void LayoutRoot_SizeChanged(object sender, SizeChangedEventArgs e)
         {
+            MinWidth = GetMinimumWidth(e.NewSize.Height, MinHeight, MaxHeight);
             SidebarColumn.Width = new GridLength(e.NewSize.Height * (380.0 / 1009.0));
         }
 
@@ -212,8 +258,9 @@ namespace Bookmark_App.Views
                 savedWindow.Height >= MinHeight &&
                 savedWindow.Width >= GetMinimumWidth(savedWindow.Height, MinHeight, MaxHeight))
             {
-                Width = Math.Min(savedWindow.Width, SystemParameters.VirtualScreenWidth);
                 Height = Math.Min(savedWindow.Height, SystemParameters.VirtualScreenHeight);
+                MinWidth = GetMinimumWidth(Height, MinHeight, MaxHeight);
+                Width = Math.Min(savedWindow.Width, SystemParameters.VirtualScreenWidth);
                 Left = savedWindow.Left;
                 Top = savedWindow.Top;
 
@@ -229,6 +276,7 @@ namespace Bookmark_App.Views
             }
 
             Height = defaultWorkArea.Height * 0.7;
+            MinWidth = GetMinimumWidth(Height, MinHeight, MaxHeight);
             Width = Height * (16.0 / 9.0);
         }
 
