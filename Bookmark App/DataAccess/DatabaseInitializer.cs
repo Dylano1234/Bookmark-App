@@ -13,6 +13,7 @@ namespace Bookmark_App.DataAccess
             CreateTables(connection);
             SeedGenres(connection);
             MigrateDatabase(connection);
+            ThemeRepository.EnsureSchema(connection);
         }
 
         private static void CreateTables(SqliteConnection connection)

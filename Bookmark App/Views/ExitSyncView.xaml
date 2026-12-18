@@ -9,13 +9,13 @@
     <StackPanel>
         <!-- Title Field -->
         <TextBlock Text="Syncing data to cloud before exiting"
-           Foreground="White"
+           Foreground="{DynamicResource Theme.Text}"
            FontSize="24"
            FontWeight="Bold"
            Margin="0,0,0,5" 
            HorizontalAlignment="Center"/>
         <TextBlock Text="The application will automatically close after the upload is done."
-               Foreground="LightGray"
+               Foreground="{DynamicResource Theme.SecondaryText}"
                FontSize="14"
                FontWeight="Bold"
                Margin="0,0,0,20" 

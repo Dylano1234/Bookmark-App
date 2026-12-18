@@ -13,7 +13,7 @@
     <StackPanel>
         <!-- velden voor titel, cover, etc. -->
         <TextBlock Text="{Binding WindowTitle}"
-                   Foreground="White"
+                   Foreground="{DynamicResource Theme.Text}"
                    FontSize="24"
                    FontWeight="Bold"
                    Margin="0,0,0,20" 
@@ -28,11 +28,11 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
                 <TextBlock Text="Title:"
-                           Foreground="White"/>
+                           Foreground="{DynamicResource Theme.Text}"/>
                 <TextBox Width="100"
-                         Foreground="White"
-                         Background="#444"
-                         BorderBrush="#444"
+                         Foreground="{DynamicResource Theme.Text}"
+                         Background="{DynamicResource Theme.Control}"
+                         BorderBrush="{DynamicResource Theme.Control}"
                          Text="{Binding ListTitle, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
             <!-- Rechter kant: uploadvak -->
@@ -45,7 +45,7 @@
                 <Border Width="260"
                         Height="180"
                         CornerRadius="12"
-                        BorderBrush="#666"
+                        BorderBrush="{DynamicResource Theme.Border}"
                         BorderThickness="1"
                         Margin="0,0,0,10">
 
@@ -98,13 +98,13 @@
                                 </Style>
                             </StackPanel.Style>
                             <TextBlock Text="No image selected"
-                                       Foreground="#AAAAAA"
+                                       Foreground="{DynamicResource Theme.SecondaryText}"
                                        TextAlignment="Center"
                                        Margin="0,0,0,4"/>
                             <TextBlock Text="Press 'Choose File' or 'Paste Image' to add an image"
                                        MaxWidth="180"
                                        TextWrapping="Wrap"
-                                       Foreground="#777"
+                                       Foreground="{DynamicResource Theme.PlaceholderText}"
                                        FontSize="11"
                                        TextAlignment="Center"/>
                         </StackPanel>
@@ -120,25 +120,25 @@
                             Padding="19,4"
                             HorizontalAlignment="Center"
                             Margin="0,0,10,0"
-                            Foreground="White"
-                            Background="#444"
-                            BorderBrush="#444"/>
+                            Foreground="{DynamicResource Theme.Text}"
+                            Background="{DynamicResource Theme.Button}"
+                            BorderBrush="{DynamicResource Theme.Button}"/>
                     <Button Content="Remove Image"
                             Command="{Binding RemoveImageCommand}"
                             Padding="12,4"
                             HorizontalAlignment="Center"
-                            Foreground="White"
-                            Background="#444"
-                            BorderBrush="#444"/>
+                            Foreground="{DynamicResource Theme.Text}"
+                            Background="{DynamicResource Theme.Button}"
+                            BorderBrush="{DynamicResource Theme.Button}"/>
                 </StackPanel>
                 
                 <Button Content="Paste Image"
                         Command="{Binding GetImageFromClipboardCommand}"
                         Padding="12,2"
                         HorizontalAlignment="Right"
-                        Foreground="White"
-                        Background="#444"
-                        BorderBrush="#444"
+                        Foreground="{DynamicResource Theme.Text}"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Button}"
                         Height="30"
                         ToolTip="Get image from clipboard"
                         Margin="0,0,23,77"/>
@@ -147,24 +147,24 @@
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
             <Button Content="Cancel"
-                    Foreground="White"
-                    Background="#444"
-                    BorderBrush="#444"
+                    Foreground="{DynamicResource Theme.Text}"
+                    Background="{DynamicResource Theme.Button}"
+                    BorderBrush="{DynamicResource Theme.Button}"
                     Margin="0,0,10,0"
                     Command="{Binding DataContext.CloseCreateListCommand,
                                       RelativeSource={RelativeSource AncestorType=Window}}" />
 
             <Button Content="Save"
                     Margin="0,0,10,0"
-                    Foreground="White"
-                    Background="#444"
-                    BorderBrush="#444"
+                    Foreground="{DynamicResource Theme.Text}"
+                    Background="{DynamicResource Theme.Button}"
+                    BorderBrush="{DynamicResource Theme.Button}"
                     Command="{Binding SaveListCommand}" />
             <Button Content="Delete"
                     app:ButtonInteractionBehavior.IsDestructive="True"
-                    Foreground="White"
-                    Background="#444"
-                    BorderBrush="#444"
+                    Foreground="{DynamicResource Theme.Text}"
+                    Background="{DynamicResource Theme.Button}"
+                    BorderBrush="{DynamicResource Theme.Button}"
                     Command="{Binding DeleteListCommand}">
                 <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">

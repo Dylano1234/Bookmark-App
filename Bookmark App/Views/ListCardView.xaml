@@ -110,8 +110,8 @@
                         Cursor="Hand"
                         Focusable="False"
                         Panel.ZIndex="2"
-                        Background="#3A3A3A"
-                        BorderBrush="#707070"
+                        Background="{DynamicResource Theme.Button}"
+                        BorderBrush="{DynamicResource Theme.Border}"
                         BorderThickness="1"
                         Command="{Binding DataContext.OpenEditListCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
@@ -131,7 +131,7 @@
                     <TextBlock Text="..."
                                FontSize="14"
                                FontWeight="Bold"
-                               Foreground="White"
+                               Foreground="{DynamicResource Theme.Text}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
                                Margin="0,0,0,10"/>

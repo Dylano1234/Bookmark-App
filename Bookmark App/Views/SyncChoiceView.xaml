@@ -10,13 +10,13 @@
     <StackPanel>
         <!-- Title Field -->
         <TextBlock Text="Sync Conflict Detected"
-               Foreground="White"
+               Foreground="{DynamicResource Theme.Text}"
                FontSize="24"
                FontWeight="Bold"
                Margin="0,0,0,5" 
                HorizontalAlignment="Center"/>
         <TextBlock Text="Your local database and your cloud backup are different. Choose which one to keep."
-                   Foreground="LightGray"
+                   Foreground="{DynamicResource Theme.SecondaryText}"
                    FontSize="14"
                    FontWeight="Bold"
                    Margin="0,0,0,20" 
@@ -29,19 +29,19 @@
             <!-- Local Option -->
             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
                 <TextBlock Text="Local Data"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="18"
                            FontWeight="Bold"
                            Margin="0,0,0,10" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="Last saved:"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="14"
                            FontWeight="Bold"
                            Margin="0,0,0,0" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="{Binding LocalLastSaved}"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="18"
                            FontWeight="Bold"
                            Margin="0,0,0,10" 
@@ -54,31 +54,31 @@
             <!-- Cloud Option -->
             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                 <TextBlock Text="Cloud Data"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="18"
                            FontWeight="Bold"
                            Margin="0,0,0,10" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="Last saved:"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="14"
                            FontWeight="Bold"
                            Margin="0,0,0,0" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="{Binding CloudLastSaved}"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="18"
                            FontWeight="Bold"
                            Margin="0,0,0,10" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="Device:"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="14"
                            FontWeight="Bold"
                            Margin="0,0,0,0" 
                            HorizontalAlignment="Center"/>
                 <TextBlock Text="{Binding CloudSaveDevice}"
-                           Foreground="White"
+                           Foreground="{DynamicResource Theme.Text}"
                            FontSize="18"
                            FontWeight="Bold"
                            Margin="0,0,0,10" 

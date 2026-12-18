@@ -1,0 +1,98 @@
+<UserControl x:Class="Bookmark_App.Controls.ColorPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <StackPanel Orientation="Horizontal">
+            <!-- Saturation (x) / brightness (y) area -->
+            <Grid x:Name="SvArea"
+                  Width="180"
+                  Height="140"
+                  Cursor="Cross"
+                  ClipToBounds="True"
+                  MouseLeftButtonDown="SvArea_MouseDown"
+                  MouseMove="SvArea_MouseMove"
+                  MouseLeftButtonUp="Area_MouseUp">
+                <Rectangle x:Name="HueFill" Fill="Red"/>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="White" Offset="0"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0"/>
+                            <GradientStop Color="Black" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse x:Name="SvThumb" Width="12" Height="12" Stroke="White" StrokeThickness="2">
+                        <Ellipse.Effect>
+                            <DropShadowEffect ShadowDepth="0" BlurRadius="3" Opacity="0.8"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+                </Canvas>
+            </Grid>
+
+            <!-- Hue bar -->
+            <Grid x:Name="HueArea"
+                  Width="18"
+                  Height="140"
+                  Margin="8,0,0,0"
+                  Cursor="Hand"
+                  ClipToBounds="True"
+                  MouseLeftButtonDown="HueArea_MouseDown"
+                  MouseMove="HueArea_MouseMove"
+                  MouseLeftButtonUp="Area_MouseUp">
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF0000" Offset="0"/>
+                            <GradientStop Color="#FFFF00" Offset="0.1667"/>
+                            <GradientStop Color="#00FF00" Offset="0.3333"/>
+                            <GradientStop Color="#00FFFF" Offset="0.5"/>
+                            <GradientStop Color="#0000FF" Offset="0.6667"/>
+                            <GradientStop Color="#FF00FF" Offset="0.8333"/>
+                            <GradientStop Color="#FF0000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Canvas IsHitTestVisible="False">
+                    <Border x:Name="HueThumb" Width="18" Height="4" BorderBrush="White" BorderThickness="1" Background="#40000000"/>
+                </Canvas>
+            </Grid>
+        </StackPanel>
+
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Preview"
+                    Width="28"
+                    Height="22"
+                    CornerRadius="3"
+                    BorderBrush="{DynamicResource Theme.Border}"
+                    BorderThickness="1"/>
+            <TextBox x:Name="HexBox"
+                     Grid.Column="1"
+                     Margin="8,0,0,0"
+                     Padding="4,2"
+                     FontFamily="Consolas"
+                     FontSize="13"
+                     VerticalContentAlignment="Center"
+                     Foreground="{DynamicResource Theme.Text}"
+                     Background="{DynamicResource Theme.Control}"
+                     BorderBrush="{DynamicResource Theme.Border}"
+                     BorderThickness="1"
+                     CaretBrush="{DynamicResource Theme.Text}"
+                     TextChanged="HexBox_TextChanged"
+                     LostKeyboardFocus="HexBox_LostKeyboardFocus"
+                     KeyDown="HexBox_KeyDown"/>
+        </Grid>
+    </StackPanel>
+</UserControl>

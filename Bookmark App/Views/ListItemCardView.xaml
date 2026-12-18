@@ -18,38 +18,38 @@
                          Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=129}"
                          Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
                          CornerRadius="18"
-                         Background="#292929"
+                         Background="{DynamicResource Theme.Surface}"
                          Padding="4">
         <Border.Style>
             <Style TargetType="Border">
-                <Setter Property="BorderBrush" Value="#555"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
                 <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"/>
 
                 <Style.Triggers>
 
                     <!-- Planning -->
                     <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Planning}">
-                        <Setter Property="BorderBrush" Value="Gray"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusPlanning}"/>
                     </DataTrigger>
 
                     <!-- In Progress -->
                     <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.InProgress}">
-                        <Setter Property="BorderBrush" Value="Green"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusInProgress}"/>
                     </DataTrigger>
 
                     <!-- Completed -->
                     <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Completed}">
-                        <Setter Property="BorderBrush" Value="MidnightBlue"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusCompleted}"/>
                     </DataTrigger>
 
                     <!-- On Hold -->
                     <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.OnHold}">
-                        <Setter Property="BorderBrush" Value="Orange"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusOnHold}"/>
                     </DataTrigger>
 
                     <!-- Dropped -->
                     <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Dropped}">
-                        <Setter Property="BorderBrush" Value="DarkRed"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusDropped}"/>
                     </DataTrigger>
 
                 </Style.Triggers>
@@ -75,8 +75,8 @@
                     Height="75"
                     CornerRadius="39"
                     BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}"
-                    BorderBrush="#707070"
-                    Background="#3A3A3A"
+                    BorderBrush="{DynamicResource Theme.Border}"
+                    Background="{DynamicResource Theme.Background}"
                     VerticalAlignment="Center"
                     Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='4,0,12,0'}"
                     ClipToBounds="True">
@@ -132,7 +132,7 @@
                                Text="{Binding title}"
                                FontWeight="Bold"
                                FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=24}"
-                               Foreground="White"
+                               Foreground="{DynamicResource Theme.Text}"
                                TextWrapping="Wrap"
                                TextTrimming="CharacterEllipsis"
                                TextAlignment="Left"
@@ -176,7 +176,7 @@
                               Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                               Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
                               Stretch="Uniform"
-                              Stroke="#AAAAAA"
+                              Stroke="{DynamicResource Theme.SecondaryText}"
                               StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=2.5}"
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"
@@ -196,7 +196,7 @@
                 <TextBlock Grid.Row="1"
                            Text="{Binding GenresText}"
                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
-                           Foreground="#BBBBBB"
+                           Foreground="{DynamicResource Theme.SecondaryText}"
                            Margin="0"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
@@ -217,14 +217,14 @@
                     <Border Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
                             CornerRadius="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=48}"
-                            BorderBrush="#CCCCCC"
+                            BorderBrush="{DynamicResource Theme.Accent}"
                             BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=1}"
                             Background="Transparent"
                             VerticalAlignment="Center"
                             Grid.Column="0"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='0,0,10,0'}">
                         <Viewbox Stretch="Uniform">
-                            <TextBlock Foreground="White"
+                            <TextBlock Foreground="{DynamicResource Theme.Text}"
                                        Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,2,0'}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -251,7 +251,7 @@
                                     Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
                                     Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='5,0,5,0'}">
                             <TextBlock Text="{Binding ReleaseSchedule}"
-                                       Foreground="#BBBBBB"
+                                       Foreground="{DynamicResource Theme.SecondaryText}"
                                        FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=15}"
                                        LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
                                        TextTrimming="CharacterEllipsis"
@@ -259,7 +259,7 @@
                                        MaxWidth="150"/>
                             <TextBlock Text="Progress:"
                                        LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource Theme.Text}"
                                        FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
                                        HorizontalAlignment="Left"/>
                             <Viewbox Stretch="Uniform" StretchDirection="Both"> 
@@ -267,7 +267,7 @@
                                     VerticalAlignment="Center"
                                      HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding ProgressText}"  
-                                           Foreground="White"
+                                           Foreground="{DynamicResource Theme.Text}"
                                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
                                            LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
                                            VerticalAlignment="Center"/>
@@ -281,9 +281,9 @@
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                             CommandParameter="{Binding}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
@@ -298,7 +298,7 @@
                               StrokeEndLineCap="Flat"/>
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="24"
+                                <Border CornerRadius="1000"
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         Cursor="{TemplateBinding Cursor}"
@@ -314,9 +314,9 @@
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
                             Command="{Binding DataContext.OpenListItemDetailViewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='10,0,0,0'}"
@@ -336,7 +336,7 @@
                             </Button.Content>
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border CornerRadius="35"
+                                    <Border CornerRadius="1000"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     Cursor="{TemplateBinding Cursor}"

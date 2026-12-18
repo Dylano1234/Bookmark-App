@@ -11,8 +11,8 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#444"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
             <Setter Property="Padding" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -25,18 +25,18 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#555"/>
-                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#4a4a4a"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <DataTemplate x:Key="StatusButtonContentTemplate">
             <TextBlock Text="{Binding}"
-                       Foreground="White"
+                       Foreground="{DynamicResource Theme.StatusText}"
                        FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=20}"
                        TextWrapping="NoWrap"
                        TextTrimming="CharacterEllipsis"
@@ -45,9 +45,9 @@
         </DataTemplate>
 
         <Style x:Key="FlatComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#444"/>
-            <Setter Property="BorderBrush" Value="#333"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -91,7 +91,7 @@
                                     <!-- V shape (outlined) -->
                                     <Path Data="M1,2 L6,8 L11,2"
                                       Fill="Transparent"
-                                      Stroke="White"
+                                      Stroke="{DynamicResource Theme.Text}"
                                       StrokeThickness="1.4"
                                       StrokeLineJoin="Round"
                                       StrokeEndLineCap="Round"
@@ -123,7 +123,7 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Grid Background="#1E1E1E">
+    <Grid Background="{DynamicResource Theme.Background}">
         <Grid.RowDefinitions>
             <RowDefinition Height="20*" 
                        MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"/>
@@ -133,7 +133,7 @@
             <RowDefinition Height="65*" />
             <RowDefinition Height="7*" />
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#292929" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}">
+        <Border Grid.Row="0" Background="{DynamicResource Theme.Surface}" MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="280*" />
@@ -147,7 +147,7 @@
                 </Grid.RowDefinitions>
                 <Viewbox Grid.Column="0" Grid.ColumnSpan="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Left">
                     <TextBlock Text="{Binding Title}"
-                                   Foreground="White"
+                                   Foreground="{DynamicResource Theme.Text}"
                                    FontSize="28"
                                    FontWeight="Bold"
                                    HorizontalAlignment="Left"
@@ -156,9 +156,9 @@
                 </Viewbox>
                 <Viewbox Grid.Column="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <Button Style="{DynamicResource ButtonStyle1}"
-                            Background="#333" 
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}" 
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             Margin="5,5,5,5"
                             Width="15"
                             Height="15"
@@ -222,13 +222,13 @@
                                      VerticalAlignment="Center"
                                      HorizontalAlignment="Right"
                                      FontSize="16"
-                                     Foreground="White"
-                                     Background="#3A3A3A"
-                                     BorderBrush="#707070"
+                                     Foreground="{DynamicResource Theme.Text}"
+                                     Background="{DynamicResource Theme.Control}"
+                                     BorderBrush="{DynamicResource Theme.Border}"
                                      Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                             </TextBox>
                             <TextBlock Text="Search by Title"
-                                       Foreground="Gray"
+                                       Foreground="{DynamicResource Theme.PlaceholderText}"
                                        Margin="15,5,20,5"
                                        IsHitTestVisible="False">
                                 <TextBlock.Style>
@@ -270,8 +270,8 @@
                     <!-- All -->
                     <Button Content="All"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="DarkSlateBlue"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusAll}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -285,7 +285,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.All}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -296,8 +296,8 @@
                     <!-- In Progress -->
                     <Button Content="In Progress"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="Green"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusInProgress}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -311,7 +311,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.InProgress}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -322,8 +322,8 @@
                     <!-- Completed -->
                     <Button Content="Completed"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="MidnightBlue"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusCompleted}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -337,7 +337,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Completed}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -348,8 +348,8 @@
                     <!-- On Hold -->
                     <Button Content="On Hold"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="Orange"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusOnHold}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -363,7 +363,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.OnHold}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -374,8 +374,8 @@
                     <!-- Dropped -->
                     <Button Content="Dropped"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="DarkRed"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusDropped}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -389,7 +389,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Dropped}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -400,8 +400,8 @@
                     <!-- Planning -->
                     <Button Content="Planning"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
-                            Background="Gray"
-                            Foreground="White"
+                            Background="{DynamicResource Theme.StatusPlanning}"
+                            Foreground="{DynamicResource Theme.StatusText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -415,7 +415,7 @@
                                 <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Planning}">
-                                        <Setter Property="BorderBrush" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -460,7 +460,7 @@
 
                         <!-- Shown when there are no items -->
                         <TextBlock Text="No Items found"
-                               Foreground="Gray"
+                               Foreground="{DynamicResource Theme.PlaceholderText}"
                                FontSize="20"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
@@ -493,9 +493,9 @@
                             Width="32"
                             Height="32"
                             Command="{Binding FirstPageCommand}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -526,9 +526,9 @@
                             Width="32"
                             Height="32"
                             Command="{Binding PreviousPageCommand}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -557,7 +557,7 @@
                     </Button>
                     <TextBlock Grid.Column="2"
                                 Text="{Binding CurrentPage}"
-                               Foreground="White"
+                               Foreground="{DynamicResource Theme.Text}"
                                FontSize="28"
                                FontWeight="Bold"
                                HorizontalAlignment="Left"
@@ -566,9 +566,9 @@
                             Width="32"
                             Height="32"
                             Command="{Binding NextPageCommand}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -599,9 +599,9 @@
                             Width="32"
                             Height="32"
                             Command="{Binding LastPageCommand}"
-                            Background="#333"
-                            Foreground="White"
-                            BorderBrush="#333"
+                            Background="{DynamicResource Theme.Button}"
+                            Foreground="{DynamicResource Theme.Text}"
+                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"

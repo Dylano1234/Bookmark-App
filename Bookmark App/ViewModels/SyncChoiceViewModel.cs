@@ -1,5 +1,6 @@
 ﻿using Bookmark_App.CloudSync;
 using Bookmark_App.DataAccess;
+using Bookmark_App.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Windows;
@@ -92,6 +93,7 @@ namespace Bookmark_App.ViewModels
             {
                 MainViewModel.ReportSyncActivity(null);
             }
+            ThemeService.ReloadAfterRestore();
             MainViewModel.LoadLists();
             if (MainViewModel.CurrentViewModel is HomeViewModel HomeVM)
             {

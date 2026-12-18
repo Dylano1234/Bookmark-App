@@ -1,4 +1,5 @@
 ﻿using Bookmark_App.DataAccess;
+using Bookmark_App.Services;
 using Bookmark_App.Views;
 using System.Configuration;
 using System.Data;
@@ -19,6 +20,7 @@ namespace Bookmark_App
             SQLitePCL.Batteries.Init();
             DatabaseInitializer.Initialize();
             ScrapingConfigInitializer.Initialize();
+            ThemeService.Initialize();
 
             // Start main window
             var mainWindow = new MainWindow();
