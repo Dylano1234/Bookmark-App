@@ -14,19 +14,27 @@ public class SyncDebounceSchedulerTests
         scheduler.NotifyDbChanged();
         await Task.Delay(TimeSpan.FromMilliseconds(1500));
 
-        var progressReceived = new TaskCompletionSource<double>(TaskCreationOptions.RunContinuationsAsynchronously);
-        scheduler.DebounceProgressChanged += progress =>
+        var progressReceived = new TaskCompletionSource<(double Progress, long Version)>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var clearedReceived = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+        scheduler.DebounceProgressChanged += (progress, version) =>
         {
             if (progress.HasValue)
             {
-                progressReceived.TrySetResult(progress.Value);
+                progressReceived.TrySetResult((progress.Value, version));
+            }
+            else
+            {
+                clearedReceived.TrySetResult(version);
             }
         };
 
         scheduler.NotifyDbChanged();
         var progress = await progressReceived.Task.WaitAsync(TimeSpan.FromSeconds(1));
 
-        Assert.InRange(progress, 0.25, 0.5);
+        Assert.InRange(progress.Progress, 0.25, 0.5);
         await scheduler.SyncNowAsync();
+        var clearVersion = await clearedReceived.Task.WaitAsync(TimeSpan.FromSeconds(1));
+
+        Assert.True(clearVersion > progress.Version);
     }
 }

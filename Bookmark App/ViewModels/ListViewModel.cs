@@ -110,6 +110,7 @@ namespace Bookmark_App.ViewModels
         private readonly Services.GenreService _genreService;
 
         private readonly DispatcherTimer _filterDebounceTimer;
+        private readonly Dictionary<Models.ListItem, DispatcherTimer> _progressDebounceTimers = new();
 
         public ICommand SetStatusCommand { get; }
         public ICommand SetSelectedGenreSortOptionCommand { get; }
@@ -310,15 +311,35 @@ namespace Bookmark_App.ViewModels
 
             item.progressCurrent = next;
 
-            _itemService.UpdateItem(item);
-            LoadItems(
-                _list,
-                SelectedGenreSortOption,
-                SelectedSortingOption,
-                FilteringTitle,
-                Status,
-                ItemsPerPage,
-                (int)CurrentPage);
+            if (!_progressDebounceTimers.TryGetValue(item, out var timer))
+            {
+                timer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(1000)
+                };
+                timer.Tick += (_, _) =>
+                {
+                    timer.Stop();
+                    _progressDebounceTimers.Remove(item);
+                    _itemService.UpdateItem(item);
+
+                    if (_progressDebounceTimers.Count == 0)
+                    {
+                        LoadItems(
+                            _list,
+                            SelectedGenreSortOption,
+                            SelectedSortingOption,
+                            FilteringTitle,
+                            Status,
+                            ItemsPerPage,
+                            (int)CurrentPage);
+                    }
+                };
+                _progressDebounceTimers.Add(item, timer);
+            }
+
+            timer.Stop();
+            timer.Start();
         }
     }
 }
