@@ -138,7 +138,24 @@
                                 </Style>
                             </StackPanel.Style>
                             <Grid Width="8" Height="8" Margin="0,1,0,0">
-                                <Ellipse Fill="{Binding SyncStatusColor}"/>
+                                <Ellipse x:Name="SyncCircle">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource Theme.StatusInProgress}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SyncIndicator}" Value="{x:Static vm:SyncIndicatorState.PendingUpload}">
+                                                    <Setter Property="Fill" Value="{DynamicResource Theme.StatusOnHold}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding SyncIndicator}" Value="{x:Static vm:SyncIndicatorState.Paused}">
+                                                    <Setter Property="Fill" Value="{DynamicResource Theme.StatusDropped}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsTransferring}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource Theme.StatusOnHold}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
                                 <Ellipse Fill="Black" Opacity="0.55">
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
@@ -153,7 +170,7 @@
                                 <Path Width="8"
                                                   Height="8"
                                                   Data="{Binding SyncDebounceProgress, Converter={StaticResource ProgressPieGeometryConverter}}"
-                                                  Fill="{Binding SyncStatusColor}"
+                                                  Fill="{Binding Fill, ElementName=SyncCircle}"
                                                   Stretch="None"/>
                             </Grid>
                             <Viewbox MaxWidth="80"

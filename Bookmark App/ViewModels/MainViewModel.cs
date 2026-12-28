@@ -11,11 +11,12 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Bookmark_App.ViewModels
 {
+    public enum SyncIndicatorState { UpToDate, PendingUpload, Paused }
+
     public partial class MainViewModel : ObservableObject
     {
         [ObservableProperty]
@@ -55,24 +56,16 @@ namespace Bookmark_App.ViewModels
             set => SetProperty(ref _isSyncChoiceViewOpen, value);
         }
 
-        private string _syncStatusText;
-        public string SyncStatusText
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(SyncDisplayText), nameof(SyncStatusText))]
+        private SyncIndicatorState syncIndicator;
+
+        public string SyncStatusText => SyncIndicator switch
         {
-            get => _syncStatusText;
-            set
-            {
-                if (SetProperty(ref _syncStatusText, value))
-                {
-                    OnPropertyChanged(nameof(SyncDisplayText));
-                }
-            }
-        }
-        private Brush _syncStatusColor;
-        public Brush SyncStatusColor
-        {
-            get => _syncStatusColor;
-            set => SetProperty(ref _syncStatusColor, value);
-        }
+            SyncIndicatorState.Paused => "Sync paused",
+            SyncIndicatorState.PendingUpload => "Pending upload",
+            _ => "Up to date"
+        };
 
         private double? _syncDebounceProgress;
         private long _lastSyncDebounceProgressVersion;
@@ -97,6 +90,7 @@ namespace Bookmark_App.ViewModels
                 if (SetProperty(ref _syncActivityText, value))
                 {
                     OnPropertyChanged(nameof(SyncDisplayText));
+                    OnPropertyChanged(nameof(IsTransferring));
                     if (IsTransferActivity(value))
                     {
                         _downloadDotCount = 1;
@@ -113,7 +107,9 @@ namespace Bookmark_App.ViewModels
         private static bool IsTransferActivity(string? activity) =>
             activity is "Downloading..." or "Uploading...";
 
-        public string SyncDisplayText => IsTransferActivity(SyncActivityText)
+        public bool IsTransferring => IsTransferActivity(SyncActivityText);
+
+        public string SyncDisplayText => IsTransferring
             ? $"{SyncActivityText![..^3]}{new string('.', _downloadDotCount)}"
             : SyncActivityText ?? SyncStatusText;
 
@@ -601,8 +597,6 @@ namespace Bookmark_App.ViewModels
                     SyncStateManager.Current.IsAutoSyncEnabled = true;
                     SyncStateManager.Save();
 
-                    SyncStatusColor = Brushes.Gold;
-
                     await syncProvider.DownloadSnapshotAsync(
                         AppDataConfig.IncomingSnapshotFilePath,
                         activityChanged: ReportSyncActivity);
@@ -642,24 +636,9 @@ namespace Bookmark_App.ViewModels
         {
             var state = SyncStateManager.Current;
 
-            if (!state.IsAutoSyncEnabled)
-            {
-                SyncStatusText = "Sync paused";
-                SyncStatusColor = Brushes.Orange;
-            }
-            else if (state.IsLocalDirty)
-            {
-                SyncStatusText = "Pending upload";
-                SyncStatusColor = Brushes.Gold;
-            }
-            else
-            {
-                SyncStatusText = "Up to date";
-                SyncStatusColor = Brushes.Green;
-            }
-
-            OnPropertyChanged(nameof(SyncStatusText));
-            OnPropertyChanged(nameof(SyncStatusColor));
+            SyncIndicator = !state.IsAutoSyncEnabled ? SyncIndicatorState.Paused
+                : state.IsLocalDirty ? SyncIndicatorState.PendingUpload
+                : SyncIndicatorState.UpToDate;
         }
 
         public void BeginExitSync()
