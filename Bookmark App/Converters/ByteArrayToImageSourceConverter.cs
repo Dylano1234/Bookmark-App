@@ -35,6 +35,8 @@ namespace Bookmark_App.Converters
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            if (parameter is string size && int.TryParse(size, out int width) && width > 0)
+                bitmap.DecodePixelWidth = width;
             bitmap.StreamSource = stream;
             bitmap.EndInit();
             bitmap.Freeze();

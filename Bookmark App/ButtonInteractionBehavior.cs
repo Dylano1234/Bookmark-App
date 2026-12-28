@@ -129,7 +129,7 @@ public static class ButtonInteractionBehavior
 
     private static void OnIsIconInteractionEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
     {
-        if (dependencyObject is not Button button)
+        if (dependencyObject is not ButtonBase button)
         {
             return;
         }
@@ -162,13 +162,13 @@ public static class ButtonInteractionBehavior
 
     private static void OnIconButtonLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        if (sender is ButtonBase button && button.GetValue(IconStateProperty) is IconState state)
         {
             CaptureIcon(button, state);
         }
     }
 
-    private static void CaptureIcon(Button button, IconState state)
+    private static void CaptureIcon(ButtonBase button, IconState state)
     {
         state.Icon = button.Content as Path;
         state.BaseStroke = state.Icon?.Stroke;
@@ -177,7 +177,7 @@ public static class ButtonInteractionBehavior
 
     private static void OnIconButtonStateChanged(object? sender, EventArgs e)
     {
-        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        if (sender is ButtonBase button && button.GetValue(IconStateProperty) is IconState state)
         {
             ApplyIconStroke(button, state);
         }
@@ -185,13 +185,13 @@ public static class ButtonInteractionBehavior
 
     private static void OnIconButtonEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (sender is Button button && button.GetValue(IconStateProperty) is IconState state)
+        if (sender is ButtonBase button && button.GetValue(IconStateProperty) is IconState state)
         {
             ApplyIconStroke(button, state);
         }
     }
 
-    private static void ApplyIconStroke(Button button, IconState state)
+    private static void ApplyIconStroke(ButtonBase button, IconState state)
     {
         if (state.Icon is null || state.BaseStroke is null)
         {

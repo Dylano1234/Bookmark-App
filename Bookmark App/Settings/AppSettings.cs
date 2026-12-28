@@ -9,6 +9,7 @@ namespace Bookmark_App.Settings
         /// </summary>
         public string? SelectedTheme { get; set; }
         public bool ShowListWatermark { get; set; } = true;
+        public bool IsSidebarCollapsed { get; set; }
         public bool ShowStatusGradient { get; set; } = true;
     }
 

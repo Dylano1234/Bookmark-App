@@ -126,6 +126,8 @@ public sealed class ThemeStoreTests : IDisposable
     {
         var settings = JsonSerializer.Deserialize<AppSettings>("{}")!;
         Assert.True(settings.ShowListWatermark);
+        Assert.False(settings.IsSidebarCollapsed);
+        settings.IsSidebarCollapsed = true;
         Assert.True(settings.ShowStatusGradient);
         settings.ShowStatusGradient = false;
         settings.ShowListWatermark = false;
@@ -133,6 +135,7 @@ public sealed class ThemeStoreTests : IDisposable
         var loaded = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;
         Assert.False(loaded.ShowListWatermark);
         Assert.False(loaded.ShowStatusGradient);
+        Assert.True(loaded.IsSidebarCollapsed);
         Assert.Equal("Sakura", loaded.SelectedTheme);
     }
 }

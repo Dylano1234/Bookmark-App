@@ -8,6 +8,7 @@ namespace Bookmark_App.Models
     {
         public int id { get; set; }
         public string title { get; set; }
+        public string Initial => string.IsNullOrWhiteSpace(title) ? "?" : System.Globalization.StringInfo.GetNextTextElement(title.TrimStart());
         public byte[] coverImage { get; set; }
 
         // Use ObservableCollection and raise notifications when the collection changes

@@ -58,6 +58,20 @@ public class SettingsViewModel(MainViewModel main) : ObservableObject
         }
     }
 
+    public bool IsSidebarCollapsed
+    {
+        get => AppSettingsStore.Current.IsSidebarCollapsed;
+        set
+        {
+            if (value == IsSidebarCollapsed)
+                return;
+
+            AppSettingsStore.Current.IsSidebarCollapsed = value;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
     private static void Save()
     {
         try

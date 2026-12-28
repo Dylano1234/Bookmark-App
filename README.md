@@ -166,6 +166,8 @@ You can now select your configuration in the application when scraping a URL fro
 
 ## Appearance settings
 
+Use the double chevron at the top of the sidebar to show or hide the labels beside the circular shortcuts. Hover over a shortcut or the sync indicator for details. The app remembers the sidebar layout on this device.
+
 Open the sidebar cog to choose a theme, hide the watermark on list cards, or turn off the item status gradient for border-only status colors. Changes apply immediately and are saved locally in `%LOCALAPPDATA%\BookmarkApp\appsettings.json`.
 
 Bookmark App creates `%LOCALAPPDATA%\BookmarkApp\themes.json` at startup if it is missing. It starts with Dark, Light, True Black, Midnight and Sakura. To add a theme, copy a palette inside the file, give it a unique name and edit the hex colors. Restart the app to reload the file. Omitted colors inherit the matching preset for built-in names and Dark for other names.

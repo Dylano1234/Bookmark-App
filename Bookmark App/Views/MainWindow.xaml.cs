@@ -156,7 +156,6 @@ namespace Bookmark_App.Views
         private void LayoutRoot_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             MinWidth = GetMinimumWidth(e.NewSize.Height, MinHeight, MaxHeight);
-            SidebarColumn.Width = new GridLength(e.NewSize.Height * (380.0 / 1009.0));
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
