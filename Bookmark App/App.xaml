@@ -10,13 +10,13 @@
         <!-- Theme color groups. These are the Dark defaults; ThemeService replaces them at startup
              and when another theme is applied, so always use them as DynamicResource. -->
         <SolidColorBrush x:Key="Theme.Background" Color="#1E1E1E"/>
-        <SolidColorBrush x:Key="Theme.Sidebar" Color="#222222"/>
+        <SolidColorBrush x:Key="Theme.Sidebar" Color="#171717"/>
         <SolidColorBrush x:Key="Theme.Surface" Color="#292929"/>
         <SolidColorBrush x:Key="Theme.Button" Color="#333333"/>
-        <SolidColorBrush x:Key="Theme.Control" Color="#444444"/>
+        <SolidColorBrush x:Key="Theme.Control" Color="#2E2E2E"/>
         <SolidColorBrush x:Key="Theme.EditField" Color="#333333"/>
         <SolidColorBrush x:Key="Theme.DetailField" Color="#404040"/>
-        <SolidColorBrush x:Key="Theme.Highlight" Color="#555555"/>
+        <SolidColorBrush x:Key="Theme.Highlight" Color="#404040"/>
         <SolidColorBrush x:Key="Theme.Border" Color="#707070"/>
         <SolidColorBrush x:Key="Theme.Accent" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="Theme.Danger" Color="#C84B4B"/>
@@ -35,7 +35,7 @@
         <SolidColorBrush x:Key="Theme.LogoOutline" Color="#7F0000"/>
         <SolidColorBrush x:Key="Theme.PlaceholderBackground" Color="#292929"/>
         <SolidColorBrush x:Key="Theme.PlaceholderFill" Color="#4C4C4C"/>
-        <SolidColorBrush x:Key="Theme.PlaceholderOutline" Color="#1E1E1E"/>
+        <SolidColorBrush x:Key="Theme.PlaceholderOutline" Color="#707070"/>
 
         <!-- Open top edge sits flush against the sidebar or cover. -->
         <PathGeometry x:Key="HangingBookmark" Figures="M4,0 V174 L71,109 L138,174 V0"/>

@@ -56,12 +56,12 @@ namespace Bookmark_App.Models
         public static readonly IReadOnlyList<ThemeColorInfo> All =
         [
             new(ThemeColor.Background, Hex("#1E1E1E"), Hex("#F3F3F3")),
-            new(ThemeColor.Sidebar, Hex("#222222"), Hex("#E4E4E4")),
+            new(ThemeColor.Sidebar, Hex("#171717"), Hex("#E4E4E4")),
             new(ThemeColor.Surface, Hex("#292929"), Hex("#FFFFFF")),
 
             new(ThemeColor.Button, Hex("#333333"), Hex("#D6D6D6")),
-            new(ThemeColor.Control, Hex("#444444"), Hex("#E8E8E8")),
-            new(ThemeColor.Highlight, Hex("#555555"), Hex("#C8C8C8")),
+            new(ThemeColor.Control, Hex("#2E2E2E"), Hex("#E8E8E8")),
+            new(ThemeColor.Highlight, Hex("#404040"), Hex("#C8C8C8")),
             new(ThemeColor.Border, Hex("#707070"), Hex("#9A9A9A")),
             new(ThemeColor.Accent, Hex("#FFFFFF"), Hex("#1E1E1E")),
             new(ThemeColor.Danger, Hex("#C84B4B"), Hex("#D64541")),
@@ -82,12 +82,12 @@ namespace Bookmark_App.Models
             new(ThemeColor.LogoOutline, Hex("#7F0000"), Hex("#912D2B")),
             new(ThemeColor.PlaceholderBackground, Hex("#292929"), Hex("#E8E8E8")),
             new(ThemeColor.PlaceholderFill, Hex("#4C4C4C"), Hex("#C0C0C0")),
-            new(ThemeColor.PlaceholderOutline, Hex("#1E1E1E"), Hex("#858585")),
+            new(ThemeColor.PlaceholderOutline, Hex("#707070"), Hex("#858585")),
 
             new(ThemeColor.EditField, Hex("#333333"), Hex("#D6D6D6")),
             new(ThemeColor.DetailField, Hex("#404040"), Hex("#E6E6E6")),
 
-            new(ThemeColor.TitleBar, Hex("#222222"), Hex("#E4E4E4")),
+            new(ThemeColor.TitleBar, Hex("#171717"), Hex("#E4E4E4")),
             new(ThemeColor.TitleBarText, Hex("#FFFFFF"), Hex("#1E1E1E")),
             new(ThemeColor.WindowBorder, Hex("#707070"), Hex("#9A9A9A")),
         ];
