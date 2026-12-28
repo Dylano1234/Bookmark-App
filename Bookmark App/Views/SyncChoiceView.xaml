@@ -6,87 +6,53 @@
              xmlns:local="clr-namespace:Bookmark_App.Views"
              xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:SyncChoiceViewModel}"
              mc:Ignorable="d"
-             d:DesignHeight="450" d:DesignWidth="800">
+             Foreground="{DynamicResource Theme.Text}" d:DesignWidth="560">
     <StackPanel>
-        <!-- Title Field -->
-        <TextBlock Text="Sync Conflict Detected"
-               Foreground="{DynamicResource Theme.Text}"
-               FontSize="24"
-               FontWeight="Bold"
-               Margin="0,0,0,5" 
-               HorizontalAlignment="Center"/>
-        <TextBlock Text="Your local database and your cloud backup are different. Choose which one to keep."
-                   Foreground="{DynamicResource Theme.SecondaryText}"
-                   FontSize="14"
-                   FontWeight="Bold"
-                   Margin="0,0,0,20" 
-                   HorizontalAlignment="Center"/>
+        <TextBlock Text="Sync Conflict Detected" Style="{StaticResource DialogTitle}"/>
+        <TextBlock Text="Your local data and cloud backup differ. Choose which copy to keep."
+                   HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20"/>
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <!-- Local Option -->
-            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                <TextBlock Text="Local Data"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="0,0,0,10" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Last saved:"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="14"
-                           FontWeight="Bold"
-                           Margin="0,0,0,0" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding LocalLastSaved}"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="0,0,0,10" 
-                           HorizontalAlignment="Center"/>
-                <Button Content="Keep Local"
-                        Width="120"
-                        Margin="0,52,0,0"
-                        Command="{Binding KeepLocalCommand}"/>
-            </StackPanel>
-            <!-- Cloud Option -->
-            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                <TextBlock Text="Cloud Data"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="0,0,0,10" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Last saved:"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="14"
-                           FontWeight="Bold"
-                           Margin="0,0,0,0" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding CloudLastSaved}"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="0,0,0,10" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="Device:"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="14"
-                           FontWeight="Bold"
-                           Margin="0,0,0,0" 
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding CloudSaveDevice}"
-                           Foreground="{DynamicResource Theme.Text}"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="0,0,0,10" 
-                           HorizontalAlignment="Center"/>
-                <Button Content="Overwrite from cloud"
-                        Width="120"
-                        Command="{Binding GetCloudCommand}"/>
-            </StackPanel>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Column="0" Text="Local data" Style="{StaticResource DialogSection}"/>
+            <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource DialogInset}" Padding="14">
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Keep local" Height="28" Margin="0,14,0,0"
+                            Command="{Binding KeepLocalCommand}"/>
+                    <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource Theme.SecondaryText}"
+                               Text="Automatic sync pauses until you manually upload your local data."/>
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                    <StackPanel>
+                        <TextBlock Text="Last saved" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="{Binding LocalLastSaved}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Device" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="This device" FontSize="14" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <TextBlock Grid.Column="2" Text="Cloud backup" Style="{StaticResource DialogSection}"/>
+            <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource DialogInset}" Padding="14">
+                <DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Overwrite from cloud" Height="28" Margin="0,14,0,0"
+                            Command="{Binding GetCloudCommand}"/>
+                    <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource Theme.SecondaryText}"
+                               Text="This overwrites your local data with the cloud backup."/>
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                    <StackPanel>
+                        <TextBlock Text="Last saved" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="{Binding CloudLastSaved}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Device" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="{Binding CloudSaveDevice}" FontSize="14" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </Grid>
     </StackPanel>
 </UserControl>
