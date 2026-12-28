@@ -44,6 +44,20 @@ public class SettingsViewModel(MainViewModel main) : ObservableObject
         }
     }
 
+    public bool ShowStatusGradient
+    {
+        get => AppSettingsStore.Current.ShowStatusGradient;
+        set
+        {
+            if (value == ShowStatusGradient)
+                return;
+
+            AppSettingsStore.Current.ShowStatusGradient = value;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
     private static void Save()
     {
         try

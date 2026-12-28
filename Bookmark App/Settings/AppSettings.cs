@@ -9,6 +9,7 @@ namespace Bookmark_App.Settings
         /// </summary>
         public string? SelectedTheme { get; set; }
         public bool ShowListWatermark { get; set; } = true;
+        public bool ShowStatusGradient { get; set; } = true;
     }
 
     public sealed class WindowSettings

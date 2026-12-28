@@ -100,14 +100,17 @@ public sealed class ThemeStoreTests : IDisposable
     }
 
     [Fact]
-    public void OlderSettingsShowWatermarkAndBothPreferencesRoundTrip()
+    public void OlderSettingsDefaultToVisibleAndAppearancePreferencesRoundTrip()
     {
         var settings = JsonSerializer.Deserialize<AppSettings>("{}")!;
         Assert.True(settings.ShowListWatermark);
+        Assert.True(settings.ShowStatusGradient);
+        settings.ShowStatusGradient = false;
         settings.ShowListWatermark = false;
         settings.SelectedTheme = "Sakura";
         var loaded = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;
         Assert.False(loaded.ShowListWatermark);
+        Assert.False(loaded.ShowStatusGradient);
         Assert.Equal("Sakura", loaded.SelectedTheme);
     }
 }

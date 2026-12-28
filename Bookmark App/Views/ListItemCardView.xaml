@@ -70,9 +70,11 @@
 
             <!-- Overlap the frame and the fade by one DIP to avoid antialiasing seams. -->
             <Border Grid.Column="0" Margin="-5,-5,-1,-5" CornerRadius="17,0,0,17"
+                    Visibility="{Binding Visibility, ElementName=StatusGradient}"
                     IsHitTestVisible="False"
                     Background="{Binding BorderBrush, ElementName=CardSurface}"/>
             <Border x:Name="StatusGradient" Grid.Column="1" Grid.ColumnSpan="3"
+                    Visibility="{Binding DataContext.SettingsViewModel.ShowStatusGradient, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}, FallbackValue=Visible}"
                     HorizontalAlignment="Left" Margin="-1,-4,0,-4"
                     IsHitTestVisible="False">
                 <Border.Background>
@@ -217,11 +219,21 @@
                 <TextBlock Grid.Row="1"
                            Text="{Binding GenresText}"
                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
-                           Foreground="{DynamicResource Theme.Text}"
-                           Opacity="0.9"
                            Margin="0"
                            VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"/>
+                           TextTrimming="CharacterEllipsis">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.SecondaryText}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=StatusGradient}" Value="Visible">
+                                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                                    <Setter Property="Opacity" Value="0.9"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
             </Grid>
 
 
