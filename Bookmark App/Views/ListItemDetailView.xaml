@@ -23,12 +23,7 @@
     <Grid>
         <StackPanel Margin="20">
             <!-- Title Field -->
-            <TextBlock Text="{Binding HeaderTitle}"
-                   Foreground="{DynamicResource Theme.Text}"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Margin="0,0,0,20" 
-                   HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding HeaderTitle}" Style="{StaticResource DialogTitle}"/>
             <Grid>
                 <!-- Edit Mode when IsEditMode = True-->
                 <Grid.RowDefinitions>

@@ -10,6 +10,13 @@
         MinWidth="600">
 
     <Window.Resources>
+        <!-- Give both Viewboxes the same design size even when Settings has fewer rows. -->
+        <Style x:Key="DialogLayout" TargetType="Border">
+            <Setter Property="Width" Value="600"/>
+            <Setter Property="MinHeight" Value="487"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
         <!-- TEMPLATE: HomeViewModel → HomeView -->
         <DataTemplate DataType="{x:Type vm:HomeViewModel}">
             <views:HomeView />
@@ -45,13 +52,9 @@
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Center" HorizontalAlignment="Center"
+            <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                      Margin="50">
-                <Border Width="480" Padding="0"
-                        Background="{DynamicResource Theme.Surface}"
-                        CornerRadius="12"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
+                <Border Style="{StaticResource DialogLayout}">
                     <views:SettingsView DataContext="{Binding SettingsViewModel}" />
                 </Border>
             </Viewbox>
@@ -92,12 +95,7 @@
             </Grid.Style>
             <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                                  Margin="50,50,50,50">
-                <Border Width="600"
-                                    Padding="0"
-                                    Background="{DynamicResource Theme.Surface}"
-                                    CornerRadius="12"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
+                <Border Style="{StaticResource DialogLayout}">
                     <views:ListItemDetailView DataContext="{Binding ListItemDetailViewModel}" />
                 </Border>
             </Viewbox>
