@@ -53,6 +53,14 @@ public static class ThemeStore
                     throw new JsonException($"Invalid color '{key}' in '{name}'. Use a known color name and #RRGGBB.");
                 theme[info.Group] = color;
             }
+
+            // Older files may customize the sidebar, text or border without specifying window colors.
+            if (!colors.Keys.Contains("TitleBar", StringComparer.OrdinalIgnoreCase))
+                theme[ThemeColor.TitleBar] = theme[ThemeColor.Sidebar];
+            if (!colors.Keys.Contains("TitleBarText", StringComparer.OrdinalIgnoreCase))
+                theme[ThemeColor.TitleBarText] = theme[ThemeColor.Text];
+            if (!colors.Keys.Contains("WindowBorder", StringComparer.OrdinalIgnoreCase))
+                theme[ThemeColor.WindowBorder] = theme[ThemeColor.Border];
             themes.Add(theme);
         }
         return themes;

@@ -1,3 +1,4 @@
+using Bookmark_App.Services;
 ﻿using Bookmark_App.DataAccess;
 using Bookmark_App.Settings;
 using Bookmark_App.ViewModels;
@@ -59,6 +60,7 @@ namespace Bookmark_App.Views
         {
             _settings = LoadSettings();
             InitializeComponent();
+            Title = $"Bookmark App {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
             DataContext = new MainViewModel();
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
@@ -242,6 +244,10 @@ namespace Bookmark_App.Views
             if (PresentationSource.FromVisual(this) is HwndSource source)
             {
                 source.AddHook(MainWindowHook);
+                void ApplyTheme(Models.Theme theme) => WindowAppearance.Apply(this, source.Handle, theme);
+                ApplyTheme(ThemeService.Current);
+                ThemeService.ThemeApplied += ApplyTheme;
+                Closed += (_, _) => ThemeService.ThemeApplied -= ApplyTheme;
             }
 
             var savedWindow = _settings.MainWindow;

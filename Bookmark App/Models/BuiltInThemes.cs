@@ -118,6 +118,9 @@ namespace Bookmark_App.Models
                     : info.DarkDefault;
             }
 
+            theme[ThemeColor.TitleBar] = theme[ThemeColor.Sidebar];
+            theme[ThemeColor.TitleBarText] = theme[ThemeColor.Text];
+            theme[ThemeColor.WindowBorder] = theme[ThemeColor.Border];
             return theme;
         }
     }

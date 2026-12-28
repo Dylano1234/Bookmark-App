@@ -14,6 +14,8 @@ public static class ThemeService
     public static IReadOnlyList<Theme> Themes { get; private set; } = [];
     public static Theme Current { get; private set; } = Theme.CreateDark();
 
+    public static event Action<Theme>? ThemeApplied;
+
     public static void Initialize()
     {
         try
@@ -45,5 +47,6 @@ public static class ThemeService
         resources["Theme.DropdownHover"] = ButtonInteractionBehavior.GetInteractionBrush(
             (Brush)resources["Theme.EditField"], isPressed: false);
         Current = theme;
+        ThemeApplied?.Invoke(theme);
     }
 }

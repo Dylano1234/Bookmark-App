@@ -172,6 +172,8 @@ Bookmark App creates `%LOCALAPPDATA%\BookmarkApp\themes.json` at startup if it i
 
 Editable text boxes and dropdowns use `EditField` throughout the app. Read-only item fields use `DetailField`. Each border matches its field’s resting background. Both colors are independent of `Button`.
 
+On Windows 11, `TitleBar`, `TitleBarText` and `WindowBorder` customize the native window frame. If omitted, they inherit `Sidebar`, `Text` and `Border` respectively. The window icon shares the sidebar bookmark colors.
+
 The sidebar bookmark uses `LogoFill` and `LogoOutline`. Empty covers use `PlaceholderBackground`. The item bookmark uses `PlaceholderFill` and `PlaceholderOutline`. The list watermark stays translucent black across themes. Older files can add these keys without regenerating the file.
 
 For example, this entry can be added inside the outer JSON object, separated from the previous theme by a comma.

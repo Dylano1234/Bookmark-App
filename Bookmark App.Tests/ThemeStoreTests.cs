@@ -24,6 +24,28 @@ public sealed class ThemeStoreTests : IDisposable
     }
 
     [Fact]
+    public void WindowColorsDefaultToPaletteAndAcceptIndependentOverrides()
+    {
+        File.WriteAllText(_path, """
+            {
+                "Legacy": { "Sidebar": "#010203", "Text": "#040506", "Border": "#070809" },
+                "Sakura": { "TitleBar": "#112233", "TitleBarText": "#445566", "WindowBorder": "#778899" }
+            }
+            """);
+        var themes = ThemeStore.LoadOrCreate(_path);
+        foreach (var theme in BuiltInThemes.All.Append(themes[0]))
+        {
+            Assert.Equal(theme[ThemeColor.Sidebar], theme[ThemeColor.TitleBar]);
+            Assert.Equal(theme[ThemeColor.Text], theme[ThemeColor.TitleBarText]);
+            Assert.Equal(theme[ThemeColor.Border], theme[ThemeColor.WindowBorder]);
+        }
+        Assert.Equal("#112233", ThemeColors.ToHex(themes[1][ThemeColor.TitleBar]));
+        Assert.Equal("#445566", ThemeColors.ToHex(themes[1][ThemeColor.TitleBarText]));
+        Assert.Equal("#778899", ThemeColors.ToHex(themes[1][ThemeColor.WindowBorder]));
+        Assert.Equal("#F3E1E7", ThemeColors.ToHex(themes[1][ThemeColor.Sidebar]));
+    }
+
+    [Fact]
     public void EditedFileControlsAvailableThemesAndOmittedColorsUseDark()
     {
         const string json = """{"Ocean":{"Background":"#123456"},"Forest":{"Text":"#abcdef"}}""";

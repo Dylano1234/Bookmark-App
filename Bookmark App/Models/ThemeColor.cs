@@ -32,7 +32,10 @@ namespace Bookmark_App.Models
         PlaceholderFill,
         PlaceholderOutline,
         EditField,
-        DetailField
+        DetailField,
+        TitleBar,
+        TitleBarText,
+        WindowBorder
     }
 
     public sealed record ThemeColorInfo(
@@ -83,6 +86,10 @@ namespace Bookmark_App.Models
 
             new(ThemeColor.EditField, Hex("#333333"), Hex("#D6D6D6")),
             new(ThemeColor.DetailField, Hex("#404040"), Hex("#E6E6E6")),
+
+            new(ThemeColor.TitleBar, Hex("#222222"), Hex("#E4E4E4")),
+            new(ThemeColor.TitleBarText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.WindowBorder, Hex("#707070"), Hex("#9A9A9A")),
         ];
 
         public static ThemeColorInfo Get(ThemeColor group) => All[(int)group];
