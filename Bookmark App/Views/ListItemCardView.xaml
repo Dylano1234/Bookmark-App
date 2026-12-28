@@ -14,7 +14,7 @@
                       Stretch="Uniform"
                       StretchDirection="DownOnly"
                       HorizontalAlignment="Stretch">
-                 <Border x:Name="CardSurface"
+                 <Border x:Name="CardSurface" SnapsToDevicePixels="True"
                          Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=129}"
                          Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
                          CornerRadius="18"
@@ -73,10 +73,15 @@
                     IsHitTestVisible="False"
                     Background="{Binding BorderBrush, ElementName=CardSurface}"/>
             <Border x:Name="StatusGradient" Grid.Column="1" Grid.ColumnSpan="3"
-                    HorizontalAlignment="Left" Margin="-1,-5,0,-5"
-                    IsHitTestVisible="False"
-                    Background="{Binding BorderBrush, ElementName=CardSurface}"
-                    OpacityMask="{x:Static local:StatusFade.Mask}"/>
+                    HorizontalAlignment="Left" Margin="-1,-4,0,-4"
+                    IsHitTestVisible="False">
+                <Border.Background>
+                    <MultiBinding Converter="{x:Static local:StatusFade.Instance}">
+                        <Binding ElementName="CardSurface" Path="BorderBrush"/>
+                        <Binding ElementName="CardSurface" Path="Background"/>
+                    </MultiBinding>
+                </Border.Background>
+            </Border>
 
             <!-- COVER LINKS -->
             <Viewbox Grid.Column="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Left">
