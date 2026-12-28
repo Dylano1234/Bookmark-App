@@ -68,6 +68,16 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
+            <!-- Overlap the frame and the fade by one DIP to avoid antialiasing seams. -->
+            <Border Grid.Column="0" Margin="-5,-5,-1,-5" CornerRadius="17,0,0,17"
+                    IsHitTestVisible="False"
+                    Background="{Binding BorderBrush, ElementName=CardSurface}"/>
+            <Border x:Name="StatusGradient" Grid.Column="1" Grid.ColumnSpan="3"
+                    HorizontalAlignment="Left" Margin="-1,-5,0,-5"
+                    IsHitTestVisible="False"
+                    Background="{Binding BorderBrush, ElementName=CardSurface}"
+                    OpacityMask="{x:Static local:StatusFade.Mask}"/>
+
             <!-- COVER LINKS -->
             <Viewbox Grid.Column="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Left">
                 <Border
@@ -202,7 +212,8 @@
                 <TextBlock Grid.Row="1"
                            Text="{Binding GenresText}"
                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
-                           Foreground="{DynamicResource Theme.SecondaryText}"
+                           Foreground="{DynamicResource Theme.Text}"
+                           Opacity="0.9"
                            Margin="0"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>

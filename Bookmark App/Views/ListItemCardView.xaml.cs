@@ -25,6 +25,7 @@ namespace Bookmark_App.Views
 
             var availableSurfaceWidth = e.NewSize.Width - margin.Left - margin.Right;
             var minimumSurfaceWidth = 900 * screenScale;
+            StatusGradient.Width = minimumSurfaceWidth / 2;
             var targetWidth = Math.Max(minimumSurfaceWidth, availableSurfaceWidth);
             if (double.IsNaN(CardSurface.Width) || Math.Abs(CardSurface.Width - targetWidth) > 0.1)
             {
