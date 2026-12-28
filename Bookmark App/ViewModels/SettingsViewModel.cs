@@ -1,0 +1,59 @@
+using Bookmark_App.Models;
+using Bookmark_App.Services;
+using Bookmark_App.Settings;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.IO;
+using System.Security;
+using System.Windows;
+using System.Windows.Input;
+
+namespace Bookmark_App.ViewModels;
+
+public class SettingsViewModel(MainViewModel main) : ObservableObject
+{
+    public ICommand CloseCommand { get; } = new RelayCommand(() => main.IsSettingsViewOpen = false);
+    public IReadOnlyList<Theme> Themes => ThemeService.Themes;
+
+    public Theme SelectedTheme
+    {
+        get => ThemeService.Current;
+        set
+        {
+            if (value is null || value == SelectedTheme)
+                return;
+
+            ThemeService.Apply(value);
+            AppSettingsStore.Current.SelectedTheme = value.Name;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
+    public bool ShowListWatermark
+    {
+        get => AppSettingsStore.Current.ShowListWatermark;
+        set
+        {
+            if (value == ShowListWatermark)
+                return;
+
+            AppSettingsStore.Current.ShowListWatermark = value;
+            OnPropertyChanged();
+            Save();
+        }
+    }
+
+    private static void Save()
+    {
+        try
+        {
+            AppSettingsStore.Save(AppSettingsStore.Current);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            MessageBox.Show($"Could not save your settings.\n\n{ex.Message}",
+                "Settings warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+}

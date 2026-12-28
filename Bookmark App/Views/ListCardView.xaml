@@ -24,12 +24,12 @@
             Height="164"
             SnapsToDevicePixels="True"
             ClipToBounds="True"
-            Background="Gray">
+            Background="{DynamicResource Theme.PlaceholderBackground}">
         <Border CornerRadius="16"
                 Margin="0"
                 SnapsToDevicePixels="True"
                 ClipToBounds="True"
-                Background="Gray">
+                Background="{DynamicResource Theme.PlaceholderBackground}">
             <Grid>
                 <Border CornerRadius="16" IsHitTestVisible="False">
                     <Border.Background>
@@ -37,20 +37,8 @@
                                     Stretch="UniformToFill"/>
                     </Border.Background>
                 </Border>
-                <Border CornerRadius="16" IsHitTestVisible="False">
-                    <Border.Background>
-                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark.png"
-                                    Stretch="UniformToFill"
-                                    Opacity="0.5"/>
-                    </Border.Background>
-                </Border>
-                <Border CornerRadius="16" IsHitTestVisible="False">
-                    <Border.Background>
-                        <ImageBrush ImageSource="/Assets/List%20Cover%20Watermark%20outline.png"
-                                    Stretch="UniformToFill"
-                                    Opacity="0.60"/>
-                    </Border.Background>
-                </Border>
+                <Control Template="{StaticResource ListWatermark}" Focusable="False" IsHitTestVisible="False"
+                         Visibility="{Binding DataContext.SettingsViewModel.ShowListWatermark, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}}"/>
 
                 <!-- Donkere overlay onderaan met afgeronde onderhoeken -->
                 <Border Background="#80000000"

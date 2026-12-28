@@ -13,7 +13,38 @@ namespace Bookmark_App.DataAccess
             CreateTables(connection);
             SeedGenres(connection);
             MigrateDatabase(connection);
-            ThemeRepository.EnsureSchema(connection);
+            RemoveLegacyThemes(connection, Path.Combine(AppDataConfig.AppDataRoot, $"legacy-themes-{Guid.NewGuid():N}.json"));
+        }
+
+        internal static void RemoveLegacyThemes(SqliteConnection connection, string backupPath)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'themes'";
+            if (command.ExecuteScalar() is null)
+                return;
+
+            // Preserve any custom palettes from the old editor before retiring its table.
+            command.CommandText = "SELECT * FROM themes WHERE is_builtin = 0";
+            var custom = new Dictionary<string, Dictionary<string, string>>();
+            using (var reader = command.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var colors = new Dictionary<string, string>();
+                    for (int i = 3; i < reader.FieldCount; i++)
+                        colors[reader.GetName(i).Replace("_", "")] = reader.GetString(i);
+                    custom.Add((string)reader["name"], colors);
+                }
+            }
+
+            if (custom.Count > 0)
+            {
+                using var stream = new FileStream(backupPath, FileMode.CreateNew);
+                System.Text.Json.JsonSerializer.Serialize(stream, custom, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+            }
+
+            command.CommandText = "DROP TABLE themes";
+            command.ExecuteNonQuery();
         }
 
         private static void CreateTables(SqliteConnection connection)

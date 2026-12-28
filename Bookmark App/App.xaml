@@ -14,6 +14,8 @@
         <SolidColorBrush x:Key="Theme.Surface" Color="#292929"/>
         <SolidColorBrush x:Key="Theme.Button" Color="#333333"/>
         <SolidColorBrush x:Key="Theme.Control" Color="#444444"/>
+        <SolidColorBrush x:Key="Theme.EditField" Color="#333333"/>
+        <SolidColorBrush x:Key="Theme.DetailField" Color="#404040"/>
         <SolidColorBrush x:Key="Theme.Highlight" Color="#555555"/>
         <SolidColorBrush x:Key="Theme.Border" Color="#707070"/>
         <SolidColorBrush x:Key="Theme.Accent" Color="#FFFFFF"/>
@@ -29,20 +31,26 @@
         <SolidColorBrush x:Key="Theme.StatusDropped" Color="#8B0000"/>
         <SolidColorBrush x:Key="Theme.StatusPlanning" Color="#808080"/>
 
-        <!-- Palette icon (24x24): a paint palette with a thumb notch and four paint wells cut out. -->
-        <CombinedGeometry x:Key="PaletteIconGeometry" GeometryCombineMode="Exclude">
-            <CombinedGeometry.Geometry1>
-                <PathGeometry Figures="M12,2 C6.5,2 2,6.3 2,11.6 C2,16.9 6.3,21.2 11.6,21.2 C13.1,21.2 14,20.4 14,19.2 C14,18.6 13.7,18.1 13.4,17.7 C13.1,17.3 12.9,16.9 12.9,16.3 C12.9,15.2 13.8,14.4 14.9,14.4 L17.2,14.4 C19.9,14.4 22,12.2 22,9.5 C22,5.3 17.5,2 12,2 Z"/>
-            </CombinedGeometry.Geometry1>
-            <CombinedGeometry.Geometry2>
-                <GeometryGroup>
-                    <EllipseGeometry Center="6.6,11.4" RadiusX="1.7" RadiusY="1.7"/>
-                    <EllipseGeometry Center="9.4,6.8" RadiusX="1.7" RadiusY="1.7"/>
-                    <EllipseGeometry Center="14.6,6.8" RadiusX="1.7" RadiusY="1.7"/>
-                    <EllipseGeometry Center="17.6,10.2" RadiusX="1.7" RadiusY="1.7"/>
-                </GeometryGroup>
-            </CombinedGeometry.Geometry2>
-        </CombinedGeometry>
+        <SolidColorBrush x:Key="Theme.LogoFill" Color="#FF0000"/>
+        <SolidColorBrush x:Key="Theme.LogoOutline" Color="#7F0000"/>
+        <SolidColorBrush x:Key="Theme.PlaceholderBackground" Color="#292929"/>
+        <SolidColorBrush x:Key="Theme.PlaceholderFill" Color="#4C4C4C"/>
+        <SolidColorBrush x:Key="Theme.PlaceholderOutline" Color="#1E1E1E"/>
+
+        <!-- Open top edge sits flush against the sidebar or cover. -->
+        <PathGeometry x:Key="HangingBookmark" Figures="M4,0 V174 L71,109 L138,174 V0"/>
+        <ControlTemplate x:Key="ListWatermark" TargetType="Control">
+            <Viewbox Stretch="Fill">
+                <Canvas Width="244" Height="164">
+                    <Viewbox Canvas.Left="19" Width="32" Height="39" Stretch="Fill">
+                        <Canvas Width="142" Height="178">
+                            <Path Data="{StaticResource HangingBookmark}" StrokeThickness="8"
+                                  StrokeLineJoin="Round" Fill="#80000000" Stroke="#99000000"/>
+                        </Canvas>
+                    </Viewbox>
+                </Canvas>
+            </Viewbox>
+        </ControlTemplate>
 
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Width" Value="12"/>
@@ -84,7 +92,9 @@
             </Setter>
         </Style>
         <Style TargetType="{x:Type TextBox}">
-            <Setter Property="local:ButtonInteractionBehavior.IsOutlineEnabled" Value="True"/>
+            <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.EditField}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type TextBox}">
@@ -234,6 +244,116 @@
                                 <Setter Property="TextElement.Foreground" TargetName="contentPresenter" Value="{StaticResource Button.Disabled.Foreground}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
+        <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
+            <Setter Property="Padding" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                </Trigger>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.DropdownHover}"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.DropdownHover}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FlatComboBoxBase" TargetType="ComboBox">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemStyle}"/>
+            <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.EditField}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- flat square border -->
+                            <Border x:Name="Border"
+                                    Grid.ColumnSpan="2"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="0"
+                                    Padding="4" />
+
+                            <!-- selected item -->
+                            <ContentPresenter x:Name="ContentSite"
+                                              Grid.Column="0"
+                                              Margin="3,0,4,0"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              VerticalAlignment="Center" />
+
+                            <!-- toggle button with hollow 'V' arrow -->
+                            <ToggleButton Grid.ColumnSpan="2"
+                                          Visibility="{Binding IsHitTestVisible, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolVisibility}}"
+                                          Focusable="false"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Background="Transparent"
+                                          BorderThickness="0"
+                                          HorizontalContentAlignment="Right"
+                                          VerticalContentAlignment="Center"
+                                          Padding="0,0,4,0">
+                                <Viewbox Width="12" Height="12">
+                                    <!-- V shape (outlined) -->
+                                    <Path Data="M1,2 L6,8 L11,2"
+                                          Fill="Transparent"
+                                          Stroke="{DynamicResource Theme.Text}"
+                                          StrokeThickness="1.4"
+                                          StrokeLineJoin="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeStartLineCap="Round"
+                                          Stretch="Uniform" />
+                                </Viewbox>
+                            </ToggleButton>
+
+                            <!-- popup; ensure it matches combobox width -->
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="{DynamicResource Theme.EditField}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

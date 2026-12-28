@@ -163,3 +163,25 @@ If a genre isn't being applied despite being extracted correctly, check whether 
 6. Save the JSON file in the scraping configurations folder.
 
 You can now select your configuration in the application when scraping a URL from that website.
+
+## Appearance settings
+
+Open the sidebar cog to choose a theme or hide the watermark on list cards. Changes apply immediately and are saved locally in `%LOCALAPPDATA%\BookmarkApp\appsettings.json`.
+
+Bookmark App creates `%LOCALAPPDATA%\BookmarkApp\themes.json` at startup if it is missing. It starts with Dark, Light, True Black, Midnight and Sakura. To add a theme, copy a palette inside the file, give it a unique name and edit the hex colors. Restart the app to reload the file. Omitted colors inherit the matching preset for built-in names and Dark for other names.
+
+Editable text boxes and dropdowns use `EditField` throughout the app. Read-only item fields use `DetailField`. Each border matches its field’s resting background. Both colors are independent of `Button`.
+
+The sidebar bookmark uses `LogoFill` and `LogoOutline`. Empty covers use `PlaceholderBackground`. The item bookmark uses `PlaceholderFill` and `PlaceholderOutline`. The list watermark stays translucent black across themes. Older files can add these keys without regenerating the file.
+
+For example, this entry can be added inside the outer JSON object, separated from the previous theme by a comma.
+
+```json
+"Ocean": {
+  "Background": "#102030",
+  "Surface": "#183040",
+  "Accent": "#78DCE8"
+}
+```
+
+If the file is invalid, the app warns you and uses the five defaults without replacing your file. To regenerate the original palettes, rename the file and restart. Custom themes from the old database editor are backed up in a separate `legacy-themes-*.json` file in the same folder. Copy any entries you want to keep using into `themes.json`.

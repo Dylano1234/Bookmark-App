@@ -9,6 +9,8 @@ namespace Bookmark_App.DataAccess
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "BookmarkApp");
 
+        public static string ThemesFilePath => Path.Combine(AppDataRoot, "themes.json");
+
         public static string SettingsFilePath
         {
             get

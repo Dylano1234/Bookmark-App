@@ -172,11 +172,6 @@ namespace Bookmark_App.Views
 
             e.Cancel = true; // prevent immediate shutdown
 
-            if (DataContext is MainViewModel themeVm)
-                themeVm.ThemeViewModel.FlushPendingSave();
-
-
-
             if (DataContext is MainViewModel vm)
             {
                 if (vm.OpenExitSyncViewCommand.CanExecute(null))

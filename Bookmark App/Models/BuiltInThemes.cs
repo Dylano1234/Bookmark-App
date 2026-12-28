@@ -1,9 +1,7 @@
 namespace Bookmark_App.Models
 {
     /// <summary>
-    /// The read-only themes that ship with the app, in the order they appear in the theme list.
-    /// They are written to the database on every start, so changing a palette here updates
-    /// existing installs. To add one, add a palette below and list it in <see cref="All"/>.
+    /// Default palettes used to create themes.json and recover from load errors.
     /// </summary>
     public static class BuiltInThemes
     {
@@ -39,6 +37,13 @@ namespace Bookmark_App.Models
             [ThemeColor.StatusOnHold] = "#E89400",
             [ThemeColor.StatusDropped] = "#B3261E",
             [ThemeColor.StatusPlanning] = "#6E6E6E",
+            [ThemeColor.LogoFill] = "#F23C38",
+            [ThemeColor.LogoOutline] = "#A62020",
+            [ThemeColor.PlaceholderBackground] = "#0D0D0D",
+            [ThemeColor.PlaceholderFill] = "#353535",
+            [ThemeColor.PlaceholderOutline] = "#606060",
+            [ThemeColor.EditField] = "#1C1C1C",
+            [ThemeColor.DetailField] = "#292929",
         };
 
         // Deep navy with a cyan accent.
@@ -63,6 +68,13 @@ namespace Bookmark_App.Models
             [ThemeColor.StatusOnHold] = "#E1A23B",
             [ThemeColor.StatusDropped] = "#C0392B",
             [ThemeColor.StatusPlanning] = "#5C6B8A",
+            [ThemeColor.LogoFill] = "#5FD4F4",
+            [ThemeColor.LogoOutline] = "#238AAE",
+            [ThemeColor.PlaceholderBackground] = "#1E2944",
+            [ThemeColor.PlaceholderFill] = "#435989",
+            [ThemeColor.PlaceholderOutline] = "#7791C2",
+            [ThemeColor.EditField] = "#24304F",
+            [ThemeColor.DetailField] = "#303F63",
         };
 
         // Soft pink and cream with plum text and accents: a warm light theme.
@@ -87,11 +99,18 @@ namespace Bookmark_App.Models
             [ThemeColor.StatusOnHold] = "#E39B4C",
             [ThemeColor.StatusDropped] = "#C94C5E",
             [ThemeColor.StatusPlanning] = "#A0919A",
+            [ThemeColor.LogoFill] = "#D586A5",
+            [ThemeColor.LogoOutline] = "#98536F",
+            [ThemeColor.PlaceholderBackground] = "#F2E2E8",
+            [ThemeColor.PlaceholderFill] = "#D9B6C5",
+            [ThemeColor.PlaceholderOutline] = "#AB8094",
+            [ThemeColor.EditField] = "#EBCAD6",
+            [ThemeColor.DetailField] = "#F5DCE5",
         };
 
         private static Theme Create(string name, IReadOnlyDictionary<ThemeColor, string> palette)
         {
-            var theme = new Theme { Name = name, IsBuiltIn = true };
+            var theme = new Theme { Name = name };
             foreach (var info in ThemeColors.All)
             {
                 theme[info.Group] = palette.TryGetValue(info.Group, out var hex) && ThemeColors.TryParseHex(hex, out var color)

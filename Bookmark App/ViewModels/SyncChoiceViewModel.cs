@@ -93,7 +93,6 @@ namespace Bookmark_App.ViewModels
             {
                 MainViewModel.ReportSyncActivity(null);
             }
-            ThemeService.ReloadAfterRestore();
             MainViewModel.LoadLists();
             if (MainViewModel.CurrentViewModel is HomeViewModel HomeVM)
             {

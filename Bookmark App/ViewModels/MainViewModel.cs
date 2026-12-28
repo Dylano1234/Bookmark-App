@@ -126,16 +126,16 @@ namespace Bookmark_App.ViewModels
         public ListItemDetailViewModel? ListItemDetailViewModel { get; set; }
         public SyncChoiceViewModel? SyncChoiceViewModel { get; set; }
         public ExitSyncViewModel? ExitSyncViewModel { get; set; }
-        public ThemeViewModel ThemeViewModel { get; }
+        public SettingsViewModel SettingsViewModel { get; }
 
-        private bool _isThemeViewOpen;
-        public bool IsThemeViewOpen
+        private bool _isSettingsViewOpen;
+        public bool IsSettingsViewOpen
         {
-            get => _isThemeViewOpen;
-            set => SetProperty(ref _isThemeViewOpen, value);
+            get => _isSettingsViewOpen;
+            set => SetProperty(ref _isSettingsViewOpen, value);
         }
 
-        public ICommand OpenThemeViewCommand { get; }
+        public ICommand OpenSettingsViewCommand { get; }
 
         public ICommand OpenCreateListCommand { get; }
         public ICommand CloseCreateListCommand { get; }
@@ -174,12 +174,8 @@ namespace Bookmark_App.ViewModels
             ListItemDetailViewModel = new ListItemDetailViewModel(this, _itemService, _genreService);
             SyncChoiceViewModel = new SyncChoiceViewModel(this);
             ExitSyncViewModel = new ExitSyncViewModel(this);
-            ThemeViewModel = new ThemeViewModel(this);
-            OpenThemeViewCommand = new RelayCommand(() =>
-            {
-                ThemeViewModel.Open();
-                IsThemeViewOpen = true;
-            });
+            SettingsViewModel = new SettingsViewModel(this);
+            OpenSettingsViewCommand = new RelayCommand(() => IsSettingsViewOpen = true);
 
             OpenCreateListCommand = new RelayCommand(OpenCreateList);
             CloseCreateListCommand = new RelayCommand(CloseCreateList);
@@ -616,7 +612,6 @@ namespace Bookmark_App.ViewModels
                     state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;
                     SyncStateStore.Save(state);
                     SyncStateManager.Reload();
-                    ThemeService.ReloadAfterRestore();
                     LoadLists();
                     if (CurrentViewModel is HomeViewModel HomeVM)
                     {

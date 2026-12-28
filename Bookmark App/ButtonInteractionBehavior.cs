@@ -15,11 +15,6 @@ public static class ButtonInteractionBehavior
         typeof(ControlState),
         typeof(ButtonInteractionBehavior));
 
-    private static readonly DependencyProperty OutlineStateProperty = DependencyProperty.RegisterAttached(
-        "OutlineState",
-        typeof(ControlState),
-        typeof(ButtonInteractionBehavior));
-
     private static readonly DependencyProperty IconStateProperty = DependencyProperty.RegisterAttached(
         "IconState",
         typeof(IconState),
@@ -27,9 +22,6 @@ public static class ButtonInteractionBehavior
 
     private static readonly DependencyPropertyDescriptor? BackgroundDescriptor =
         DependencyPropertyDescriptor.FromProperty(Control.BackgroundProperty, typeof(Control));
-
-    private static readonly DependencyPropertyDescriptor? BorderBrushDescriptor =
-        DependencyPropertyDescriptor.FromProperty(Control.BorderBrushProperty, typeof(Control));
 
     private static readonly DependencyPropertyDescriptor? IsPressedDescriptor =
         DependencyPropertyDescriptor.FromProperty(ButtonBase.IsPressedProperty, typeof(ButtonBase));
@@ -54,16 +46,6 @@ public static class ButtonInteractionBehavior
 
     public static void SetIsDestructive(DependencyObject element, bool value) => element.SetValue(IsDestructiveProperty, value);
 
-    public static readonly DependencyProperty IsOutlineEnabledProperty = DependencyProperty.RegisterAttached(
-        "IsOutlineEnabled",
-        typeof(bool),
-        typeof(ButtonInteractionBehavior),
-        new PropertyMetadata(false, OnIsOutlineEnabledChanged));
-
-    public static bool GetIsOutlineEnabled(DependencyObject element) => (bool)element.GetValue(IsOutlineEnabledProperty);
-
-    public static void SetIsOutlineEnabled(DependencyObject element, bool value) => element.SetValue(IsOutlineEnabledProperty, value);
-
     public static readonly DependencyProperty IsIconInteractionEnabledProperty = DependencyProperty.RegisterAttached(
         "IsIconInteractionEnabled",
         typeof(bool),
@@ -76,7 +58,7 @@ public static class ButtonInteractionBehavior
 
     private static void OnIsEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
     {
-        if (dependencyObject is not Control control || control is not ButtonBase)
+        if (dependencyObject is not Control control || control is not (ButtonBase or TextBox or ComboBox or ComboBoxItem))
         {
             return;
         }
@@ -88,9 +70,26 @@ public static class ButtonInteractionBehavior
             control.Loaded += OnLoaded;
             control.MouseEnter += OnMouseStateChanged;
             control.MouseLeave += OnMouseStateChanged;
-            control.IsEnabledChanged += OnEnabledStateChanged;
-            BackgroundDescriptor?.AddValueChanged(control, OnBackgroundChanged);
-            IsPressedDescriptor?.AddValueChanged(control, OnMouseStateChanged);
+            control.IsEnabledChanged += OnInteractionStateChanged;
+            if (control is ComboBoxItem)
+                control.Unloaded += OnItemUnloaded;
+            else
+                BackgroundDescriptor?.AddValueChanged(control, OnBackgroundChanged);
+            if (control is ButtonBase)
+                IsPressedDescriptor?.AddValueChanged(control, OnMouseStateChanged);
+            else
+            {
+                control.PreviewMouseLeftButtonDown += OnMouseStateChanged;
+                control.PreviewMouseLeftButtonUp += OnMouseStateChanged;
+                control.LostMouseCapture += OnMouseStateChanged;
+                if (control is TextBox)
+                    control.IsKeyboardFocusWithinChanged += OnInteractionStateChanged;
+                if (control is ComboBox combo)
+                {
+                    combo.DropDownOpened += OnMouseStateChanged;
+                    combo.DropDownClosed += OnMouseStateChanged;
+                }
+            }
 
             if (control.IsLoaded)
             {
@@ -102,10 +101,28 @@ public static class ButtonInteractionBehavior
             control.Loaded -= OnLoaded;
             control.MouseEnter -= OnMouseStateChanged;
             control.MouseLeave -= OnMouseStateChanged;
-            control.IsEnabledChanged -= OnEnabledStateChanged;
-            BackgroundDescriptor?.RemoveValueChanged(control, OnBackgroundChanged);
-            IsPressedDescriptor?.RemoveValueChanged(control, OnMouseStateChanged);
-            SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+            control.IsEnabledChanged -= OnInteractionStateChanged;
+            if (control is ComboBoxItem)
+                control.Unloaded -= OnItemUnloaded;
+            else
+                BackgroundDescriptor?.RemoveValueChanged(control, OnBackgroundChanged);
+            if (control is ButtonBase)
+                IsPressedDescriptor?.RemoveValueChanged(control, OnMouseStateChanged);
+            else
+            {
+                control.PreviewMouseLeftButtonDown -= OnMouseStateChanged;
+                control.PreviewMouseLeftButtonUp -= OnMouseStateChanged;
+                control.LostMouseCapture -= OnMouseStateChanged;
+                if (control is TextBox)
+                    control.IsKeyboardFocusWithinChanged -= OnInteractionStateChanged;
+                if (control is ComboBox combo)
+                {
+                    combo.DropDownOpened -= OnMouseStateChanged;
+                    combo.DropDownClosed -= OnMouseStateChanged;
+                }
+            }
+            if (state.IsAdjusted)
+                control.InvalidateProperty(Control.BackgroundProperty);
             control.ClearValue(StateProperty);
         }
     }
@@ -140,43 +157,6 @@ public static class ButtonInteractionBehavior
             IsPressedDescriptor?.RemoveValueChanged(button, OnIconButtonStateChanged);
             SetIconStroke(state, state.BaseStroke);
             button.ClearValue(IconStateProperty);
-        }
-    }
-
-    private static void OnIsOutlineEnabledChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
-    {
-        if (dependencyObject is not TextBox textBox)
-        {
-            return;
-        }
-
-        if ((bool)e.NewValue)
-        {
-            var state = new ControlState(textBox.BorderBrush);
-            textBox.SetValue(OutlineStateProperty, state);
-            textBox.Loaded += OnOutlineLoaded;
-            textBox.MouseEnter += OnOutlineStateChanged;
-            textBox.MouseLeave += OnOutlineStateChanged;
-            textBox.GotKeyboardFocus += OnOutlineStateChanged;
-            textBox.LostKeyboardFocus += OnOutlineStateChanged;
-            textBox.IsEnabledChanged += OnOutlineEnabledStateChanged;
-            BorderBrushDescriptor?.AddValueChanged(textBox, OnOutlineBrushChanged);
-            if (textBox.IsLoaded)
-            {
-                state.BaseBrush = textBox.BorderBrush;
-            }
-        }
-        else if (textBox.GetValue(OutlineStateProperty) is ControlState state)
-        {
-            textBox.Loaded -= OnOutlineLoaded;
-            textBox.MouseEnter -= OnOutlineStateChanged;
-            textBox.MouseLeave -= OnOutlineStateChanged;
-            textBox.GotKeyboardFocus -= OnOutlineStateChanged;
-            textBox.LostKeyboardFocus -= OnOutlineStateChanged;
-            textBox.IsEnabledChanged -= OnOutlineEnabledStateChanged;
-            BorderBrushDescriptor?.RemoveValueChanged(textBox, OnOutlineBrushChanged);
-            SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
-            textBox.ClearValue(OutlineStateProperty);
         }
     }
 
@@ -265,6 +245,16 @@ public static class ButtonInteractionBehavior
         }
     }
 
+    // A popup can close before its pressed row receives MouseLeave.
+    private static void OnItemUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is ComboBoxItem item && item.GetValue(StateProperty) is ControlState { IsAdjusted: true } state)
+        {
+            state.IsAdjusted = false;
+            item.InvalidateProperty(Control.BackgroundProperty);
+        }
+    }
+
     private static void OnMouseStateChanged(object? sender, EventArgs e)
     {
         if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
@@ -273,7 +263,7 @@ public static class ButtonInteractionBehavior
         }
     }
 
-    private static void OnEnabledStateChanged(object sender, DependencyPropertyChangedEventArgs e)
+    private static void OnInteractionStateChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
         {
@@ -304,14 +294,25 @@ public static class ButtonInteractionBehavior
 
     private static void ApplyInteractionBackground(Control control, ControlState state)
     {
-        var isPressed = control is ButtonBase buttonBase && buttonBase.IsPressed;
-        if (!control.IsEnabled || (!control.IsMouseOver && !isPressed))
+        var isPressed = control is ButtonBase buttonBase
+            ? buttonBase.IsPressed
+            : control.IsMouseOver && System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed;
+        // Keep the press feedback, then let focused inputs stay still while typing.
+        // Dropdown rows use WPF style triggers for hover, including during popup capture.
+        var suppressHover = control is ComboBoxItem or TextBox { IsKeyboardFocusWithin: true };
+        // An open dropdown captures the mouse even when the pointer is over a popup item.
+        if (!control.IsEnabled || control is ComboBox { IsDropDownOpen: true } ||
+            (!isPressed && (!control.IsMouseOver || suppressHover)))
         {
             // Only undo our own change. Writing the base brush unconditionally could pin a brush
             // captured before the style applied (null), e.g. when a command disables the button early.
             if (state.IsAdjusted)
             {
-                SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
+                // Selection may have changed while the row was pressed.
+                if (control is ComboBoxItem)
+                    control.InvalidateProperty(Control.BackgroundProperty);
+                else
+                    SetControlBrush(control, state, Control.BackgroundProperty, state.BaseBrush);
                 state.IsAdjusted = false;
             }
             return;
@@ -324,71 +325,11 @@ public static class ButtonInteractionBehavior
 
         var adjustedBrush = control is Button button && GetIsDestructive(button)
             ? GetDestructiveBrush(state.BaseBrush, isPressed)
-            : AdjustBrush(state.BaseBrush, isPressed ? -0.12 : 0.12, isPressed);
+            : GetInteractionBrush(state.BaseBrush, isPressed);
         if (adjustedBrush is not null)
         {
             SetControlBrush(control, state, Control.BackgroundProperty, adjustedBrush);
             state.IsAdjusted = true;
-        }
-    }
-
-    private static void OnOutlineLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
-        {
-            state.BaseBrush = textBox.BorderBrush;
-            ApplyOutlineBrush(textBox, state);
-        }
-    }
-
-    private static void OnOutlineStateChanged(object? sender, RoutedEventArgs e)
-    {
-        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
-        {
-            ApplyOutlineBrush(textBox, state);
-        }
-    }
-
-    private static void OnOutlineEnabledStateChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state)
-        {
-            ApplyOutlineBrush(textBox, state);
-        }
-    }
-
-    private static void OnOutlineBrushChanged(object? sender, EventArgs e)
-    {
-        if (sender is TextBox textBox && textBox.GetValue(OutlineStateProperty) is ControlState state && !state.IsApplying)
-        {
-            state.BaseBrush = textBox.BorderBrush;
-            ApplyOutlineBrush(textBox, state);
-        }
-    }
-
-    private static void ApplyOutlineBrush(TextBox textBox, ControlState state)
-    {
-        if (!textBox.IsEnabled || (!textBox.IsMouseOver && !textBox.IsKeyboardFocusWithin))
-        {
-            if (state.IsAdjusted)
-            {
-                SetControlBrush(textBox, state, Control.BorderBrushProperty, state.BaseBrush);
-                state.IsAdjusted = false;
-            }
-            return;
-        }
-
-        if (!state.IsAdjusted)
-        {
-            state.BaseBrush = textBox.BorderBrush;
-        }
-
-        var adjustment = textBox.IsKeyboardFocusWithin ? -0.12 : 0.12;
-        var adjustedBrush = AdjustBrush(state.BaseBrush, adjustment, isPressed: false);
-        if (adjustedBrush is not null)
-        {
-            state.IsAdjusted = true;
-            SetControlBrush(textBox, state, Control.BorderBrushProperty, adjustedBrush);
         }
     }
 
@@ -407,6 +348,9 @@ public static class ButtonInteractionBehavior
 
         return new SolidColorBrush(Color.FromArgb(brush.Color.A, danger.R, danger.G, danger.B)) { Opacity = brush.Opacity };
     }
+
+    internal static Brush? GetInteractionBrush(Brush? background, bool isPressed) =>
+        AdjustBrush(background, isPressed ? -0.12 : 0.12, isPressed);
 
     private static Brush? AdjustBrush(Brush? baseBrush, double adjustment, bool isPressed)
     {

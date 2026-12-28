@@ -10,30 +10,6 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
-            <Setter Property="Padding" Value="1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-                </Trigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <DataTemplate x:Key="StatusButtonContentTemplate">
             <TextBlock Text="{Binding}"
                        Foreground="{DynamicResource Theme.StatusText}"
@@ -44,84 +20,6 @@
                        TextAlignment="Center"/>
         </DataTemplate>
 
-        <Style x:Key="FlatComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="20"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- flat square border -->
-                            <Border x:Name="Border"
-                                Grid.ColumnSpan="2"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="0"
-                                Padding="4" />
-
-                            <!-- selected item -->
-                            <ContentPresenter x:Name="ContentSite"
-                                          Grid.Column="0"
-                                          Margin="3,0,4,0"
-                                          IsHitTestVisible="False"
-                                          Content="{TemplateBinding SelectionBoxItem}"
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                          VerticalAlignment="Center" />
-
-                            <!-- toggle button with hollow 'V' arrow -->
-                            <ToggleButton Grid.Column="1"
-                                     app:ButtonInteractionBehavior.IsEnabled="True"
-                                     Focusable="false"
-                                     IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                      Background="Transparent"
-                                      BorderThickness="0"
-                                      HorizontalAlignment="Right"
-                                      VerticalAlignment="Center"
-                                      Width="20" Height="20"
-                                      Padding="0" Margin="0">
-                                <Viewbox Width="12" Height="12">
-                                    <!-- V shape (outlined) -->
-                                    <Path Data="M1,2 L6,8 L11,2"
-                                      Fill="Transparent"
-                                      Stroke="{DynamicResource Theme.Text}"
-                                      StrokeThickness="1.4"
-                                      StrokeLineJoin="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeStartLineCap="Round"
-                                      Stretch="Uniform" />
-                                </Viewbox>
-                            </ToggleButton>
-
-                            <!-- popup; ensure it matches combobox width -->
-                            <Popup x:Name="Popup"
-                               Placement="Bottom"
-                               AllowsTransparency="True"
-                               Focusable="False"
-                               PopupAnimation="Slide"
-                               IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="0"
-                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer>
-                                        <StackPanel IsItemsHost="True"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
     <Grid Background="{DynamicResource Theme.Background}">
         <Grid.RowDefinitions>
@@ -183,7 +81,7 @@
                     <StackPanel Orientation="Horizontal">
                         <ComboBox Width="120"
                                   Height="30"
-                                  Style="{StaticResource FlatComboBox}"
+                                  Style="{StaticResource FlatComboBoxBase}"
                                   Margin="20,0,10,10"
                                   VerticalAlignment="Center"
                                   HorizontalAlignment="Right"
@@ -200,7 +98,7 @@
                         </ComboBox>
                         <ComboBox Width="180"
                                   Height="30"
-                                  Style="{StaticResource FlatComboBox}"
+                                  Style="{StaticResource FlatComboBoxBase}"
                                   Margin="10,0,10,10"
                                   VerticalAlignment="Center"
                                   HorizontalAlignment="Right"
@@ -223,8 +121,6 @@
                                      HorizontalAlignment="Right"
                                      FontSize="16"
                                      Foreground="{DynamicResource Theme.Text}"
-                                     Background="{DynamicResource Theme.Control}"
-                                     BorderBrush="{DynamicResource Theme.Border}"
                                      Text="{Binding FilteringTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                             </TextBox>
                             <TextBlock Text="Search by Title"

@@ -8,6 +8,7 @@ namespace Bookmark_App.Settings
         /// Name of the applied theme. Local to this device, never synced; null means the Dark theme.
         /// </summary>
         public string? SelectedTheme { get; set; }
+        public bool ShowListWatermark { get; set; } = true;
     }
 
     public sealed class WindowSettings

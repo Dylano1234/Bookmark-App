@@ -28,8 +28,6 @@
                          Text="{Binding ScrapingUrl, UpdateSourceTrigger=PropertyChanged}" 
                          Margin="0,0,0,0"
                          Foreground="{DynamicResource Theme.Text}"
-                         Background="{DynamicResource Theme.Control}"
-                         BorderBrush="{DynamicResource Theme.Border}"
                          />
             </StackPanel>
             <StackPanel Margin="10,0,10,0" HorizontalAlignment="Right">

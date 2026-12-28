@@ -9,122 +9,12 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
-            <Setter Property="Padding" Value="1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-                </Trigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource Theme.Highlight}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="FlatComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-            <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="IsHitTestVisible" Value="True"/>
-            <Setter Property="Focusable" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="20"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- flat square border -->
-                            <Border x:Name="Border"
-                                    Grid.ColumnSpan="2"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="0"
-                                    Padding="4" />
-
-                            <!-- selected item -->
-                            <ContentPresenter x:Name="ContentSite"
-                                              Grid.Column="0"
-                                              Margin="3,0,4,0"
-                                              IsHitTestVisible="False"
-                                              Content="{TemplateBinding SelectionBoxItem}"
-                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              VerticalAlignment="Center" />
-
-                            <!-- toggle button with hollow 'V' arrow -->
-                            <ToggleButton Grid.Column="1"
-                                          app:ButtonInteractionBehavior.IsEnabled="True"
-                                          Focusable="false"
-                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          Background="Transparent"
-                                          BorderThickness="0"
-                                          HorizontalAlignment="Right"
-                                          VerticalAlignment="Center"
-                                          Width="20" Height="20"
-                                          Padding="0" Margin="0">
-                                <ToggleButton.Style>
-                                    <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </ToggleButton.Style>
-                                <Viewbox Width="12" Height="12">
-                                    <!-- V shape (outlined) -->
-                                    <Path Data="M1,2 L6,8 L11,2"
-                                          Fill="Transparent"
-                                          Stroke="{DynamicResource Theme.Text}"
-                                          StrokeThickness="1.4"
-                                          StrokeLineJoin="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeStartLineCap="Round"
-                                          Stretch="Uniform" />
-                                </Viewbox>
-                            </ToggleButton>
-
-                            <!-- popup; ensure it matches combobox width -->
-                            <Popup x:Name="Popup"
-                                   Placement="Bottom"
-                                   AllowsTransparency="True"
-                                   Focusable="False"
-                                   PopupAnimation="Slide"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                        CornerRadius="0"
-                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer>
-                                        <StackPanel IsItemsHost="True"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="FlatComboBox" TargetType="ComboBox" BasedOn="{StaticResource FlatComboBoxBase}">
+            <Setter Property="app:ButtonInteractionBehavior.IsEnabled" Value="{Binding IsEditMode}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsEditMode}" Value="False">
-                    <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.DetailField}"/>
                     <Setter Property="IsHitTestVisible" Value="False"/>
                     <Setter Property="Focusable" Value="False"/>
                 </DataTrigger>
@@ -148,14 +38,16 @@
                 </Grid.RowDefinitions>
 
                 <Grid.Resources>
-                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                            <Setter Property="app:ButtonInteractionBehavior.IsOutlineEnabled" Value="{Binding IsEditMode}"/>
-                            <Setter Property="IsReadOnly" Value="True"/>
-                        <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
+                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Setter Property="IsReadOnly" Value="True"/>
+                        <Setter Property="app:ButtonInteractionBehavior.IsEnabled" Value="{Binding IsEditMode}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DetailField}"/>
+                        <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
                                 <Setter Property="IsReadOnly" Value="False"/>
-                                <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Theme.EditField}"/>
+                                <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -176,22 +68,19 @@
                                  TextWrapping="Wrap"
                                  Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,0,10"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"/>
+                                 Foreground="{DynamicResource Theme.Text}"/>
                         <TextBlock Text="Current Progress:"
                                    Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"/>
+                                 Foreground="{DynamicResource Theme.Text}"/>
                         <TextBlock Text="Rating:"
                                     Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.rating, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"/>
+                                 Foreground="{DynamicResource Theme.Text}"/>
                         <TextBlock Text="Increment Amount:"
                                    Foreground="{DynamicResource Theme.Text}"
                                    ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2."/>
@@ -199,7 +88,6 @@
                                  Text="{Binding CurrentListItem.IncrementAmount, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,0,10"
                                  Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"
                                  ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2."/>
                         <TextBlock Text="Release Schedule:"
                                    Foreground="{DynamicResource Theme.Text}"
@@ -209,7 +97,6 @@
                                      Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=LostFocus}" 
                                      Margin="0,0,0,10"
                                      Foreground="{DynamicResource Theme.Text}"
-                                     BorderBrush="{DynamicResource Theme.Border}"
                                      ToolTip="Small text that appears above the progress."/>
                             <TextBlock Text="e.g. Wednesday weekly"
                                        Foreground="{DynamicResource Theme.PlaceholderText}"
@@ -268,15 +155,13 @@
                                  TextWrapping="Wrap"
                                  Text="{Binding CurrentListItem.url, UpdateSourceTrigger=PropertyChanged}" 
                                  Margin="0,0,10,10"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"/>
+                                 Foreground="{DynamicResource Theme.Text}"/>
                         <TextBlock Text="Max Progress:"
                                    Foreground="{DynamicResource Theme.Text}"/>
                         <TextBox Width="130"
                                  Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
-                                 Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"/>
+                                 Foreground="{DynamicResource Theme.Text}"/>
                         <TextBlock Text="Status:"
                                    Foreground="{DynamicResource Theme.Text}"/>
                         <ComboBox Width="130"
@@ -292,7 +177,6 @@
                                  Text="{Binding CurrentListItem.IncrementLimit, UpdateSourceTrigger=LostFocus}" 
                                  Margin="0,0,10,10"
                                  Foreground="{DynamicResource Theme.Text}"
-                                 BorderBrush="{DynamicResource Theme.Border}"
                                  ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1."/>
 
                     </StackPanel>

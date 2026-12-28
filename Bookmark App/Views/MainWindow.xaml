@@ -42,11 +42,13 @@
                 </Grid.RowDefinitions>
                 <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" HorizontalAlignment="Left">
                     <StackPanel>
-                        <Image Source="/Assets/BookmarkAppLogo.png" 
-                                           Width="30" 
-                                           Height="20" 
-                                           Margin="6,0,0,0"
-                                           HorizontalAlignment="Left"/>
+                        <Viewbox Width="30" Height="20" Margin="6,0,0,0" HorizontalAlignment="Left">
+                            <Canvas Width="142" Height="178">
+                                <Path Data="{StaticResource HangingBookmark}" StrokeThickness="8"
+                                      StrokeLineJoin="Round" Fill="{DynamicResource Theme.LogoFill}"
+                                      Stroke="{DynamicResource Theme.LogoOutline}"/>
+                            </Canvas>
+                        </Viewbox>
                         <Button Content="Home" 
                                             Background="{DynamicResource Theme.Sidebar}" 
                                             Foreground="{DynamicResource Theme.Text}"
@@ -198,13 +200,10 @@
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Bottom"
                                 Cursor="Hand"
-                                ToolTip="Themes"
-                                Command="{Binding OpenThemeViewCommand}">
-                            <Path Width="10"
-                                  Height="10"
-                                  Stretch="Uniform"
-                                  Data="{StaticResource PaletteIconGeometry}"
-                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                ToolTip="Settings"
+                                AutomationProperties.Name="Settings"
+                                Command="{Binding OpenSettingsViewCommand}">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="12" Text="&#xE713;"/>
                         </Button>
                         <Button Content="Log in"
                                             Width="40"
@@ -263,20 +262,20 @@
                 <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Collapsed" />
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsThemeViewOpen}" Value="True">
+                        <DataTrigger Binding="{Binding IsSettingsViewOpen}" Value="True">
                             <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
-                     Margin="40">
-                <Border Padding="20"
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Center" HorizontalAlignment="Center"
+                     Margin="50">
+                <Border Width="480" Padding="0"
                         Background="{DynamicResource Theme.Surface}"
                         CornerRadius="12"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-                    <views:ThemeView DataContext="{Binding ThemeViewModel}" />
+                    <views:SettingsView DataContext="{Binding SettingsViewModel}" />
                 </Border>
             </Viewbox>
         </Grid>

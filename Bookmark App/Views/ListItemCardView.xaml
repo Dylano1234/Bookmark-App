@@ -97,11 +97,9 @@
                                                 RenderOptions.BitmapScalingMode="Fant"/>
                                 </Border.Background>
                             </Border>
-                            <Image Source="/Assets/Item%20Cover%20Placeholder.png"
-                                   Stretch="UniformToFill"
-                                   IsHitTestVisible="False">
-                                <Image.Style>
-                                    <Style TargetType="Image">
+                            <Grid Background="{DynamicResource Theme.PlaceholderBackground}" IsHitTestVisible="False">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding coverImage}" Value="{x:Null}">
@@ -109,8 +107,16 @@
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </Image.Style>
-                            </Image>
+                                </Grid.Style>
+                                <Viewbox>
+                                    <Canvas Width="256" Height="256">
+                                        <Path Data="M79,69 H177 V196 L128,152 L79,196 Z"
+                                              StrokeThickness="6" StrokeLineJoin="Round"
+                                              Fill="{DynamicResource Theme.PlaceholderFill}"
+                                              Stroke="{DynamicResource Theme.PlaceholderOutline}"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Grid>
                         </Grid>
                     </Border>
                 </Border>

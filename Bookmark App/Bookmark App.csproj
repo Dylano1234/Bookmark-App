@@ -13,13 +13,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Assets\BookmarkAppLogo.png" />
-    <None Remove="Assets\Item Cover Placeholder.png" />
-    <None Remove="Assets\List Cover Watermark.png" />
-    <None Remove="Assets\List Cover Watermark outline.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Content Include="Assets\Bookmark App Logo.ico" />
   </ItemGroup>
 
@@ -46,14 +39,5 @@
       </Content>
     </ItemGroup>
   </Target>
-
-  <ItemGroup>
-    <Resource Include="Assets\BookmarkAppLogo.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="Assets\Item Cover Placeholder.png" />
-    <Resource Include="Assets\List Cover Watermark.png" />
-    <Resource Include="Assets\List Cover Watermark outline.png" />
-  </ItemGroup>
 
 </Project>
