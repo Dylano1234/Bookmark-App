@@ -101,15 +101,13 @@
                             HorizontalAlignment="Center"
                             Margin="0,0,10,0"
                             Foreground="{DynamicResource Theme.Text}"
-                            Background="{DynamicResource Theme.Button}"
-                            BorderBrush="{DynamicResource Theme.Button}"/>
+                            Background="{DynamicResource Theme.Button}"/>
                     <Button Content="Remove Image"
                             Command="{Binding RemoveImageCommand}"
                             Padding="12,4"
                             HorizontalAlignment="Center"
                             Foreground="{DynamicResource Theme.Text}"
-                            Background="{DynamicResource Theme.Button}"
-                            BorderBrush="{DynamicResource Theme.Button}"/>
+                            Background="{DynamicResource Theme.Button}"/>
                 </StackPanel>
                 
                 <Button Content="Paste Image"
@@ -118,7 +116,6 @@
                         HorizontalAlignment="Right"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Button}"
                         Height="30"
                         ToolTip="Get image from clipboard"
                         Margin="0,0,23,77"/>
@@ -129,7 +126,6 @@
             <Button Content="Cancel"
                     Foreground="{DynamicResource Theme.Text}"
                     Background="{DynamicResource Theme.Button}"
-                    BorderBrush="{DynamicResource Theme.Button}"
                     Margin="0,0,10,0"
                     Command="{Binding DataContext.CloseCreateListCommand,
                                       RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -138,13 +134,11 @@
                     Margin="0,0,10,0"
                     Foreground="{DynamicResource Theme.Text}"
                     Background="{DynamicResource Theme.Button}"
-                    BorderBrush="{DynamicResource Theme.Button}"
                     Command="{Binding SaveListCommand}" />
             <Button Content="Delete"
                     app:ButtonInteractionBehavior.IsDestructive="True"
                     Foreground="{DynamicResource Theme.Text}"
                     Background="{DynamicResource Theme.Button}"
-                    BorderBrush="{DynamicResource Theme.Button}"
                     Command="{Binding DeleteListCommand}">
                 <Button.Style>
                     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">

@@ -53,10 +53,9 @@
                                    Grid.Column="0"/>
                 </Viewbox>
                 <Viewbox Grid.Column="3" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Button Style="{DynamicResource ButtonStyle1}"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
                             Background="{DynamicResource Theme.Button}" 
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             Margin="5,5,5,5"
                             Width="15"
                             Height="15"
@@ -177,12 +176,11 @@
                             CommandParameter="{x:Static m:ItemStatus.All}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.All}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -203,12 +201,11 @@
                             CommandParameter="{x:Static m:ItemStatus.InProgress}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.InProgress}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -229,12 +226,11 @@
                             CommandParameter="{x:Static m:ItemStatus.Completed}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Completed}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -255,12 +251,11 @@
                             CommandParameter="{x:Static m:ItemStatus.OnHold}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.OnHold}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -281,12 +276,11 @@
                             CommandParameter="{x:Static m:ItemStatus.Dropped}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Dropped}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -307,12 +301,11 @@
                             CommandParameter="{x:Static m:ItemStatus.Planning}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                <Setter Property="BorderBrush" Value="{Binding Background, RelativeSource={RelativeSource Self}}"/>
-                                <Setter Property="BorderThickness" Value="1"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Planning}">
                                         <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
+                                        <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -385,13 +378,13 @@
                         <ColumnDefinition/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Grid.Column="0"
                             Width="32"
                             Height="32"
                             Command="{Binding FirstPageCommand}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -405,26 +398,14 @@
                                       StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button.Content>
-                            <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="32"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="2.133333">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
-                    <Button Grid.Column="1"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Grid.Column="1"
                             Width="32"
                             Height="32"
                             Command="{Binding PreviousPageCommand}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -438,18 +419,6 @@
                                       StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button.Content>
-                            <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="32"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="2.133333">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
                     <TextBlock Grid.Column="2"
                                 Text="{Binding CurrentPage}"
@@ -458,13 +427,13 @@
                                FontWeight="Bold"
                                HorizontalAlignment="Left"
                                Margin="5,0,5,5"/>
-                    <Button Grid.Column="3"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Grid.Column="3"
                             Width="32"
                             Height="32"
                             Command="{Binding NextPageCommand}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -478,26 +447,14 @@
                                       StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button.Content>
-                            <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="32"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="2.133333">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
-                    <Button Grid.Column="4"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Grid.Column="4"
                             Width="32"
                             Height="32"
                             Command="{Binding LastPageCommand}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="0,0,5,5"
@@ -511,18 +468,6 @@
                                       StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Button.Content>
-                            <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="32"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="2.133333">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
                 </Grid>
             </Viewbox>

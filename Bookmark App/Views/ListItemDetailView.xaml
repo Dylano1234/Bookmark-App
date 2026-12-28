@@ -14,7 +14,6 @@
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsEditMode}" Value="False">
                     <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.DetailField}"/>
                     <Setter Property="IsHitTestVisible" Value="False"/>
                     <Setter Property="Focusable" Value="False"/>
                 </DataTrigger>
@@ -41,12 +40,10 @@
                     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                         <Setter Property="IsReadOnly" Value="True"/>
                         <Setter Property="app:ButtonInteractionBehavior.IsEnabled" Value="{Binding IsEditMode}"/>
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DetailField}"/>
                         <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsEditMode}" Value="True">
                                 <Setter Property="IsReadOnly" Value="False"/>
-                                <Setter Property="BorderBrush" Value="{DynamicResource Theme.EditField}"/>
                                 <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
                             </DataTrigger>
                         </Style.Triggers>
@@ -128,7 +125,6 @@
                                     Margin="72,0,0,1"
                                     Foreground="{DynamicResource Theme.Text}"
                                     Background="{DynamicResource Theme.Button}"
-                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Command="{Binding OpenScrapingViewCommand}"
                                     HorizontalAlignment="Right"
                                     Height="15"
@@ -260,7 +256,6 @@
                                     Margin="0,0,10,0"
                                     Foreground="{DynamicResource Theme.Text}"
                                     Background="{DynamicResource Theme.Button}"
-                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Height="23"/>
                             <Button Content="Remove Image"
                                     Command="{Binding RemoveImageCommand}"
@@ -268,7 +263,6 @@
                                     HorizontalAlignment="Center"
                                     Foreground="{DynamicResource Theme.Text}"
                                     Background="{DynamicResource Theme.Button}"
-                                    BorderBrush="{DynamicResource Theme.Button}"
                                     Height="23"/>
                         </StackPanel>
 
@@ -278,7 +272,6 @@
                                 HorizontalAlignment="Right"
                                 Foreground="{DynamicResource Theme.Text}"
                                 Background="{DynamicResource Theme.Button}"
-                                BorderBrush="{DynamicResource Theme.Button}"
                                 Height="23"
                                 ToolTip="Get image from clipboard"
                                 IsEnabled="{Binding IsEditMode}">
@@ -398,14 +391,12 @@
                         Margin="0,0,10,0"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.CloseListItemDetailViewCommand,
                                           RelativeSource={RelativeSource AncestorType=Window}}" />
 
                 <Button Content="Save"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding SaveListItemCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -423,7 +414,6 @@
                         Margin="10,0,10,0"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DeleteListItemCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -443,7 +433,6 @@
                         Margin="0,0,10,0"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.OpenListItemDetailViewEditCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
                     <Button.Style>

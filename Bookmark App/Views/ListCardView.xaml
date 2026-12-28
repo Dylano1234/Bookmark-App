@@ -89,7 +89,8 @@
                 </Button>
 
                 <!-- Top-right round button -->
-                <Button Width="24"
+                <Button Template="{StaticResource RoundButtonTemplate}"
+                        Width="24"
                         Height="24"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
@@ -99,23 +100,8 @@
                         Focusable="False"
                         Panel.ZIndex="2"
                         Background="{DynamicResource Theme.Button}"
-                        BorderBrush="{DynamicResource Theme.Border}"
-                        BorderThickness="1"
                         Command="{Binding DataContext.OpenEditListCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
-                <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Width="{TemplateBinding Width}"
-                                    Height="{TemplateBinding Height}"
-                                    CornerRadius="18"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}"
-                                    Cursor="{TemplateBinding Cursor}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
                     <TextBlock Text="..."
                                FontSize="14"
                                FontWeight="Bold"

@@ -39,7 +39,6 @@
                             Margin="13,0,0,0"
                             Foreground="{DynamicResource Theme.Text}"
                             Background="{DynamicResource Theme.Button}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             Command="{Binding SelectConfigCommand}"
                             HorizontalAlignment="Right"
                             Height="15"
@@ -65,13 +64,11 @@
             Margin="0,0,10,0"
             Foreground="{DynamicResource Theme.Text}"
             Background="{DynamicResource Theme.Button}"
-            BorderBrush="{DynamicResource Theme.Button}"
             Command="{Binding CloseScrapingViewCommand}" />
 
             <Button Content="Scrape"
             Foreground="{DynamicResource Theme.Text}"
             Background="{DynamicResource Theme.Button}"
-            BorderBrush="{DynamicResource Theme.Button}"
             Command="{Binding StartScrapingCommand}"/>
         </StackPanel>
 

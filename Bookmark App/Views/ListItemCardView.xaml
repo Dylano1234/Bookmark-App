@@ -310,14 +310,14 @@
                         </StackPanel>
                     </Viewbox>
                     <!-- Add progress button -->
-                    <Button Grid.Column="2"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Grid.Column="2"
                             Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
                             Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                             CommandParameter="{Binding}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
@@ -330,27 +330,15 @@
                               StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"
                               StrokeStartLineCap="Flat"
                               StrokeEndLineCap="Flat"/>
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border CornerRadius="1000"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        Cursor="{TemplateBinding Cursor}"
-                                        BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=2.4}">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
                     <!-- '>' detail-knop -->
-                    <Button Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
+                    <Button Template="{StaticResource RoundButtonTemplate}"
+                        Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
                             Command="{Binding DataContext.OpenListItemDetailViewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="{Binding}"
                             Background="{DynamicResource Theme.Button}"
                             Foreground="{DynamicResource Theme.Text}"
-                            BorderBrush="{DynamicResource Theme.Button}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='10,0,0,0'}"
@@ -368,18 +356,6 @@
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"/>
                             </Button.Content>
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border CornerRadius="1000"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    Cursor="{TemplateBinding Cursor}"
-                                    BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4.666667}">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Button.Template>
                     </Button>
             </Grid>
         </Grid>
