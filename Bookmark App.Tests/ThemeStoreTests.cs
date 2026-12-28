@@ -86,7 +86,8 @@ public sealed class ThemeStoreTests : IDisposable
         var themes = ThemeStore.LoadOrCreate(_path);
         Assert.Equal("#112233", ThemeColors.ToHex(themes[0][ThemeColor.LogoFill]));
         Assert.Equal("#AB8094", ThemeColors.ToHex(themes[0][ThemeColor.PlaceholderOutline]));
-        Assert.Equal("#5FD4F4", ThemeColors.ToHex(themes[1][ThemeColor.LogoFill]));
+        Assert.Equal("#507FED", ThemeColors.ToHex(themes[1][ThemeColor.LogoFill]));
+        Assert.Equal("#294DA7", ThemeColors.ToHex(themes[1][ThemeColor.LogoOutline]));
         Assert.Equal(json, File.ReadAllText(_path));
     }
 
