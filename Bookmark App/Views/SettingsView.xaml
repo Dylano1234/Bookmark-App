@@ -39,8 +39,8 @@
         <TextBlock Text="Settings" Style="{StaticResource DialogTitle}"/>
         <ScrollViewer Grid.Row="1" MaxHeight="345" VerticalAlignment="Top" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="Appearance" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                <Border Background="{DynamicResource Theme.Background}" CornerRadius="8" Padding="14">
+                <TextBlock Text="Appearance" Style="{StaticResource DialogSection}" Margin="0,0,0,10"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock Text="Theme" VerticalAlignment="Center"/>

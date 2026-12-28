@@ -72,12 +72,7 @@
             </Grid.Style>
             <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                                  Margin="50,50,50,50">
-                <Border 
-                                    Padding="20"
-                                    Background="{DynamicResource Theme.Surface}"
-                                    CornerRadius="12"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
+                <Border Style="{StaticResource DialogLayout}">
                     <views:ListCreationView DataContext="{Binding CreateListViewModel}" />
                 </Border>
             </Viewbox>

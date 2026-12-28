@@ -7,122 +7,60 @@
              xmlns:local="clr-namespace:Bookmark_App.Views"
              xmlns:vm="clr-namespace:Bookmark_App.ViewModels"
              xmlns:views="clr-namespace:Bookmark_App.Views" d:DataContext="{d:DesignInstance Type=vm:ListCreationViewModel}"
-             mc:Ignorable="d" 
-             MinHeight="300"
-             MinWidth="500">
-    <StackPanel>
-        <!-- velden voor titel, cover, etc. -->
-        <TextBlock Text="{Binding WindowTitle}"
-                   Foreground="{DynamicResource Theme.Text}"
-                   FontSize="24"
-                   FontWeight="Bold"
-                   Margin="0,0,0,20" 
-                   HorizontalAlignment="Center">
-            
-        </TextBlock>
-
-        <Grid>
+             Foreground="{DynamicResource Theme.Text}"
+             mc:Ignorable="d">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="{Binding WindowTitle}" Style="{StaticResource DialogTitle}"/>
+        <Grid Grid.Row="1" VerticalAlignment="Top">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="284"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                <TextBlock Text="Title:"
-                           Foreground="{DynamicResource Theme.Text}"/>
-                <TextBox Width="100"
-                         Foreground="{DynamicResource Theme.Text}"
-                         Text="{Binding ListTitle, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
-            <!-- Rechter kant: uploadvak -->
-            <StackPanel Grid.Column="1"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Right"
-                        Margin="0,0,15,0">
-
-                <!-- Vak met afbeelding of placeholder -->
-                <Border Width="260"
-                        Height="180"
-                        CornerRadius="12"
-                        BorderBrush="{DynamicResource Theme.Border}"
-                        BorderThickness="1"
-                        Margin="0,0,0,10">
-
-                    <!-- Preview-image -->
-                    <Border.Background>
-                        <ImageBrush ImageSource="{Binding CoverPreview, Converter={StaticResource ByteArrayToImageSourceConverter}}"
-                                    Stretch="UniformToFill"/>
-                    </Border.Background>
-                    <Grid>
-                        <Control Template="{StaticResource ListWatermark}" Focusable="False" IsHitTestVisible="False"
-                                 Visibility="{Binding DataContext.SettingsViewModel.ShowListWatermark, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}}">
-                            <Control.Style>
-                                <Style TargetType="Control">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CoverPreview}" Value="{x:Null}">
-                                            <Setter Property="Opacity" Value="0"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Control.Style>
-                        </Control>
-                        <StackPanel HorizontalAlignment="Center"
-                                    VerticalAlignment="Center">
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding CoverPreview}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
-                            <TextBlock Text="No image selected"
-                                       Foreground="{DynamicResource Theme.SecondaryText}"
-                                       TextAlignment="Center"
-                                       Margin="0,0,0,4"/>
-                            <TextBlock Text="Press 'Choose File' or 'Paste Image' to add an image"
-                                       MaxWidth="180"
-                                       TextWrapping="Wrap"
-                                       Foreground="{DynamicResource Theme.PlaceholderText}"
-                                       FontSize="11"
-                                       TextAlignment="Center"/>
-                        </StackPanel>
-                    </Grid>
+            <StackPanel>
+                <TextBlock Text="Information" Style="{StaticResource DialogSection}"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14">
+                    <DockPanel>
+                        <TextBlock Text="Title" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <TextBox Foreground="{DynamicResource Theme.Text}" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="List title"
+                                 Text="{Binding ListTitle, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
                 </Border>
-
-                <!-- Upload-knop -->
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            Margin="0,0,0,5">
-                    <Button Content="Choose File"
-                            Command="{Binding SelectImageCommand}"
-                            Padding="19,4"
-                            HorizontalAlignment="Center"
-                            Margin="0,0,10,0"
-                            Foreground="{DynamicResource Theme.Text}"
-                            Background="{DynamicResource Theme.Button}"/>
-                    <Button Content="Remove Image"
-                            Command="{Binding RemoveImageCommand}"
-                            Padding="12,4"
-                            HorizontalAlignment="Center"
-                            Foreground="{DynamicResource Theme.Text}"
-                            Background="{DynamicResource Theme.Button}"/>
-                </StackPanel>
-                
-                <Button Content="Paste Image"
-                        Command="{Binding GetImageFromClipboardCommand}"
-                        Padding="12,2"
-                        HorizontalAlignment="Right"
-                        Foreground="{DynamicResource Theme.Text}"
-                        Background="{DynamicResource Theme.Button}"
-                        Height="30"
-                        ToolTip="Get image from clipboard"
-                        Margin="0,0,23,77"/>
+                <TextBlock Text="Cover" Style="{StaticResource DialogSection}" Margin="0,14,0,6"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14,21.5">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoverActions}" HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Card preview" Style="{StaticResource DialogSection}"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14">
+                    <Border Background="{DynamicResource Theme.PlaceholderBackground}" CornerRadius="16" Height="167">
+                        <Grid>
+                            <Border CornerRadius="16">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding CoverPreview, Converter={StaticResource ByteArrayToImageSourceConverter}}" Stretch="UniformToFill"/>
+                                </Border.Background>
+                            </Border>
+                            <Control Template="{StaticResource ListWatermark}" Focusable="False" IsHitTestVisible="False"
+                                     Visibility="{Binding DataContext.SettingsViewModel.ShowListWatermark, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}}"/>
+                            <Border Background="#80000000" VerticalAlignment="Bottom" CornerRadius="0,0,16,16" Padding="10">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentList.itemCount, StringFormat='{}{0} items', FallbackValue='0 items'}"
+                                               Foreground="#DDDDDD" VerticalAlignment="Bottom" Margin="12,0,0,0"/>
+                                    <TextBlock Text="{Binding ListTitle}" Foreground="White" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Border>
             </StackPanel>
         </Grid>
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
             <Button Content="Cancel"
                     Foreground="{DynamicResource Theme.Text}"
                     Background="{DynamicResource Theme.Button}"
@@ -152,5 +90,5 @@
                 </Button.Style>
             </Button>
         </StackPanel>
-    </StackPanel>
+    </Grid>
 </UserControl>

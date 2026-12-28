@@ -5,72 +5,36 @@
             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
             xmlns:views="clr-namespace:Bookmark_App.Views"
             xmlns:local="clr-namespace:Bookmark_App.Views" xmlns:viewmodels="clr-namespace:Bookmark_App.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:ScrapingViewModel}"
-            mc:Ignorable="d" 
-            d:DesignHeight="400" d:DesignWidth="700">
+            mc:Ignorable="d"
+             Foreground="{DynamicResource Theme.Text}" Width="460">
     <StackPanel>
-        <!-- velden voor titel, cover, etc. -->
-        <TextBlock Text="Scrape Item Details from URL"
-               Foreground="{DynamicResource Theme.Text}"
-               FontSize="24"
-               FontWeight="Bold"
-               Margin="0,0,0,20" 
-               HorizontalAlignment="Center">
-
-        </TextBlock>
-
-        <StackPanel Orientation="Horizontal">
-            <StackPanel Margin="10,0,10,0">
-                <TextBlock Text="Url:"
-                           Foreground="{DynamicResource Theme.Text}"/>
-                <TextBox Width="130"
-                         Height="40"
-                         TextWrapping="Wrap"
-                         Text="{Binding ScrapingUrl, UpdateSourceTrigger=PropertyChanged}" 
-                         Margin="0,0,0,0"
-                         Foreground="{DynamicResource Theme.Text}"
-                         />
+        <TextBlock Text="Scrape Item Details from URL" Style="{StaticResource DialogTitle}"/>
+        <TextBlock Text="Source" Style="{StaticResource DialogSection}"/>
+        <Border Style="{StaticResource DialogInset}" Padding="14">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock Text="URL" Width="100" VerticalAlignment="Center"/>
+                    <TextBox Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="URL"
+                             Foreground="{DynamicResource Theme.Text}"
+                             Text="{Binding ScrapingUrl, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </DockPanel>
+                <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                <DockPanel Height="28"
+                           ToolTip="Select a configuration for the website you want to scrape.&#x0a;See the app's GitHub README to create your own configurations.">
+                    <TextBlock Text="Website config" Width="100" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Content="Select" Width="60" Margin="8,0,0,0"
+                            Command="{Binding SelectConfigCommand}"/>
+                    <Border Background="{DynamicResource Theme.DetailField}" Padding="6,0">
+                        <TextBlock Text="{Binding ConfigFileName}" ToolTip="{Binding ConfigFileName}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </Border>
+                </DockPanel>
             </StackPanel>
-            <StackPanel Margin="10,0,10,0" HorizontalAlignment="Right">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Website Config:"
-                               Foreground="{DynamicResource Theme.Text}"
-                               ToolTip="Select a configuration for the website you want to scrape. &#x0a;Read the app's GitHub README to learn how to create your own configurations."/>
-                    <Button Content="Select"
-                            Margin="13,0,0,0"
-                            Foreground="{DynamicResource Theme.Text}"
-                            Background="{DynamicResource Theme.Button}"
-                            Command="{Binding SelectConfigCommand}"
-                            HorizontalAlignment="Right"
-                            Height="15"
-                            Width="35"
-                            FontSize="9"
-                            ToolTip="Select a configuration for the website you want to scrape. &#x0a;Read the app's GitHub README to learn how to create your own configurations."/>
-                </StackPanel>
-                
-                <TextBlock Width="130"
-                           Height="40"
-                           TextWrapping="Wrap"
-                           Text="{Binding ConfigFileName, UpdateSourceTrigger=PropertyChanged}" 
-                           Margin="0,0,0,0"
-                           Foreground="{DynamicResource Theme.Text}"
-                           Background="{DynamicResource Theme.Control}"
-                           ToolTip="Select a configuration for the website you want to scrape. &#x0a;Read the app's GitHub README to learn how to create your own configurations."/>
-            </StackPanel>
-
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button Content="Cancel" Margin="0,0,10,0" Command="{Binding CloseScrapingViewCommand}"/>
+            <Button Content="Scrape" Command="{Binding StartScrapingCommand}"/>
         </StackPanel>
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
-            <Button Content="Cancel"
-            Margin="0,0,10,0"
-            Foreground="{DynamicResource Theme.Text}"
-            Background="{DynamicResource Theme.Button}"
-            Command="{Binding CloseScrapingViewCommand}" />
-
-            <Button Content="Scrape"
-            Foreground="{DynamicResource Theme.Text}"
-            Background="{DynamicResource Theme.Button}"
-            Command="{Binding StartScrapingCommand}"/>
-        </StackPanel>
-
     </StackPanel>
 </UserControl>
