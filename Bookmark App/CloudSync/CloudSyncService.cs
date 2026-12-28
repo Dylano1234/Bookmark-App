@@ -1,6 +1,7 @@
 ﻿using Bookmark_App.DataAccess;
 using Google.Apis.Drive.v3;
 using System.IO;
+using System.Windows;
 
 namespace Bookmark_App.CloudSync
 {
@@ -66,7 +67,7 @@ namespace Bookmark_App.CloudSync
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
-                System.Windows.MessageBox.Show(ex.ToString(), "Sync error");
+                await AppDialog.ShowAsync(ex.ToString(), "Sync error", MessageBoxImage.Error);
                 throw;
             }
             finally

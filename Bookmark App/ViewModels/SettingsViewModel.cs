@@ -80,8 +80,8 @@ public class SettingsViewModel(MainViewModel main) : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
         {
-            MessageBox.Show($"Could not save your settings.\n\n{ex.Message}",
-                "Settings warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+            AppDialog.Show($"Could not save your settings.\n\n{ex.Message}",
+                "Settings warning", MessageBoxImage.Warning);
         }
     }
 }

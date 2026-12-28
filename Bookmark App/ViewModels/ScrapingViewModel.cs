@@ -72,11 +72,9 @@ namespace Bookmark_App.ViewModels
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidDataException)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     $"Could not load scraping config: {ex.Message}",
-                    "Invalid scraping config",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                    "Invalid scraping config", MessageBoxImage.Error);
             }
         }
 
@@ -163,29 +161,23 @@ namespace Bookmark_App.ViewModels
             }
             catch (CloudflareChallengeException ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     ex.Message,
-                    "Scraping failed",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    "Scraping failed", MessageBoxImage.Warning);
                 return;
             }
             catch (TimeoutException ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     ex.Message,
-                    "Scraping fields not found",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    "Scraping fields not found", MessageBoxImage.Warning);
                 return;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     $"Scraping failed: {ex.Message}",
-                    "Scraping failed",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                    "Scraping failed", MessageBoxImage.Error);
                 return;
             }
 
@@ -202,11 +194,9 @@ namespace Bookmark_App.ViewModels
 
             if (warnings.Count > 0)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     $"Scraping completed with the following issues:{Environment.NewLine}{Environment.NewLine}{string.Join(Environment.NewLine, warnings)}",
-                    "Scraping completed with warnings",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    "Scraping completed with warnings", MessageBoxImage.Information);
             }
         }
     }

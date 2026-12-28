@@ -74,21 +74,15 @@ namespace Bookmark_App.CloudSync
             }
             catch (Exception ex) when (IsNetworkError(ex))
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     "Cloud sync failed. Please check your internet connection.",
-                    "Cloud sync Failure",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    "Cloud sync Failure", MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                 "Cloud sync failed: " + ex.Message,
-                "Cloud sync Failure",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error
-                );
+                "Cloud sync Failure", MessageBoxImage.Error);
             }
             finally { _syncMutex.Release(); }
 

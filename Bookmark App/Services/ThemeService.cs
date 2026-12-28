@@ -25,8 +25,8 @@ public static class ThemeService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException or JsonException)
         {
             Themes = BuiltInThemes.All;
-            MessageBox.Show($"Using the default themes because {AppDataConfig.ThemesFilePath} could not be loaded.\n\n{ex.Message}",
-                "Settings warning", MessageBoxButton.OK, MessageBoxImage.Warning);
+            AppDialog.Show($"Using the default themes because {AppDataConfig.ThemesFilePath} could not be loaded.\n\n{ex.Message}",
+                "Settings warning", MessageBoxImage.Warning);
         }
 
         var saved = AppSettingsStore.Current.SelectedTheme;

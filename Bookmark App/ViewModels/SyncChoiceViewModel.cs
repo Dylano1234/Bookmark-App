@@ -35,19 +35,16 @@ namespace Bookmark_App.ViewModels
         public SyncChoiceViewModel(MainViewModel mainViewModel)
         {
             MainViewModel = mainViewModel;
-            KeepLocalCommand = new RelayCommand(KeepLocal);
+            KeepLocalCommand = new AsyncRelayCommand(KeepLocal);
             GetCloudCommand = new AsyncRelayCommand(GetCloud);
         }
-        private void KeepLocal()
+        private async Task KeepLocal()
         {
-            var result = MessageBox.Show(
+            var result = await AppDialog.ShowAsync(
                     "Are you sure you want to keep using this local data?\nDoing so will temporarily disable the automatic cloud sync until you upload your data manually. If you upload this local data to the cloud, the data stored on the cloud will be gone forever.",
-                    "Keep local data",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning
-                );
+                    "Keep local data", MessageBoxImage.Warning, DialogAction.Confirm);
 
-            if (result != MessageBoxResult.Yes)
+            if (!result)
             {
                 return;
             }
@@ -59,14 +56,11 @@ namespace Bookmark_App.ViewModels
         }
         private async Task GetCloud()
         {
-            var result = MessageBox.Show(
+            var result = await AppDialog.ShowAsync(
                     "Are you sure you want to overwrite your local data?\nYour local data will be gone forever.",
-                    "Download cloud data",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning
-                );
+                    "Download cloud data", MessageBoxImage.Warning, DialogAction.Destructive);
 
-            if (result != MessageBoxResult.Yes)
+            if (!result)
             {
                 return;
             }

@@ -123,7 +123,7 @@ namespace Bookmark_App.ViewModels
             _genreService = genreService;
             SaveListItemCommand = new RelayCommand(SaveListItem);
             SelectImageCommand = new RelayCommand(SelectImage);
-            DeleteListItemCommand = new RelayCommand(DeleteListItem);
+            DeleteListItemCommand = new AsyncRelayCommand(DeleteListItem);
             RemoveImageCommand = new RelayCommand(RemoveImage);
             GetImageFromClipboardCommand = new RelayCommand(GetImageFromClipboard);
             OpenScrapingViewCommand = new RelayCommand(OpenScrapingView);
@@ -197,25 +197,22 @@ namespace Bookmark_App.ViewModels
 
             if (!result.IsSuccess)
             {
-                MessageBox.Show("Please correct the following errors:\n" + result.ErrorMessage, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                AppDialog.Show("Please correct the following errors:\n" + result.ErrorMessage, "Validation Error", MessageBoxImage.Error);
                 return;
             }
 
             MainViewModel.CloseListItemDetailView();
             ResetGenres();
         }
-        private void DeleteListItem()
+        private async Task DeleteListItem()
         {
             if (!IsNewItem && CurrentListItem != null)
             {
-                var result = MessageBox.Show(
+                var result = await AppDialog.ShowAsync(
                     "Are you sure you want to delete this item?",
-                    "Delete Item",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning
-                );
+                    "Delete Item", MessageBoxImage.Warning, DialogAction.Destructive);
 
-                if (result != MessageBoxResult.Yes)
+                if (!result)
                 {
                     return;
                 }
@@ -301,7 +298,7 @@ namespace Bookmark_App.ViewModels
             }
             else
             {
-                MessageBox.Show("Clipboard does not contain an image.", "No Image in Clipboard", MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show("Clipboard does not contain an image.", "No Image in Clipboard", MessageBoxImage.Warning);
             }
         }
         private void OpenScrapingView()

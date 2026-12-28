@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Input;
 
 namespace Bookmark_App.Views
 {
@@ -161,9 +162,58 @@ namespace Bookmark_App.Views
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= MainWindow_Loaded;
+            AppDialog.Attach(ShowMessageAsync);
 
             if (DataContext is MainViewModel vm)
                 await vm.InitializeCommand.ExecuteAsync(null);
+        }
+
+        private TaskCompletionSource<bool>? _messageResult;
+
+        private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction action)
+        {
+            var previousFocus = Keyboard.FocusedElement;
+            _messageResult = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            MessageTitle.Text = title;
+            MessageBody.Text = message;
+            MessageIcon.Text = image switch
+            {
+                MessageBoxImage.Warning => "\uE7BA",
+                MessageBoxImage.Error => "\uEA39",
+                _ => "\uE946"
+            };
+            var confirm = action != DialogAction.Acknowledge;
+            ButtonInteractionBehavior.SetIsDestructive(AcceptMessage, action == DialogAction.Destructive);
+            AcceptMessage.Content = confirm ? "Yes" : "OK";
+            DeclineMessage.Visibility = confirm ? Visibility.Visible : Visibility.Collapsed;
+            AppContent.IsEnabled = false;
+            MessageOverlay.Visibility = Visibility.Visible;
+            MessageScroll.ScrollToTop();
+            try
+            {
+                await Dispatcher.InvokeAsync(() => (confirm ? DeclineMessage : AcceptMessage).Focus(),
+                    System.Windows.Threading.DispatcherPriority.Loaded);
+                return await _messageResult.Task;
+            }
+            finally
+            {
+                _messageResult = null;
+                MessageOverlay.Visibility = Visibility.Collapsed;
+                AppContent.IsEnabled = true;
+                Keyboard.Focus(previousFocus);
+            }
+        }
+
+        private void Message_Click(object sender, RoutedEventArgs e) =>
+            _messageResult?.TrySetResult(sender == AcceptMessage);
+
+        private void MessageOverlay_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                _messageResult?.TrySetResult(false);
+            }
         }
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
@@ -172,6 +222,8 @@ namespace Bookmark_App.Views
                 return;
 
             e.Cancel = true; // prevent immediate shutdown
+            if (_messageResult != null)
+                return;
 
             if (DataContext is MainViewModel vm)
             {
@@ -184,9 +236,9 @@ namespace Bookmark_App.Views
         }
 
         // Call this from VM when sync is finished:
-        public void AllowCloseAndShutdown()
+        public async void AllowCloseAndShutdown()
         {
-            SaveSettings();
+            await SaveSettingsAsync();
             _allowClose = true;
             Application.Current.Shutdown();
         }
@@ -196,16 +248,14 @@ namespace Bookmark_App.Views
             var settings = AppSettingsStore.Current;
             if (AppSettingsStore.LoadError is { } ex)
             {
-                MessageBox.Show(
+                AppDialog.Show(
                     $"Window settings could not be loaded. Default settings will be used.\n\n{ex.Message}",
-                    "Settings warning",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    "Settings warning", MessageBoxImage.Warning);
             }
             return settings;
         }
 
-        private void SaveSettings()
+        private async Task SaveSettingsAsync()
         {
             var bounds = WindowState == WindowState.Maximized
                 ? RestoreBounds
@@ -226,11 +276,9 @@ namespace Bookmark_App.Views
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     $"Window settings could not be saved.\n\n{ex.Message}",
-                    "Settings warning",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    "Settings warning", MessageBoxImage.Warning);
             }
         }
 

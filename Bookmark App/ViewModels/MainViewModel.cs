@@ -188,7 +188,7 @@ namespace Bookmark_App.ViewModels
             SignOutCommand = new AsyncRelayCommand(SignOutAsync);
             OpenSyncChoiceCommand = new RelayCommand(OpenSyncChoice);
             CloseSyncChoiceCommand = new RelayCommand(CloseSyncChoice);
-            SyncNowCommand = new RelayCommand(SyncNow);
+            SyncNowCommand = new AsyncRelayCommand(SyncNow);
             OpenExitSyncViewCommand = new RelayCommand(OpenExitSyncView);
             CloseExitSyncViewCommand = new RelayCommand(CloseExitSyncView);
 
@@ -412,12 +412,9 @@ namespace Bookmark_App.ViewModels
                 _drive = await GoogleDriveAuth.CreateDriveServiceAsync(cts.Token);
 
                 SetupSyncScheduler(_drive);
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     "Successfully logged in.",
-                    "Succesful Login",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information
-                );
+                    "Successful Login", MessageBoxImage.Information);
 
                 IsLoggedIn = true;
 
@@ -428,20 +425,15 @@ namespace Bookmark_App.ViewModels
             }
             catch (OperationCanceledException)
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     "Login timed out or was cancelled. Close the browser window and try again.",
-                    "Login cancelled",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                    "Login cancelled", MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     ex.Message,
-                    "Failed Login",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    "Failed Login", MessageBoxImage.Error);
             }
         }
         private async Task SignOutAsync()
@@ -458,21 +450,15 @@ namespace Bookmark_App.ViewModels
                 SyncStateManager.Current.IsAutoSyncEnabled = false;
                 SyncStateManager.Save();
 
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     "Successfully logged out.",
-                    "Succesful Logout",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information
-                );
+                    "Successful Logout", MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                await AppDialog.ShowAsync(
                     ex.Message,
-                    "Failed Logout",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    "Failed Logout", MessageBoxImage.Error);
             }
         }
 
@@ -533,16 +519,13 @@ namespace Bookmark_App.ViewModels
         {
             IsSyncChoiceViewOpen = false;
         }
-        private void SyncNow()
+        private async Task SyncNow()
         {
-            var result = MessageBox.Show(
+            var result = await AppDialog.ShowAsync(
                     "Are you sure you want to upload to the cloud?\nIf you do, the data stored on the cloud will be overwritten and gone forever.",
-                    "Keep local data",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Warning
-                );
+                    "Upload local data", MessageBoxImage.Warning, DialogAction.Destructive);
 
-            if (result != MessageBoxResult.Yes)
+            if (!result)
             {
                 return;
             }
