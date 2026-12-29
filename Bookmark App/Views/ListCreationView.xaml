@@ -82,6 +82,7 @@
                                     <TextBlock Text="{Binding ListTitle}" Foreground="White" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </Border>
+                            <views:CoverDropTarget CornerRadius="16"/>
                         </Grid>
                     </Border>
                 </Border>

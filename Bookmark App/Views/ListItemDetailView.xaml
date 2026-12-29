@@ -66,15 +66,15 @@
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="{Binding Labels.CurrentProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.CurrentProgress}" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding Numbers.Current, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox ToolTip="Current progress. Leave blank for 0." x:Name="CurrentInput" Text="{Binding Numbers.Current, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="{Binding Labels.MaxProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.MaxProgress}" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding Numbers.Maximum, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox ToolTip="Maximum progress. Leave blank for 0." x:Name="MaximumInput" Text="{Binding Numbers.Maximum, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Rating" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding Numbers.Rating, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox ToolTip="1 to 10. Leave blank or enter 0 for no rating." x:Name="RatingInput" Text="{Binding Numbers.Rating, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Status" Width="116" VerticalAlignment="Center"/>
@@ -94,7 +94,7 @@
                                                Visibility="{Binding Text, ElementName=IncrementAmountInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
                                 </InlineUIContainer>
                             </TextBlock>
-                            <TextBox x:Name="IncrementAmountInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Amount, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox ToolTip="0.1 to 1, up to one decimal place." x:Name="IncrementAmountInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Amount, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1.">
                             <TextBlock Width="116" VerticalAlignment="Center"><Run Text="Increment limit"/>
@@ -103,7 +103,7 @@
                                                Visibility="{Binding Text, ElementName=IncrementLimitInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
                                 </InlineUIContainer>
                             </TextBlock>
-                            <TextBox x:Name="IncrementLimitInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Limit, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox ToolTip="0 to 0.9, up to one decimal place." x:Name="IncrementLimitInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Limit, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Small text that appears above the progress.">
                             <TextBlock Text="Release schedule" Width="116" VerticalAlignment="Center"/>
@@ -168,8 +168,9 @@
                                                Foreground="{DynamicResource Theme.PlaceholderText}"
                                                FontSize="11"
                                                TextWrapping="Wrap"
-                                               TextAlignment="Center" Text="Choose a file or paste an image"/>
+                                               TextAlignment="Center" Text="Choose, paste or drop an image"/>
                                 </StackPanel>
+                                <views:CoverDropTarget CornerRadius="75"/>
                             </Grid>
                         </Border>
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoverActions}" Margin="0,8,0,0"
@@ -180,12 +181,12 @@
             <TextBlock Text="Genres" Style="{StaticResource DialogSection}" Margin="0,8,0,6"/>
             <Border Style="{StaticResource DialogInset}" Padding="10,5">
                 <UniformGrid Columns="3">
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 1" SelectedItem="{Binding Genre1, Mode=TwoWay}"/>
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 2" SelectedItem="{Binding Genre2, Mode=TwoWay}"/>
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 3" SelectedItem="{Binding Genre3, Mode=TwoWay}"/>
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 4" SelectedItem="{Binding Genre4, Mode=TwoWay}"/>
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 5" SelectedItem="{Binding Genre5, Mode=TwoWay}"/>
-                    <ComboBox Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 6" SelectedItem="{Binding Genre6, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput1" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 1" SelectedItem="{Binding Genre1, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput2" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 2" SelectedItem="{Binding Genre2, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput3" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 3" SelectedItem="{Binding Genre3, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput4" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 4" SelectedItem="{Binding Genre4, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput5" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 5" SelectedItem="{Binding Genre5, Mode=TwoWay}"/>
+                    <ComboBox x:Name="GenreInput6" Style="{StaticResource GenreField}" AutomationProperties.Name="Genre 6" SelectedItem="{Binding Genre6, Mode=TwoWay}"/>
                 </UniformGrid>
             </Border>
             <Grid Margin="0,9.5,0,0">
@@ -227,7 +228,7 @@
                 CornerRadius="12"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
-                    <views:ScrapingView DataContext="{Binding ScrapingViewModel}" />
+                    <views:ScrapingView x:Name="Scraper" DataContext="{Binding ScrapingViewModel}" />
                 </Border>
             </Viewbox>
         </Border>

@@ -25,7 +25,7 @@ namespace Bookmark_App.Views
         private void Rating_Focus(object sender, KeyboardFocusChangedEventArgs e)
         {
             if (DataContext is not Models.ListItem item) return;
-            RatingInput.Text = item.rating is null or 0 ? "" : item.rating.Value.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+            RatingInput.Text = item.rating is null or 0 ? "" : ViewModels.ItemNumberInputs.Format(item.rating.Value);
             RatingInput.SelectAll();
         }
 

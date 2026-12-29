@@ -33,7 +33,7 @@ namespace Bookmark_App.Services
 
             if(listItem.coverImage != null)
             {
-                listItem.coverImage = ImageService.ResizeImage(listItem.coverImage, 250, 250, 85);
+                listItem.coverImage = ImageService.PrepareItemCover(listItem.coverImage);
             }
             
             _itemRepo.Update(listItem);
@@ -55,7 +55,7 @@ namespace Bookmark_App.Services
 
             if (listItem.coverImage != null)
             {
-                listItem.coverImage = ImageService.ResizeImage(listItem.coverImage, 250, 250, 85);
+                listItem.coverImage = ImageService.PrepareItemCover(listItem.coverImage);
             }
             _itemRepo.Insert(listItem, listid);
             return ValidationResult.Success();

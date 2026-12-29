@@ -8,18 +8,28 @@ namespace Bookmark_App.ViewModels;
 // Preserve the exact input until Save, including blanks and partially typed decimals.
 public sealed partial class ItemNumberInputs(ListItem item) : ObservableObject
 {
-    public string Current { get; set; } = item.progressCurrent.ToString(CultureInfo.InvariantCulture);
+    public string Current { get; set; } = Format(item.progressCurrent);
     [ObservableProperty]
-    private string maximum = item.progressMax.ToString(CultureInfo.InvariantCulture);
-    public string? Rating { get; set; } = item.rating?.ToString(CultureInfo.InvariantCulture);
-    public string? Amount { get; set; } = item.IncrementAmount?.ToString(CultureInfo.InvariantCulture);
-    public string? Limit { get; set; } = item.IncrementLimit?.ToString(CultureInfo.InvariantCulture);
+    private string maximum = Format(item.progressMax);
+    public string? Rating { get; set; } = item.rating is decimal value ? Format(value) : null;
+    public string? Amount { get; set; } = item.IncrementAmount is decimal value ? Format(value) : null;
+    public string? Limit { get; set; } = item.IncrementLimit is decimal value ? Format(value) : null;
 
     internal static bool TryNumber(string input, out decimal value)
     {
         const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
-        return decimal.TryParse(input, style, CultureInfo.InvariantCulture, out value) ||
-               decimal.TryParse(input, style, CultureInfo.CurrentCulture, out value);
+        return decimal.TryParse(input.Replace(',', '.'), style, CultureInfo.InvariantCulture, out value);
+    }
+
+    internal static string Format(decimal value) =>
+        value.ToString("0.############################", CultureInfo.InvariantCulture);
+
+    internal static bool IsValid(string fieldName, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return fieldName is not (nameof(Amount) or nameof(Limit));
+        if (!TryNumber(text.Trim(), out var value)) return false;
+        return ItemService.ValidateRanges(fieldName == nameof(Rating) ? value : null,
+            fieldName == nameof(Amount) ? value : null, fieldName == nameof(Limit) ? value : null).Length == 0;
     }
 
     internal bool Matches(ListItem original)
@@ -56,7 +66,7 @@ public sealed partial class ItemNumberInputs(ListItem item) : ObservableObject
                 return null;
             }
 
-            // Accept the displayed decimal point and the user's local separator, without grouping.
+            // Accept decimal points and commas, without grouping.
             if (TryNumber(text.Trim(), out var value))
                 return value;
 

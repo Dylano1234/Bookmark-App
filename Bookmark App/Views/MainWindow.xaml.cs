@@ -63,6 +63,7 @@ namespace Bookmark_App.Views
         {
             _settings = LoadSettings();
             InitializeComponent();
+            InitializeEditorNavigation();
             Title = $"Bookmark App {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
             DataContext = new MainViewModel();
             CommandBindings.Add(new CommandBinding(NavigationCommands.BrowseBack, (_, _) => Browse(false)));
@@ -218,7 +219,8 @@ namespace Bookmark_App.Views
                 _messageResult = null;
                 MessageOverlay.Visibility = Visibility.Collapsed;
                 AppContent.IsEnabled = true;
-                Keyboard.Focus(previousFocus);
+                if (title != AppDialog.ValidationTitle || !FocusInvalidField())
+                    Keyboard.Focus(previousFocus);
             }
         }
 
@@ -254,10 +256,8 @@ namespace Bookmark_App.Views
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
-            if (key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && _messageResult == null &&
-                DataContext is MainViewModel { IsSyncChoiceViewOpen: false, TopCloseCommand: null, CurrentViewModel: ListViewModel list })
+            if (HandleEditorShortcut(key, e.IsRepeat))
             {
-                list.FocusSearch();
                 e.Handled = true;
                 return;
             }

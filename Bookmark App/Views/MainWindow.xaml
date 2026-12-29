@@ -56,7 +56,7 @@
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                          Margin="50">
                     <Border Style="{StaticResource DialogLayout}">
-                        <views:SettingsView DataContext="{Binding SettingsViewModel}" />
+                        <views:SettingsView x:Name="SettingsScreen" DataContext="{Binding SettingsViewModel}" />
                     </Border>
                 </Viewbox>
             </Grid>
@@ -74,7 +74,7 @@
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                                      Margin="50,50,50,50">
                     <Border Style="{StaticResource DialogLayout}">
-                        <views:ListCreationView DataContext="{Binding CreateListViewModel}" />
+                        <views:ListCreationView x:Name="ListCreationScreen" DataContext="{Binding CreateListViewModel}" />
                     </Border>
                 </Viewbox>
             </Grid>
@@ -92,7 +92,7 @@
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
                                      Margin="50,50,50,50">
                     <Border Style="{StaticResource DialogLayout}">
-                        <views:ListItemDetailView DataContext="{Binding ListItemDetailViewModel}" />
+                        <views:ListItemDetailView x:Name="ListItemDetailScreen" DataContext="{Binding ListItemDetailViewModel}" />
                     </Border>
                 </Viewbox>
             </Grid>
@@ -115,7 +115,7 @@
                                 CornerRadius="12"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
-                        <views:SyncChoiceView DataContext="{Binding SyncChoiceViewModel}" />
+                        <views:SyncChoiceView x:Name="SyncChoiceScreen" DataContext="{Binding SyncChoiceViewModel}" />
                     </Border>
                 </Viewbox>
             </Grid>

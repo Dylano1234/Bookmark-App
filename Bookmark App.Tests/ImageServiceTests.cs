@@ -14,6 +14,26 @@ namespace Bookmark_App.Tests
 {
     public class ImageServiceTests
     {
+        [Theory]
+        [InlineData(true, 250, 125)]
+        [InlineData(false, 600, 300)]
+        public void CoverPreviewMatchesSavedBytes(bool item, int width, int height)
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(path, CreateValidTestImage(1200, 600));
+                Func<byte[], byte[]> prepare = item ? ImageService.PrepareItemCover : ImageService.PrepareListCover;
+                var preview = CoverFile.Read(path, prepare);
+                Assert.NotNull(preview);
+                var info = Image.Identify(preview);
+                Assert.Equal(width, info.Width);
+                Assert.Equal(height, info.Height);
+                Assert.Same(preview, prepare(preview));
+            }
+            finally { File.Delete(path); }
+        }
+
         #region Helper Methods
         /// <summary>
         /// Creates a valid test image with specified dimensions

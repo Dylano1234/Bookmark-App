@@ -5,6 +5,31 @@ namespace Bookmark_App.Tests;
 
 public class ItemNumberInputTests
 {
+    [Theory]
+    [InlineData("8,50", "8.5")]
+    [InlineData("8.50", "8.5")]
+    [InlineData("10.000", "10")]
+    [InlineData("0,0", "0")]
+    public void NormalizesDecimalSeparatorsAndTrailingZeros(string input, string expected)
+    {
+        Assert.True(ItemNumberInputs.TryNumber(input, out var number));
+        Assert.Equal(expected, ItemNumberInputs.Format(number));
+    }
+
+    [Theory]
+    [InlineData("Rating", "1,2.3", false)]
+    [InlineData("Rating", "10.1", false)]
+    [InlineData("Rating", "", true)]
+    [InlineData("Amount", "", false)]
+    [InlineData("Amount", "0,25", false)]
+    [InlineData("Amount", "0.10", true)]
+    [InlineData("Limit", "0,9", true)]
+    [InlineData("Limit", "1", false)]
+    public void InlineValidationMatchesEditorRules(string field, string input, bool valid)
+    {
+        Assert.Equal(valid, ItemNumberInputs.IsValid(field, input));
+    }
+
     [Fact]
     public async Task ClearingBoundAmountDoesNotCreateAWpfValidationAdorner()
     {
@@ -20,7 +45,8 @@ public class ItemNumberInputTests
                     {
                         UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged
                     });
-                Assert.Equal("1.0", box.Text);
+                Assert.Equal("1", box.Text);
+                Assert.Equal("0", inputs.Limit);
                 box.Clear();
                 Assert.Empty(inputs.Amount!);
                 Assert.False(System.Windows.Controls.Validation.GetHasError(box));

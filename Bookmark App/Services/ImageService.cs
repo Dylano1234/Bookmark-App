@@ -7,6 +7,9 @@ namespace Bookmark_App.Services
 {
     public static class ImageService
     {
+        internal static byte[] PrepareItemCover(byte[] bytes) => ResizeImage(bytes, 250, 250, 85);
+        internal static byte[] PrepareListCover(byte[] bytes) => ResizeImage(bytes, 600, 600, 95);
+
         public static byte[] ResizeImage(
             byte[] originalBytes,
             int maxWidth,

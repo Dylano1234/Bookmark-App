@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
 using System.IO;
@@ -167,7 +167,7 @@ namespace Bookmark_App.ViewModels
 
                 if (scrapeResult.ProgressMax.HasValue && ListItemDetailViewModel.Numbers is { } numbers)
                 {
-                    numbers.Maximum = scrapeResult.ProgressMax.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    numbers.Maximum = ItemNumberInputs.Format(scrapeResult.ProgressMax.Value);
                 }
 
                 target.url = url;

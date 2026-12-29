@@ -44,7 +44,7 @@
                                        Visibility="{Binding SelectedConfigFilePath, Converter={StaticResource RequiredMarkerVisibility}}"/>
                         </InlineUIContainer>
                     </TextBlock>
-                    <Button AutomationProperties.IsRequiredForForm="True" DockPanel.Dock="Right" Content="Select" Style="{StaticResource DialogActionButton}" Margin="8,0,0,0"
+                    <Button x:Name="ConfigInput" AutomationProperties.IsRequiredForForm="True" DockPanel.Dock="Right" Content="Select" Style="{StaticResource DialogActionButton}" Margin="8,0,0,0"
                             Command="{Binding SelectConfigCommand}"/>
                     <Border Background="{DynamicResource Theme.DetailField}" CornerRadius="5" Padding="6,0">
                         <TextBlock Text="{Binding ConfigFileName}" ToolTip="{Binding ConfigFileName}"

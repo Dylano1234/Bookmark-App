@@ -241,24 +241,14 @@ namespace Bookmark_App.ViewModels
                 Multiselect = false
             };
 
-            if (dlg.ShowDialog() == true)
-            {
-                var bytes = File.ReadAllBytes(dlg.FileName);
-                CoverImageData = bytes;
+            if (dlg.ShowDialog() == true) LoadCover(dlg.FileName);
+        }
 
-                var bmp = new BitmapImage();
-                using (var ms = new MemoryStream(bytes))
-                {
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.StreamSource = ms;
-                    bmp.EndInit();
-                    bmp.Freeze();
-                }
-
-                if (CurrentListItem != null)
-                    CurrentListItem.coverImage = CoverImageData;
-            }
+        internal void LoadCover(string path)
+        {
+            if (CoverFile.Read(path, ImageService.PrepareItemCover) is not { } bytes) return;
+            CoverImageData = bytes;
+            if (CurrentListItem != null) CurrentListItem.coverImage = bytes;
         }
         private void LoadGenres()
         {

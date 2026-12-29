@@ -37,7 +37,7 @@ namespace Bookmark_App.Services
             };
             if (coverImage != null)
             {
-                list.coverImage = ImageService.ResizeImage(coverImage, 600, 600, 95);
+                list.coverImage = ImageService.PrepareListCover(coverImage);
             }
             var newId = _listRepo.Insert(list);
             list.id = newId;
@@ -56,7 +56,7 @@ namespace Bookmark_App.Services
 
             if (coverImage != null)
             {
-                coverImage = ImageService.ResizeImage(coverImage, 600, 600, 95);
+                coverImage = ImageService.PrepareListCover(coverImage);
             }
             var previous = list.Labels;
             list.Labels = labels ?? previous;

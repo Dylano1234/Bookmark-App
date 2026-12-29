@@ -105,12 +105,14 @@ namespace Bookmark_App.ViewModels
                 Multiselect = false
             };
 
-            if (dlg.ShowDialog() == true)
-            {
-                var bytes = File.ReadAllBytes(dlg.FileName);
-                CoverImageData = bytes;
-                CoverPreview = bytes;
-            }
+            if (dlg.ShowDialog() == true) LoadCover(dlg.FileName);
+        }
+
+        internal void LoadCover(string path)
+        {
+            if (CoverFile.Read(path, ImageService.PrepareListCover) is not { } bytes) return;
+            CoverImageData = bytes;
+            CoverPreview = bytes;
         }
 
         private void SaveList()
