@@ -2,7 +2,6 @@
 using Google.Apis.Upload;
 using System.IO;
 using System.Net.Http;
-using System.Windows;
 using DriveFile = Google.Apis.Drive.v3.Data.File;
 
 namespace Bookmark_App.CloudSync
@@ -27,16 +26,16 @@ namespace Bookmark_App.CloudSync
             Action<string>? activityChanged = null)
         {
 
-            await _syncMutex.WaitAsync(ct);
             if (!File.Exists(localSnapshotPath))
                 throw new FileNotFoundException("Snapshot file not found.", localSnapshotPath);
             if (!File.Exists(localManifestPath))
                 throw new FileNotFoundException("Manifest file not found.", localManifestPath);
 
             var folderId = "appDataFolder";
-            var state = SyncStateStore.LoadOrCreate();
+            await _syncMutex.WaitAsync(ct);
             try
             {
+                var state = SyncStateStore.LoadOrCreate();
                 // Upload/update snapshot
                 state.DriveSnapshotFileId = await UpsertFileAsync(
                     folderId,
@@ -62,27 +61,9 @@ namespace Bookmark_App.CloudSync
                 SyncStateStore.Save(state);
                 SyncStateManager.Reload();
             }
-            catch (TaskCanceledException)
+            catch (Exception ex) when (!ct.IsCancellationRequested && IsNetworkError(ex))
             {
-                // Not an error: user cancelled or timeout.
-                throw; // IMPORTANT: let ExitSyncViewModel catch it
-            }
-            catch (Exception ex) when (ct.IsCancellationRequested)
-            {
-                // Cancellation was requested, but the stack surfaced as HttpRequestException/IOException/etc.
-                throw new OperationCanceledException("Cancelled", ex, ct);
-            }
-            catch (Exception ex) when (IsNetworkError(ex))
-            {
-                await AppDialog.ShowAsync(
-                    "Cloud sync failed. Please check your internet connection.",
-                    "Cloud sync Failure", MessageBoxImage.Error);
-            }
-            catch (Exception ex)
-            {
-                await AppDialog.ShowAsync(
-                "Cloud sync failed: " + ex.Message,
-                "Cloud sync Failure", MessageBoxImage.Error);
+                throw new IOException("Cloud sync failed. Please check your internet connection.", ex);
             }
             finally { _syncMutex.Release(); }
 

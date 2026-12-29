@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace Bookmark_App;
 
-internal enum DialogAction { Acknowledge, Confirm, Destructive }
+internal enum DialogAction { Acknowledge, Confirm, Destructive, ExitSync }
 
 internal static class AppDialog
 {

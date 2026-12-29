@@ -129,7 +129,8 @@ namespace Bookmark_App.CloudSync
                 }
             }
 
-            // Now trigger a new sync
+            // Exit may have been cancelled while waiting for an existing upload.
+            ct.ThrowIfCancellationRequested();
             await TriggerSyncAsync(ct);
         }
 

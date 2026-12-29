@@ -1,3 +1,4 @@
+using Bookmark_App.CloudSync;
 using Bookmark_App.Services;
 ﻿using Bookmark_App.DataAccess;
 using Bookmark_App.Settings;
@@ -25,6 +26,7 @@ namespace Bookmark_App.Views
         private const int WmszBottomLeft = 7;
         private const uint SwpNoSize = 0x0001;
 
+        private bool _closing;
         private bool _allowClose = false;
         private readonly AppSettings _settings;
 
@@ -169,6 +171,7 @@ namespace Bookmark_App.Views
         }
 
         private TaskCompletionSource<bool>? _messageResult;
+        private System.Windows.Controls.Button? _positiveButton;
 
         private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction action)
         {
@@ -182,17 +185,27 @@ namespace Bookmark_App.Views
                 MessageBoxImage.Error => "\uEA39",
                 _ => "\uE946"
             };
+            var exitSync = action == DialogAction.ExitSync;
+            _positiveButton = exitSync ? DeclineMessage : AcceptMessage;
             var confirm = action != DialogAction.Acknowledge;
             ButtonInteractionBehavior.SetIsDestructive(AcceptMessage, action == DialogAction.Destructive);
-            AcceptMessage.Content = confirm ? "Yes" : "OK";
+            AcceptMessage.Content = exitSync ? "Cancel" : confirm ? "Yes" : "OK";
+            DeclineMessage.Content = exitSync ? "Exit Now" : "No";
             DeclineMessage.Visibility = confirm ? Visibility.Visible : Visibility.Collapsed;
             AppContent.IsEnabled = false;
             MessageOverlay.Visibility = Visibility.Visible;
             MessageScroll.ScrollToTop();
             try
             {
-                await Dispatcher.InvokeAsync(() => (confirm ? DeclineMessage : AcceptMessage).Focus(),
+                await Dispatcher.InvokeAsync(() => (confirm && !exitSync ? DeclineMessage : AcceptMessage).Focus(),
                     System.Windows.Threading.DispatcherPriority.Loaded);
+                if (exitSync)
+                {
+                    if (SyncCoordinator.SyncNowAsync is not { } upload)
+                        return false;
+
+                    return await ExitSync.RunAsync(upload, _messageResult.Task, TimeSpan.FromSeconds(15));
+                }
                 return await _messageResult.Task;
             }
             finally
@@ -205,7 +218,7 @@ namespace Bookmark_App.Views
         }
 
         private void Message_Click(object sender, RoutedEventArgs e) =>
-            _messageResult?.TrySetResult(sender == AcceptMessage);
+            _messageResult?.TrySetResult(sender == _positiveButton);
 
         private void MessageOverlay_KeyDown(object sender, KeyEventArgs e)
         {
@@ -216,31 +229,35 @@ namespace Bookmark_App.Views
             }
         }
 
-        private void MainWindow_Closing(object? sender, CancelEventArgs e)
+        private async void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
             if (_allowClose)
                 return;
 
-            e.Cancel = true; // prevent immediate shutdown
-            if (_messageResult != null)
+            e.Cancel = true;
+            if (_closing || _messageResult != null || DataContext is not MainViewModel vm)
                 return;
 
-            if (DataContext is MainViewModel vm)
+            _closing = true;
+            try
             {
-                if (vm.OpenExitSyncViewCommand.CanExecute(null))
-                    vm.OpenExitSyncViewCommand.Execute(null);
+                if (vm.NeedsExitSync())
+                {
+                    var exit = await AppDialog.ShowAsync(
+                        "Bookmark App will close automatically when the upload finishes.",
+                        "Syncing to cloud", MessageBoxImage.Information, DialogAction.ExitSync);
+                    if (!exit)
+                        return;
+                }
 
-                // Start the exit-sync process(VM will call back when done)
-                vm.BeginExitSync();
+                await SaveSettingsAsync();
+                _allowClose = true;
+                Application.Current.Shutdown();
             }
-        }
-
-        // Call this from VM when sync is finished:
-        public async void AllowCloseAndShutdown()
-        {
-            await SaveSettingsAsync();
-            _allowClose = true;
-            Application.Current.Shutdown();
+            finally
+            {
+                _closing = false;
+            }
         }
 
         private static AppSettings LoadSettings()

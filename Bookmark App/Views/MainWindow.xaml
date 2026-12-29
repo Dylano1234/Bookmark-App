@@ -119,28 +119,6 @@
                     </Border>
                 </Viewbox>
             </Grid>
-            <Grid Background="#80000000">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsExitSyncViewOpen}" Value="True">
-                                <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-                <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="50,50,50,50">
-                    <Border Width="600"
-                                        Padding="20"
-                                        Background="{DynamicResource Theme.Surface}"
-                                        CornerRadius="12"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center">
-                        <views:ExitSyncView DataContext="{Binding ExitSyncViewModel}" />
-                    </Border>
-                </Viewbox>
-            </Grid>
         </Grid>
         <Grid x:Name="MessageOverlay" Background="#80000000" Visibility="Collapsed"
               KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="MessageOverlay_KeyDown">
@@ -160,7 +138,7 @@
                             </Border>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
                                 <Button x:Name="AcceptMessage" MinWidth="72" Height="28" Click="Message_Click"/>
-                                <Button x:Name="DeclineMessage" Content="No" Margin="10,0,0,0" MinWidth="72" Height="28" Click="Message_Click"/>
+                                <Button x:Name="DeclineMessage" Margin="10,0,0,0" MinWidth="72" Height="28" Click="Message_Click"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

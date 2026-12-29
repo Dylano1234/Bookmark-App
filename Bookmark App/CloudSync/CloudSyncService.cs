@@ -67,7 +67,8 @@ namespace Bookmark_App.CloudSync
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex.ToString());
-                await AppDialog.ShowAsync(ex.ToString(), "Sync error", MessageBoxImage.Error);
+                // An exit sync may already own the dialog. Queue the error before unwinding.
+                AppDialog.Show(ex.Message, "Sync error", MessageBoxImage.Error);
                 throw;
             }
             finally

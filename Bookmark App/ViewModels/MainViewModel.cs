@@ -2,7 +2,6 @@
 using Bookmark_App.DataAccess;
 using Bookmark_App.Models;
 using Bookmark_App.Services;
-using Bookmark_App.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Google.Apis.Drive.v3;
@@ -113,15 +112,8 @@ namespace Bookmark_App.ViewModels
             ? $"{SyncActivityText![..^3]}{new string('.', _downloadDotCount)}"
             : SyncActivityText ?? SyncStatusText;
 
-        private bool _isExitSyncViewOpen;
-        public bool IsExitSyncViewOpen
-        {
-            get => _isExitSyncViewOpen;
-            set => SetProperty(ref _isExitSyncViewOpen, value);
-        }
         public ListItemDetailViewModel? ListItemDetailViewModel { get; set; }
         public SyncChoiceViewModel? SyncChoiceViewModel { get; set; }
-        public ExitSyncViewModel? ExitSyncViewModel { get; set; }
         public SettingsViewModel SettingsViewModel { get; }
 
         private bool _isSettingsViewOpen;
@@ -148,8 +140,6 @@ namespace Bookmark_App.ViewModels
         public ICommand OpenSyncChoiceCommand { get; }
         public ICommand CloseSyncChoiceCommand { get; }
         public ICommand SyncNowCommand { get; }
-        public ICommand OpenExitSyncViewCommand { get; }
-        public ICommand CloseExitSyncViewCommand { get; }
 
         public ObservableCollection<List> Lists { get; } = new();
 
@@ -168,7 +158,6 @@ namespace Bookmark_App.ViewModels
             CreateListViewModel = new ListCreationViewModel(this);
             ListItemDetailViewModel = new ListItemDetailViewModel(this, _itemService, _genreService);
             SyncChoiceViewModel = new SyncChoiceViewModel(this);
-            ExitSyncViewModel = new ExitSyncViewModel(this);
             SettingsViewModel = new SettingsViewModel(this);
             OpenSettingsViewCommand = new RelayCommand(() => IsSettingsViewOpen = true);
 
@@ -187,8 +176,6 @@ namespace Bookmark_App.ViewModels
             OpenSyncChoiceCommand = new RelayCommand(OpenSyncChoice);
             CloseSyncChoiceCommand = new RelayCommand(CloseSyncChoice);
             SyncNowCommand = new AsyncRelayCommand(SyncNow);
-            OpenExitSyncViewCommand = new RelayCommand(OpenExitSyncView);
-            CloseExitSyncViewCommand = new RelayCommand(CloseExitSyncView);
 
             IsLoggedIn = GoogleDriveAuth.TokenDirHasTokens();
 
@@ -480,14 +467,6 @@ namespace Bookmark_App.ViewModels
             SyncStateManager.Current.IsAutoSyncEnabled = true;
             SyncStateManager.Save();
         }
-        private void OpenExitSyncView()
-        {
-            IsExitSyncViewOpen = true;
-        }
-        private void CloseExitSyncView()
-        {
-            IsExitSyncViewOpen = false;
-        }
         private async Task CheckSyncConflict()
         {
             try
@@ -570,32 +549,11 @@ namespace Bookmark_App.ViewModels
                 : SyncIndicatorState.UpToDate;
         }
 
-        public void BeginExitSync()
+        public bool NeedsExitSync()
         {
-            // If sync is blocked (keep local / cloud ahead), just exit immediately
             var state = SyncStateManager.Current;
-            
-            // Check if a sync is already in progress OR if we have pending changes to sync
-            bool isSyncInProgress = _syncScheduler?.IsSyncInProgress ?? false;
-            bool hasPendingSync = (IsLoggedIn && state.IsAutoSyncEnabled && state.IsLocalDirty) || isSyncInProgress;
-
-            if (!hasPendingSync)
-            {
-                RequestShutdown();
-                return;
-            }
-
-            IsExitSyncViewOpen = true;
-            ExitSyncViewModel.Start(); // starts upload with timeout
-        }
-
-        public void RequestShutdown()
-        {
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                if (Application.Current.MainWindow is MainWindow w)
-                    w.AllowCloseAndShutdown();
-            });
+            return (IsLoggedIn && state.IsAutoSyncEnabled && state.IsLocalDirty)
+                || _syncScheduler?.IsSyncInProgress == true;
         }
     }
 }
