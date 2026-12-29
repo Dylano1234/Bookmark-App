@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:Bookmark_App"
              xmlns:converters="clr-namespace:Bookmark_App.Converters">
     <Application.Resources>
+        <converters:ActionButtonSizeConverter x:Key="ActionButtonSizeConverter"/>
         <converters:ScreenHeightScaleConverter x:Key="ScreenHeightScaleConverter"/>
         <converters:ByteArrayToImageSourceConverter x:Key="ByteArrayToImageSourceConverter"/>
 
@@ -225,6 +226,11 @@
             <Setter Property="StrokeEndLineCap" Value="Round"/>
         </Style>
         <PathGeometry x:Key="AddIcon" Figures="M8,16 H24 M16,8 V24"/>
+        <DataTemplate x:Key="CreateActionIcon">
+            <Viewbox Style="{StaticResource ButtonIconBox}">
+                <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}"/>
+            </Viewbox>
+        </DataTemplate>
         <PathGeometry x:Key="NextIcon" Figures="M13,9 L20,16 13,23"/>
         <PathGeometry x:Key="PreviousIcon" Figures="M19,9 L12,16 19,23"/>
         <PathGeometry x:Key="FirstIcon" Figures="M15,9 L8,16 15,23 M24,9 L17,16 24,23"/>

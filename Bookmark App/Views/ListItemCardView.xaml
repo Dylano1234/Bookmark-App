@@ -241,9 +241,7 @@
             <Grid Grid.Column="3" VerticalAlignment="Stretch" HorizontalAlignment="Right">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition x:Name="ProgressColumn" MinWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=100}" MaxWidth="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=135}"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition x:Name="ProgressColumnGap" Width="0"/>
+                    <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     
@@ -277,55 +275,31 @@
                             </TextBlock>
                         </Viewbox>
                     </Border>
-                    <!-- Release schedule and progress -->
-                    <Viewbox Stretch="Uniform" StretchDirection="Both"
-                             Grid.Column="1"
-                             Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}">
-                        <StackPanel VerticalAlignment="Center"
-                                    Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=90}"
-                                    Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='5,0,5,0'}">
-                            <TextBlock Text="{Binding ReleaseSchedule}"
-                                       Foreground="{DynamicResource Theme.SecondaryText}"
-                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=15}"
-                                       LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=12}"
-                                       TextTrimming="CharacterEllipsis"
-                                       HorizontalAlignment="Left"
-                                       MaxWidth="150"/>
-                            <TextBlock Text="Progress:"
-                                       LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
-                                       Foreground="{DynamicResource Theme.Text}"
-                                       FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
-                                       HorizontalAlignment="Left"/>
-                            <Viewbox Stretch="Uniform" StretchDirection="Both"> 
-                                <StackPanel Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                     HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding ProgressText}"  
-                                           Foreground="{DynamicResource Theme.Text}"
-                                           FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=28}"
-                                           LineHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=32}"
-                                           VerticalAlignment="Center"/>
-                                </StackPanel>
+                <!-- Reserve the schedule row so progress stays aligned across cards. -->
+                <Viewbox Grid.Column="1" VerticalAlignment="Center"
+                         Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=174}">
+                    <StackPanel Width="174">
+                        <TextBlock Text="{Binding ReleaseSchedule}" ToolTip="{Binding ReleaseSchedule}"
+                                   Foreground="{DynamicResource Theme.SecondaryText}" FontSize="15"
+                                   Height="21" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Progress:" Foreground="{DynamicResource Theme.Text}" FontSize="26"/>
+                        <DockPanel Height="36" HorizontalAlignment="Left" Margin="0,2,0,0">
+                            <Button DockPanel.Dock="Right" Template="{StaticResource RoundButtonTemplate}"
+                                    Width="36" Height="36" Margin="7,0,0,0" Cursor="Hand"
+                                    AutomationProperties.Name="Increment progress"
+                                    Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
+                                    CommandParameter="{Binding}"
+                                    Background="{DynamicResource Theme.Button}" Foreground="{DynamicResource Theme.Text}">
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}" StrokeThickness="2.9"/>
+                                </Viewbox>
+                            </Button>
+                            <Viewbox StretchDirection="DownOnly" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ProgressText}" Foreground="{DynamicResource Theme.Text}" FontSize="26"/>
                             </Viewbox>
-                        </StackPanel>
-                    </Viewbox>
-                    <!-- Add progress button -->
-                    <Button Template="{StaticResource RoundButtonTemplate}"
-                        Grid.Column="2"
-                            Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
-                            Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=36}"
-                            Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
-                            CommandParameter="{Binding}"
-                            Background="{DynamicResource Theme.Button}"
-                            Foreground="{DynamicResource Theme.Text}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Bottom"
-                            Cursor="Hand"
-                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,0,8'}">
-                        <Viewbox Style="{StaticResource ButtonIconBox}">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}" StrokeThickness="2.9"/>
-                        </Viewbox>
-                    </Button>
+                        </DockPanel>
+                    </StackPanel>
+                </Viewbox>
                     <!-- '>' detail-knop -->
                     <Button Template="{StaticResource RoundButtonTemplate}"
                         Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=70}"
@@ -340,7 +314,7 @@
                             Cursor="Hand"
                             ToolTip="View Details and Edit Item"
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
-                                 Grid.Column="4">
+                                 Grid.Column="2">
                             <Button.Content>
                                 <Viewbox Style="{StaticResource ButtonIconBox}">
                                     <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource NextIcon}" StrokeThickness="1.55"/>

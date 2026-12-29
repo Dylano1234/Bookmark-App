@@ -31,12 +31,6 @@ namespace Bookmark_App.Views
             {
                 CardSurface.Width = targetWidth;
             }
-
-            var desiredGap = Math.Max(0, 135 * screenScale - ProgressColumn.ActualWidth);
-            if (Math.Abs(ProgressColumnGap.Width.Value - desiredGap) > 0.1)
-            {
-                ProgressColumnGap.Width = new GridLength(desiredGap);
-            }
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

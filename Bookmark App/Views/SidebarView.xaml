@@ -21,7 +21,7 @@
         <!-- Keep icon centers on the same axis in both layouts. -->
         <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin" Value="5.5,0,5.5,4"/>
-            <Setter Property="Height" Value="15"/>
+            <Setter Property="Height" Value="{x:Static converters:ActionButtonSizeConverter.ActionDiameter}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
             <Setter Property="Template">
@@ -91,7 +91,7 @@
     </UserControl.Resources>
     <!-- Preserve the expanded sidebar's 380:1009 proportions as the window scales. -->
     <Viewbox Stretch="Uniform">
-        <Grid Height="265.5263">
+        <Grid Height="{x:Static converters:ActionButtonSizeConverter.SidebarHeight}">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Width" Value="100"/>
@@ -180,11 +180,8 @@
             </ScrollViewer>
 
             <StackPanel Grid.Row="2" Margin="0,4,0,5">
-                <Button Style="{StaticResource Action}" Command="{Binding OpenCreateListCommand}" ToolTip="Create list">
-                    <Viewbox Style="{StaticResource ButtonIconBox}">
-                        <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}"/>
-                    </Viewbox>
-                </Button>
+                <Button Style="{StaticResource Action}" Command="{Binding OpenCreateListCommand}" ToolTip="Create list"
+                        ContentTemplate="{StaticResource CreateActionIcon}"/>
                 <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
                     <Grid Height="12" Margin="0,-2,0,2">
                         <Grid Width="8" Height="8" HorizontalAlignment="Left" Margin="9,0,0,0" ToolTip="{Binding SyncDisplayText}" AutomationProperties.Name="{Binding SyncDisplayText}">
