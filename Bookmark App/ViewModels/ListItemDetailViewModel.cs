@@ -228,17 +228,7 @@ namespace Bookmark_App.ViewModels
         {
             if (!IsNewItem && CurrentListItem != null)
             {
-                var result = await AppDialog.ShowAsync(
-                    $"Delete “{OriginalTitle}” from this list? This cannot be undone.",
-                    "Delete item?", MessageBoxImage.Warning, new DialogAction("Delete", Destructive: true));
-
-                if (!result)
-                {
-                    return;
-                }
-
-                _itemService.DeleteItem(CurrentListItem);
-                MainViewModel.ForgetItem(CurrentListid.Value, CurrentListItem.id);
+                if (!await MainViewModel.DeleteItemAsync(CurrentListid.Value, CurrentListItem, OriginalTitle)) return;
                 MainViewModel.CloseListItemDetailView(committed: true);
             }
         }

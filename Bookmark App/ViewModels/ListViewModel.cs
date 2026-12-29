@@ -303,6 +303,16 @@ namespace Bookmark_App.ViewModels
         private void NextPage() => GoToPage(CurrentPage.Value + 1);
         private void LastPage() => GoToPage(TotalPages.Value);
 
+        internal void RefreshItems() =>
+            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, CurrentPage.Value);
+
+        internal void ChangeStatus(ListItem item, ItemStatus status)
+        {
+            if (item.status == status || !FlushProgress()) return;
+            _itemService.UpdateStatus(item.id, status);
+            RefreshItems();
+        }
+
         internal void GoToPage(int page)
         {
             CurrentPage = Math.Clamp(page, 1, TotalPages ?? 1);

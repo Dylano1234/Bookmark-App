@@ -451,5 +451,64 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="ActionMenu" TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}"
+                                BorderThickness="1" CornerRadius="10" Padding="5">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ActionMenuEntry" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="Row" Background="Transparent" CornerRadius="6" Padding="12,7" MinWidth="172">
+                                <DockPanel>
+                                    <Path x:Name="Arrow" DockPanel.Dock="Right" Data="M0,0 L4,4 0,8" Stroke="{TemplateBinding Foreground}"
+                                          StrokeThickness="1.6" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    <Path x:Name="Check" DockPanel.Dock="Right" Data="M0,5 L4,9 12,0" Stroke="{DynamicResource Theme.Accent}"
+                                          StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    <TextBlock Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" Margin="0,0,14,0" MaxWidth="300" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </Border>
+                            <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}"
+                                        BorderThickness="1" CornerRadius="10" Padding="5">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Theme.Button}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Row" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Row" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Application.Resources>
 </Application>

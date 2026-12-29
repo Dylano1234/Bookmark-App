@@ -6,6 +6,7 @@
              xmlns:converters="clr-namespace:Bookmark_App.Converters"
              Background="{DynamicResource Theme.Sidebar}">
     <UserControl.Resources>
+        <converters:ActiveDestinationConverter x:Key="ActiveDestination"/>
         <converters:ProgressPieGeometryConverter x:Key="ProgressPieGeometryConverter"/>
         <Style x:Key="ExpandedLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -20,6 +21,7 @@
         </Style>
         <!-- Keep icon centers on the same axis in both layouts. -->
         <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="5.5,0,5.5,4"/>
             <Setter Property="Height" Value="{x:Static converters:ActionButtonSizeConverter.ActionDiameter}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -27,14 +29,21 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <DockPanel Background="Transparent">
-                            <Border Width="{TemplateBinding Height}" Height="{TemplateBinding Height}" CornerRadius="10" Background="{TemplateBinding Background}">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="{Binding ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Style="{StaticResource ExpandedLabel}" Margin="3,0,0,0" FontSize="9" TextTrimming="CharacterEllipsis"/>
-                        </DockPanel>
+                        <Grid Background="Transparent">
+                            <Border x:Name="Indicator" Background="{DynamicResource Theme.Accent}" Width="1" Height="10"
+                                    HorizontalAlignment="Left" CornerRadius="0.5" Visibility="Collapsed"/>
+                            <DockPanel Margin="{TemplateBinding Padding}">
+                                <Border Width="{TemplateBinding Height}" Height="{TemplateBinding Height}" CornerRadius="10" Background="{TemplateBinding Background}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{Binding ToolTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Style="{StaticResource ExpandedLabel}" Margin="3,0,0,0" FontSize="9" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="Selector.IsSelected" Value="True">
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                            </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5"/>
                             </Trigger>
@@ -44,13 +53,25 @@
             </Setter>
         </Style>
         <Style x:Key="Navigation" TargetType="Button" BasedOn="{StaticResource Action}">
+            <Setter Property="Selector.IsSelected">
+                <Setter.Value>
+                    <MultiBinding Mode="OneWay" Converter="{StaticResource ActiveDestination}">
+                        <Binding Path="DataContext.CurrentViewModel" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                        <Binding Path="CommandParameter" RelativeSource="{RelativeSource Self}"/>
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Height" Value="19"/>
-            <Setter Property="Margin" Value="1,1.5"/>
+            <Setter Property="Padding" Value="2,0,0,0"/>
+            <Setter Property="Margin" Value="1.5,1.5,1,1.5"/>
         </Style>
         <DataTemplate x:Key="ListCover">
             <Button Style="{StaticResource Navigation}" ToolTip="{Binding title}"
                     Command="{Binding DataContext.OpenListCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    CommandParameter="{Binding}">
+                    CommandParameter="{Binding}" ContextMenuOpening="ListMenuOpening">
+                <Button.ContextMenu>
+                    <ContextMenu Style="{StaticResource ActionMenu}"/>
+                </Button.ContextMenu>
                 <Grid Width="19" Height="19">
                     <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold"
                                HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -158,7 +179,7 @@
                         </Path>
                     </ToggleButton>
                 </Grid>
-                <Button Style="{StaticResource Navigation}" Margin="3.5,1.5" Command="{Binding OpenHomeCommand}" ToolTip="Home">
+                <Button Style="{StaticResource Navigation}" Margin="1.5,1.5,3.5,1.5" Command="{Binding OpenHomeCommand}" ToolTip="Home">
                     <Viewbox Style="{StaticResource ButtonIconBox}">
                         <Path Style="{StaticResource ButtonIcon}" StrokeThickness="1.5" Data="M7,15 L16,6.5 25,15 M9.5,13 V24 H14 V17.5 H18 V24 H22.5 V13"/>
                     </Viewbox>
@@ -173,7 +194,7 @@
                     <ScrollViewer.Template>
                         <ControlTemplate TargetType="ScrollViewer">
                             <Grid>
-                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="2.5,0"/>
+                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="0,0,2.5,0"/>
                                 <ScrollBar x:Name="PART_VerticalScrollBar" Width="2.5" MinWidth="0" HorizontalAlignment="Right"
                                            Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
                                            Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
@@ -183,11 +204,13 @@
                     </ScrollViewer.Template>
                     <ItemsControl ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
                 </ScrollViewer>
-                <Button Grid.Row="1" Style="{StaticResource Action}" Margin="5.5,2,5.5,4"
+                <Button Grid.Row="1" Style="{StaticResource Action}" Margin="5.5,4,5.5,2"
                         Command="{Binding OpenCreateListCommand}" ToolTip="Create list"
                         ContentTemplate="{StaticResource CreateActionIcon}"/>
             </Grid>
 
+            <Border Grid.Row="2" VerticalAlignment="Top" Margin="4,-1,4,0" Height="0.25"
+                    Background="{DynamicResource Theme.Border}" Opacity="0.55"/>
             <StackPanel Grid.Row="2" Margin="0,0,0,5">
                 <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
                     <Grid x:Name="SyncStatus" Height="12" Margin="0,0,0,4" Background="Transparent"

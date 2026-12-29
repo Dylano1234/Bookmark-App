@@ -69,6 +69,13 @@ namespace Bookmark_App.Services
         public Dictionary<ItemStatus, int> GetStatusCounts(List list, Genre? genreFilter, string? titleSearch) =>
             _itemRepo.GetStatusCounts(list, genreFilter, titleSearch);
 
+        public void UpdateStatus(int id, ItemStatus status)
+        {
+            if (status == ItemStatus.All || !Enum.IsDefined(status))
+                throw new ArgumentOutOfRangeException(nameof(status));
+            _itemRepo.UpdateStatus(id, status);
+        }
+
         public void UpdateProgress(int id, decimal current, decimal maximum) =>
             _itemRepo.UpdateProgress(id, current, maximum);
 

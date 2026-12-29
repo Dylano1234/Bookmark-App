@@ -9,7 +9,10 @@
              mc:Ignorable="d"
              MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=137}"
              HorizontalAlignment="Stretch"
-             SizeChanged="ListItemCardView_SizeChanged">
+             SizeChanged="ListItemCardView_SizeChanged" ContextMenuOpening="ItemMenuOpening">
+    <UserControl.ContextMenu>
+        <ContextMenu Style="{StaticResource ActionMenu}"/>
+    </UserControl.ContextMenu>
              <Viewbox x:Name="CardScaleViewbox"
                       Stretch="Uniform"
                       StretchDirection="DownOnly"

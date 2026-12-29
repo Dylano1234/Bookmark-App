@@ -227,6 +227,43 @@ namespace Bookmark_App.ViewModels
             Track(new(Screen.ListEditor));
         }
 
+        internal async Task<bool> DeleteListAsync(List list)
+        {
+            if (!FlushProgress()) return false;
+            var count = CountListItems(list);
+            if (!await AppDialog.ShowAsync(
+                $"Deleting “{list.title}” will also delete {count} {(count == 1 ? "item" : "items")}. This cannot be undone.",
+                "Delete list?", MessageBoxImage.Warning, new DialogAction("Delete list", Destructive: true)))
+                return false;
+
+            _listService.DeleteList(list);
+            ForgetList(list.id);
+            return true;
+        }
+
+        internal async Task DeleteSidebarListAsync(List list)
+        {
+            if (!await DeleteListAsync(list)) return;
+            LoadLists();
+            if (CurrentViewModel is ListViewModel page && page.CurrentList.id == list.id)
+                OpenHome();
+            else if (CurrentViewModel is HomeViewModel home)
+                home.LoadLists();
+        }
+
+        internal async Task<bool> DeleteItemAsync(int listId, ListItem item, string? title)
+        {
+            if (!FlushProgress()) return false;
+            if (!await AppDialog.ShowAsync(
+                $"Delete “{title}” from this list? This cannot be undone.",
+                "Delete item?", MessageBoxImage.Warning, new DialogAction("Delete", Destructive: true)))
+                return false;
+
+            _itemService.DeleteItem(item);
+            ForgetItem(listId, item.id);
+            return true;
+        }
+
         internal int CountListItems(List list) =>
             _itemService.GetItemCount(list, null!, string.Empty, ItemStatus.All);
 

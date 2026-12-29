@@ -7,6 +7,15 @@ namespace Bookmark_App.Views;
 
 public partial class SidebarView : UserControl
 {
+    private void ListMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (sender is not Button { DataContext: Models.List list, ContextMenu: { } menu } ||
+            DataContext is not ViewModels.MainViewModel main) return;
+        menu.Items.Clear();
+        menu.Items.Add(MenuActions.Entry("Edit list", () => main.OpenEditListCommand.Execute(list)));
+        menu.Items.Add(MenuActions.Delete("Delete list", () => main.DeleteSidebarListAsync(list)));
+    }
+
     private readonly DispatcherTimer _hoverTimer = new();
 
     public SidebarView()

@@ -70,6 +70,33 @@ public class ListViewTests
     }
 
     [Fact]
+    public void SidebarSelectionUsesListIdentityAfterReload()
+    {
+        list.id = 42;
+        var page = Create();
+        var converter = new Converters.ActiveDestinationConverter();
+        bool Selected(List destination) => (bool)converter.Convert([page, destination], typeof(bool),
+            null!, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(Selected(new List { id = 42 }));
+        Assert.False(Selected(new List { id = 43 }));
+    }
+
+    [Fact]
+    public void StatusChangePreservesFiltersAndNeverSavesAll()
+    {
+        var page = Create(41, 12);
+        page.SetStatusCommand.Execute(ItemStatus.Planning);
+        var item = new ListItem { id = 7, status = ItemStatus.Planning };
+        page.ChangeStatus(item, ItemStatus.Planning);
+        items.Verify(r => r.UpdateStatus(7, ItemStatus.Planning), Times.Never);
+        page.ChangeStatus(item, ItemStatus.Completed);
+        items.Verify(r => r.UpdateStatus(7, ItemStatus.Completed), Times.Once);
+        Assert.Equal(ItemStatus.Planning, page.Status);
+        Assert.Throws<ArgumentOutOfRangeException>(() => page.ChangeStatus(item, ItemStatus.All));
+        items.Verify(r => r.UpdateStatus(7, ItemStatus.All), Times.Never);
+    }
+
+    [Fact]
     public void RapidIncrementsShowImmediatelyAndWriteOncePerItem()
     {
         var page = Create();

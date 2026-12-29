@@ -145,18 +145,7 @@ namespace Bookmark_App.ViewModels
         private async Task DeleteList()
         {
             if (CurrentList == null) return;
-            var count = MainViewModel.CountListItems(CurrentList);
-            var result = await AppDialog.ShowAsync(
-                $"Deleting “{CurrentList.title}” will also delete {count} {(count == 1 ? "item" : "items")}. This cannot be undone.",
-                "Delete list?", MessageBoxImage.Warning, new DialogAction("Delete list", Destructive: true));
-
-            if (!result)
-            {
-                return;
-            }
-            var listService = new ListService(new DataAccess.ListRepository(), new DataAccess.ItemRepository());
-            listService.DeleteList(CurrentList);
-            MainViewModel.ForgetList(CurrentList.id);
+            if (!await MainViewModel.DeleteListAsync(CurrentList)) return;
             ListTitle = string.Empty;
             CoverImageData = null;
             CoverPreview = null;
