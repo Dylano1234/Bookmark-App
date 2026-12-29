@@ -13,26 +13,11 @@ namespace Bookmark_App.ViewModels
 {
     public partial class ListItemDetailViewModel : ObservableObject
     {
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HeaderTitle))]
         private bool _isNewItem;
-        public bool IsNewItem
-        {
-            get => _isNewItem;
-            set => SetProperty(ref _isNewItem, value);
-        }
 
-        private bool _isEditMode;
-        public bool IsEditMode
-        {
-            get => _isEditMode;
-            set => SetProperty(ref _isEditMode, value);
-        }
-
-        private string? _headerTitle;
-        public string HeaderTitle
-        {
-            get => _headerTitle;
-            set => SetProperty(ref _headerTitle, value);
-        }
+        public string HeaderTitle => IsNewItem ? "Create New Item" : "Edit Item";
 
         private ListItem? _currentListItem;
         public ListItem? CurrentListItem
@@ -181,19 +166,9 @@ namespace Bookmark_App.ViewModels
                 }
             }
 
-            ValidationResult result;
-            if (IsEditMode && !IsNewItem)
-            {
-                result = _itemService.UpdateItem(CurrentListItem);
-            }
-            else if (IsEditMode && IsNewItem)
-            {
-                result = _itemService.AddItem(CurrentListItem, (int)CurrentListid);
-            }
-            else
-            {
-                return;
-            }
+            var result = IsNewItem
+                ? _itemService.AddItem(CurrentListItem, (int)CurrentListid)
+                : _itemService.UpdateItem(CurrentListItem);
 
             if (!result.IsSuccess)
             {
@@ -202,7 +177,6 @@ namespace Bookmark_App.ViewModels
             }
 
             MainViewModel.CloseListItemDetailView();
-            ResetGenres();
         }
         private async Task DeleteListItem()
         {

@@ -136,7 +136,6 @@ namespace Bookmark_App.ViewModels
         public ICommand OpenCreateListCommand { get; }
         public ICommand CloseCreateListCommand { get; }
         public ICommand OpenListItemDetailViewNewCommand { get; }
-        public ICommand OpenListItemDetailViewEditCommand { get; }
         public ICommand OpenListItemDetailViewCommand { get; }
         public ICommand CloseListItemDetailViewCommand { get; }
         public ICommand OpenListCommand { get; }
@@ -178,9 +177,8 @@ namespace Bookmark_App.ViewModels
             OpenListCommand = new RelayCommand<List>(OpenList);
             OpenHomeCommand = new RelayCommand(OpenHome);
             OpenUrlCommand = new RelayCommand<string>(OpenUrl);
-            OpenListItemDetailViewNewCommand = new RelayCommand(OpenListItemDetailViewNew);
-            OpenListItemDetailViewEditCommand = new RelayCommand(OpenListItemDetailViewEdit);
-            OpenListItemDetailViewCommand = new RelayCommand<ListItem>(OpenListItemDetailView);
+            OpenListItemDetailViewNewCommand = new RelayCommand(() => OpenItemEditor(new ListItem(), isNew: true));
+            OpenListItemDetailViewCommand = new RelayCommand<ListItem>(item => OpenItemEditor(item, isNew: false));
             CloseListItemDetailViewCommand = new RelayCommand(CloseListItemDetailView);
             OpenEditListCommand = new RelayCommand<List>(OpenEditList);
             InitializeCommand = new AsyncRelayCommand(InitializeAsync);
@@ -267,52 +265,22 @@ namespace Bookmark_App.ViewModels
 
             }
         }
-        private void OpenListItemDetailViewNew()
+        private void OpenItemEditor(ListItem? item, bool isNew)
         {
+            if (item == null || currentViewModel is not ListViewModel listVM)
+                return;
+
+            var editor = ListItemDetailViewModel;
+            editor.IsNewItem = isNew;
+            editor.CurrentListid = listVM._list.id;
+            editor.CurrentListItem = item;
+
+            var byId = editor.Genres.ToDictionary(g => g.id);
+            var noneGenre = byId.GetValueOrDefault(-1) ?? new Genre { id = -1, name = "None" };
+            for (int index = 1; index <= 6; index++)
+                AssignGenreProperty(index, item.genres, byId, noneGenre);
+
             IsListItemDetailViewOpen = true;
-            ListItemDetailViewModel.HeaderTitle = "Create New Item";
-            ListItemDetailViewModel.IsNewItem = true;
-            ListItemDetailViewModel.IsEditMode = true;
-            ListItemDetailViewModel.CurrentListItem = new ListItem();
-            if (currentViewModel is ListViewModel listVM)
-            {
-                ListItemDetailViewModel.CurrentListid = listVM._list.id;
-            }
-
-            var byId = ListItemDetailViewModel.Genres.ToDictionary(g => g.id);
-            var noneGenre = ListItemDetailViewModel.Genres.FirstOrDefault(g => g.id == -1) ?? new Genre { id = -1, name = "None" };
-            var itemGenres = ListItemDetailViewModel.CurrentListItem.genres;
-            // Assign genres using helper
-            AssignGenreProperty(1, itemGenres, byId, noneGenre);
-            AssignGenreProperty(2, itemGenres, byId, noneGenre);
-            AssignGenreProperty(3, itemGenres, byId, noneGenre);
-            AssignGenreProperty(4, itemGenres, byId, noneGenre);
-            AssignGenreProperty(5, itemGenres, byId, noneGenre);
-            AssignGenreProperty(6, itemGenres, byId, noneGenre);
-        }
-        private void OpenListItemDetailViewEdit()
-        {
-            IsListItemDetailViewOpen = true;
-            ListItemDetailViewModel.HeaderTitle = "Edit Item";
-            ListItemDetailViewModel.IsEditMode = true;
-            ListItemDetailViewModel.IsNewItem = false;
-            
-            if (currentViewModel is ListViewModel listVM)
-            {
-                ListItemDetailViewModel.CurrentListid = listVM._list.id;
-            }
-
-            var byId = ListItemDetailViewModel.Genres.ToDictionary(g => g.id);
-            var noneGenre = ListItemDetailViewModel.Genres.FirstOrDefault(g => g.id == -1) ?? new Genre { id = -1, name = "None" };
-            var itemGenres = ListItemDetailViewModel.CurrentListItem.genres;
-
-            // Assign genres using helper
-            AssignGenreProperty(1, itemGenres, byId, noneGenre);
-            AssignGenreProperty(2, itemGenres, byId, noneGenre);
-            AssignGenreProperty(3, itemGenres, byId, noneGenre);
-            AssignGenreProperty(4, itemGenres, byId, noneGenre);
-            AssignGenreProperty(5, itemGenres, byId, noneGenre);
-            AssignGenreProperty(6, itemGenres, byId, noneGenre);
         }
 
         private void AssignGenreProperty(int index, ObservableCollection<Genre> itemGenres, Dictionary<int, Genre> byId, Genre noneGenre)
@@ -330,28 +298,6 @@ namespace Bookmark_App.ViewModels
                 case 5: ListItemDetailViewModel.Genre5 = genre; break;
                 case 6: ListItemDetailViewModel.Genre6 = genre; break;
             }
-        }
-        private void OpenListItemDetailView(ListItem selectedListItem)
-        {
-            IsListItemDetailViewOpen = true;
-            ListItemDetailViewModel.HeaderTitle = "Item Details";
-            ListItemDetailViewModel.IsEditMode = false;
-            ListItemDetailViewModel.IsNewItem = false;
-            ListItemDetailViewModel.CurrentListItem = selectedListItem;
-            if(currentViewModel is ListViewModel listVM)
-            {
-                ListItemDetailViewModel.CurrentListid = listVM._list.id;
-            }
-
-            var byId = ListItemDetailViewModel.Genres.ToDictionary(g => g.id);
-            var noneGenre = ListItemDetailViewModel.Genres.FirstOrDefault(g => g.id == -1) ?? new Genre { id = -1, name = "None" };
-            var itemGenres = selectedListItem.genres;
-            AssignGenreProperty(1, itemGenres, byId, noneGenre);
-            AssignGenreProperty(2, itemGenres, byId, noneGenre);
-            AssignGenreProperty(3, itemGenres, byId, noneGenre);
-            AssignGenreProperty(4, itemGenres, byId, noneGenre);
-            AssignGenreProperty(5, itemGenres, byId, noneGenre);
-            AssignGenreProperty(6, itemGenres, byId, noneGenre);
         }
         public void CloseListItemDetailView()
         {

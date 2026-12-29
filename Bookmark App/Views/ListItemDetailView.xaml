@@ -10,17 +10,7 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <Style x:Key="FlatComboBox" TargetType="ComboBox" BasedOn="{StaticResource FlatComboBoxBase}">
-            <Setter Property="app:ButtonInteractionBehavior.IsEnabled" Value="{Binding IsEditMode}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsEditMode}" Value="False">
-                    <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
-                    <Setter Property="IsHitTestVisible" Value="False"/>
-                    <Setter Property="Focusable" Value="False"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="GenreField" TargetType="ComboBox" BasedOn="{StaticResource FlatComboBox}">
+        <Style x:Key="GenreField" TargetType="ComboBox" BasedOn="{StaticResource FlatComboBoxBase}">
             <Setter Property="ItemsSource" Value="{Binding Genres}"/>
             <Setter Property="ItemTemplate">
                 <Setter.Value>
@@ -54,15 +44,6 @@
                             <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                 <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
                                 <Setter Property="VerticalContentAlignment" Value="Center"/>
-                                <Setter Property="IsReadOnly" Value="True"/>
-                                <Setter Property="app:ButtonInteractionBehavior.IsEnabled" Value="{Binding IsEditMode}"/>
-                                <Setter Property="Background" Value="{DynamicResource Theme.DetailField}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                        <Setter Property="IsReadOnly" Value="False"/>
-                                        <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
                             </Style>
                         </StackPanel.Resources>
                         <DockPanel Height="21">
@@ -90,7 +71,7 @@
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Status" Width="116" VerticalAlignment="Center"/>
-                            <ComboBox Style="{StaticResource FlatComboBox}" ItemsSource="{Binding Statuses}" SelectedValue="{Binding CurrentListItem.status, Mode=TwoWay}"/>
+                            <ComboBox Style="{StaticResource FlatComboBoxBase}" ItemsSource="{Binding Statuses}" SelectedValue="{Binding CurrentListItem.status, Mode=TwoWay}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2.">
                             <TextBlock Text="Increment amount" Width="116" VerticalAlignment="Center"/>
@@ -112,13 +93,9 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
-                                        <MultiDataTrigger>
-                                            <MultiDataTrigger.Conditions>
-                                                <Condition Binding="{Binding IsEditMode}" Value="True"/>
-                                                <Condition Binding="{Binding Text, ElementName=ScheduleTextBox}" Value=""/>
-                                            </MultiDataTrigger.Conditions>
+                                        <DataTrigger Binding="{Binding Text, ElementName=ScheduleTextBox}" Value="">
                                             <Setter Property="Visibility" Value="Visible"/>
-                                        </MultiDataTrigger>
+                                        </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
@@ -167,34 +144,12 @@
                                                Foreground="{DynamicResource Theme.PlaceholderText}"
                                                FontSize="11"
                                                TextWrapping="Wrap"
-                                               TextAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="Choose a file or paste an image"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsEditMode}" Value="False">
-                                                        <Setter Property="Text" Value="Switch to edit mode to add an image"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                               TextAlignment="Center" Text="Choose a file or paste an image"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoverActions}" Margin="0,8,0,0"
-                                        HorizontalContentAlignment="Stretch">
-                            <ContentControl.Style>
-                                <Style TargetType="ContentControl">
-                                    <Setter Property="Visibility" Value="Hidden"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ContentControl.Style>
-                        </ContentControl>
+                                        HorizontalContentAlignment="Stretch"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -220,49 +175,17 @@
                 <Button Content="Save"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
-                        Command="{Binding SaveListItemCommand}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                        Command="{Binding SaveListItemCommand}"/>
                 <Button Content="Delete"
                         app:ButtonInteractionBehavior.IsDestructive="True"
-                        Margin="10,0,10,0"
+                        Margin="10,0,0,0"
                         Foreground="{DynamicResource Theme.Text}"
                         Background="{DynamicResource Theme.Button}"
                         Command="{Binding DeleteListItemCommand}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsNewItem}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button Content="Edit"
-                        Margin="0,0,10,0"
-                        Foreground="{DynamicResource Theme.Text}"
-                        Background="{DynamicResource Theme.Button}"
-                        Command="{Binding DataContext.OpenListItemDetailViewEditCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                        CommandParameter="{Binding}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Setter Property="Visibility" Value="Visible"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsEditMode}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
