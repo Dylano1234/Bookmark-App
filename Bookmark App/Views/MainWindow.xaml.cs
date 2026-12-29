@@ -171,7 +171,6 @@ namespace Bookmark_App.Views
         }
 
         private TaskCompletionSource<bool>? _messageResult;
-        private System.Windows.Controls.Button? _positiveButton;
 
         private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction action)
         {
@@ -186,18 +185,22 @@ namespace Bookmark_App.Views
                 _ => "\uE946"
             };
             var exitSync = action == DialogAction.ExitSync;
-            _positiveButton = exitSync ? DeclineMessage : AcceptMessage;
+            var destructive = action == DialogAction.Destructive;
             var confirm = action != DialogAction.Acknowledge;
-            ButtonInteractionBehavior.SetIsDestructive(AcceptMessage, action == DialogAction.Destructive);
-            AcceptMessage.Content = exitSync ? "Cancel" : confirm ? "Yes" : "OK";
-            DeclineMessage.Content = exitSync ? "Exit Now" : "No";
+            // Keep the safer choice prominent for irreversible actions and early exit.
+            var emphasizeCancel = destructive || exitSync;
+            AcceptMessage.SetResourceReference(StyleProperty, emphasizeCancel ? "DialogActionButton" : "DialogPrimaryButton");
+            DeclineMessage.SetResourceReference(StyleProperty, emphasizeCancel ? "DialogPrimaryButton" : "DialogActionButton");
+            ButtonInteractionBehavior.SetIsDestructive(AcceptMessage, destructive);
+            AcceptMessage.Content = exitSync ? "Exit Now" : confirm ? "Yes" : "OK";
+            DeclineMessage.Content = exitSync ? "Cancel" : "No";
             DeclineMessage.Visibility = confirm ? Visibility.Visible : Visibility.Collapsed;
             AppContent.IsEnabled = false;
             MessageOverlay.Visibility = Visibility.Visible;
             MessageScroll.ScrollToTop();
             try
             {
-                await Dispatcher.InvokeAsync(() => (confirm && !exitSync ? DeclineMessage : AcceptMessage).Focus(),
+                await Dispatcher.InvokeAsync(() => (confirm ? DeclineMessage : AcceptMessage).Focus(),
                     System.Windows.Threading.DispatcherPriority.Loaded);
                 if (exitSync)
                 {
@@ -218,7 +221,7 @@ namespace Bookmark_App.Views
         }
 
         private void Message_Click(object sender, RoutedEventArgs e) =>
-            _messageResult?.TrySetResult(sender == _positiveButton);
+            _messageResult?.TrySetResult(sender == AcceptMessage);
 
         private void MessageOverlay_KeyDown(object sender, KeyEventArgs e)
         {

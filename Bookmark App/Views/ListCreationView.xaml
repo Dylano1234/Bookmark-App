@@ -9,7 +9,7 @@
              xmlns:views="clr-namespace:Bookmark_App.Views" d:DataContext="{d:DesignInstance Type=vm:ListCreationViewModel}"
              Foreground="{DynamicResource Theme.Text}"
              mc:Ignorable="d">
-    <Grid Margin="20">
+    <Grid Margin="20,20,20,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition/>
@@ -60,27 +60,16 @@
                 </Border>
             </StackPanel>
         </Grid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,20,0,0">
-            <Button Content="Cancel"
-                    Foreground="{DynamicResource Theme.Text}"
-                    Background="{DynamicResource Theme.Button}"
-                    Margin="0,0,10,0"
-                    Command="{Binding DataContext.CloseCreateListCommand,
-                                      RelativeSource={RelativeSource AncestorType=Window}}" />
-
-            <Button Content="Save"
-                    Margin="0,0,10,0"
-                    Foreground="{DynamicResource Theme.Text}"
-                    Background="{DynamicResource Theme.Button}"
-                    Command="{Binding SaveListCommand}" />
-            <Button Content="Delete"
-                    app:ButtonInteractionBehavior.IsDestructive="True"
-                    Foreground="{DynamicResource Theme.Text}"
-                    Background="{DynamicResource Theme.Button}"
-                    Command="{Binding DeleteListCommand}">
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource DialogActionButton}" Margin="0,0,8,0"
+                        Command="{Binding DataContext.CloseCreateListCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                <Button Content="Save" Style="{StaticResource DialogPrimaryButton}" ContentTemplate="{StaticResource SaveAction}"
+                        Command="{Binding SaveListCommand}"/>
+            </StackPanel>
+            <Button Content="Delete" Command="{Binding DeleteListCommand}">
                 <Button.Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                        <Setter Property="Visibility" Value="Visible"/>
+                    <Style TargetType="Button" BasedOn="{StaticResource DialogDeleteButton}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsNewList}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -89,6 +78,6 @@
                     </Style>
                 </Button.Style>
             </Button>
-        </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

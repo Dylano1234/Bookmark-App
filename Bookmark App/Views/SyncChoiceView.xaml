@@ -24,7 +24,7 @@
             <TextBlock Grid.Column="0" Text="Local data" Style="{StaticResource DialogSection}"/>
             <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource DialogInset}" Padding="14">
                 <DockPanel>
-                    <Button DockPanel.Dock="Bottom" Content="Keep local" Height="28" Margin="0,14,0,0"
+                    <Button DockPanel.Dock="Bottom" Content="Keep local" Style="{StaticResource DialogActionButton}" Margin="0,14,0,0"
                             Command="{Binding KeepLocalCommand}"/>
                     <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource Theme.SecondaryText}"
                                Text="Automatic sync pauses until you manually upload your local data."/>
@@ -40,7 +40,7 @@
             <TextBlock Grid.Column="2" Text="Cloud backup" Style="{StaticResource DialogSection}"/>
             <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource DialogInset}" Padding="14">
                 <DockPanel>
-                    <Button DockPanel.Dock="Bottom" Content="Overwrite from cloud" Height="28" Margin="0,14,0,0"
+                    <Button DockPanel.Dock="Bottom" Content="Overwrite from cloud" Style="{StaticResource DialogActionButton}" Margin="0,14,0,0"
                             Command="{Binding GetCloudCommand}"/>
                     <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource Theme.SecondaryText}"
                                Text="This overwrites your local data with the cloud backup."/>
