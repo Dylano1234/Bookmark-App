@@ -66,14 +66,9 @@
                             CommandParameter="{Binding}"
                             Cursor="Hand"
                             ToolTip="Add new item to the list">
-                        <Path Data="M0,6 L12,6 M6,0 L6,12"
-                              Width="8"
-                              Height="8"
-                              Stretch="Uniform"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.25"
-                              StrokeStartLineCap="Flat"
-                              StrokeEndLineCap="Flat"/>
+                        <Viewbox Style="{StaticResource ButtonIconBox}">
+                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}" StrokeThickness="1.35"/>
+                        </Viewbox>
                     </Button>
                 </Viewbox>
                 <Viewbox Grid.Column="0" Grid.ColumnSpan="4" Grid.Row="1" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Bottom" HorizontalAlignment="Right">
@@ -392,11 +387,9 @@
                                  ToolTip="Go to first page"
                                  FontSize="12">
                             <Button.Content>
-                                <Path Data="M10,2.8 L0,8 L10,13.2 M22,2.8 L12,8 L22,13.2"
-                                      Width="22" Height="12" Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource FirstIcon}"/>
+                                </Viewbox>
                             </Button.Content>
                     </Button>
                     <Button Template="{StaticResource RoundButtonTemplate}"
@@ -413,11 +406,9 @@
                                  ToolTip="Previous page"
                                  FontSize="12">
                             <Button.Content>
-                                <Path Data="M10,2.8 L0,8 L10,13.2"
-                                      Width="10" Height="12" Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource PreviousIcon}"/>
+                                </Viewbox>
                             </Button.Content>
                     </Button>
                     <TextBlock Grid.Column="2"
@@ -441,11 +432,9 @@
                                  ToolTip="Next page"
                                  FontSize="12">
                             <Button.Content>
-                                <Path Data="M0,2.8 L10,8 L0,13.2"
-                                      Width="10" Height="12" Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource NextIcon}"/>
+                                </Viewbox>
                             </Button.Content>
                     </Button>
                     <Button Template="{StaticResource RoundButtonTemplate}"
@@ -462,11 +451,9 @@
                                  ToolTip="Go to last page"
                                  FontSize="12">
                             <Button.Content>
-                                <Path Data="M0,2.8 L10,8 L0,13.2 M12,2.8 L22,8 L12,13.2"
-                                      Width="22" Height="12" Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource LastIcon}"/>
+                                </Viewbox>
                             </Button.Content>
                     </Button>
                 </Grid>

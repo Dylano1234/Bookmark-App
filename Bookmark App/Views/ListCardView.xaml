@@ -102,13 +102,19 @@
                         Background="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.OpenEditListCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}">
-                    <TextBlock Text="..."
-                               FontSize="14"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource Theme.Text}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Margin="0,0,0,10"/>
+                    <Viewbox Style="{StaticResource ButtonIconBox}">
+                        <Canvas Width="32" Height="32">
+                            <Path Fill="{DynamicResource Theme.Text}">
+                                <Path.Data>
+                                    <GeometryGroup>
+                                        <EllipseGeometry Center="9,16" RadiusX="1.8" RadiusY="1.8"/>
+                                        <EllipseGeometry Center="16,16" RadiusX="1.8" RadiusY="1.8"/>
+                                        <EllipseGeometry Center="23,16" RadiusX="1.8" RadiusY="1.8"/>
+                                    </GeometryGroup>
+                                </Path.Data>
+                            </Path>
+                        </Canvas>
+                    </Viewbox>
                 </Button>
             </Grid>
         </Border>

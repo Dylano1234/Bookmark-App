@@ -322,14 +322,9 @@
                             VerticalAlignment="Bottom"
                             Cursor="Hand"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,0,8'}">
-                        <Path Data="M0,6 L12,6 M6,0 L6,12"
-                              Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
-                              Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=18}"
-                              Stretch="Uniform"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"
-                              StrokeStartLineCap="Flat"
-                              StrokeEndLineCap="Flat"/>
+                        <Viewbox Style="{StaticResource ButtonIconBox}">
+                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}" StrokeThickness="2.9"/>
+                        </Viewbox>
                     </Button>
                     <!-- '>' detail-knop -->
                     <Button Template="{StaticResource RoundButtonTemplate}"
@@ -347,14 +342,9 @@
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
                                  Grid.Column="4">
                             <Button.Content>
-                                <Path Data="M0,2.8 L10,8 L0,13.2"
-                                  Width="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=19}"
-                                  Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=19}"
-                                      Stretch="Uniform"
-                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                      StrokeThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"/>
+                                <Viewbox Style="{StaticResource ButtonIconBox}">
+                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource NextIcon}" StrokeThickness="1.55"/>
+                                </Viewbox>
                             </Button.Content>
                     </Button>
             </Grid>

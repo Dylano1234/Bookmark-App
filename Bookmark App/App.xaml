@@ -209,6 +209,27 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Draw in a fixed square so the strokes scale with each round button. -->
+        <Style x:Key="ButtonIconBox" TargetType="Viewbox">
+            <Setter Property="Height" Value="{Binding Height, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+        <Style x:Key="ButtonIcon" TargetType="Path">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Stretch" Value="None"/>
+            <Setter Property="Stroke" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="StrokeThickness" Value="1.9"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+        </Style>
+        <PathGeometry x:Key="AddIcon" Figures="M8,16 H24 M16,8 V24"/>
+        <PathGeometry x:Key="NextIcon" Figures="M13,9 L20,16 13,23"/>
+        <PathGeometry x:Key="PreviousIcon" Figures="M19,9 L12,16 19,23"/>
+        <PathGeometry x:Key="FirstIcon" Figures="M15,9 L8,16 15,23 M24,9 L17,16 24,23"/>
+        <PathGeometry x:Key="LastIcon" Figures="M8,9 L15,16 8,23 M17,9 L24,16 17,23"/>
+
         <ControlTemplate x:Key="RoundButtonTemplate" TargetType="Button">
             <Border CornerRadius="1000" Background="{TemplateBinding Background}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -286,15 +307,8 @@
                                           VerticalContentAlignment="Center"
                                           Padding="0,0,4,0">
                                 <Viewbox Width="12" Height="12">
-                                    <!-- V shape (outlined) -->
-                                    <Path Data="M1,2 L6,8 L11,2"
-                                          Fill="Transparent"
-                                          Stroke="{DynamicResource Theme.Text}"
-                                          StrokeThickness="1.4"
-                                          StrokeLineJoin="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeStartLineCap="Round"
-                                          Stretch="Uniform" />
+                                    <Path Style="{StaticResource ButtonIcon}" Width="16" Height="16"
+                                          StrokeThickness="2.1" Data="M2,5 L8,11 14,5"/>
                                 </Viewbox>
                             </ToggleButton>
 
