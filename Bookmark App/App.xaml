@@ -203,6 +203,15 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="UploadNowButton" TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
+            <Setter Property="Content" Value="Upload now"/>
+            <Setter Property="Command" Value="{Binding SyncNowCommand}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsTransferring}" Value="True">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="CompactDialogButton" TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="MinWidth" Value="0"/>

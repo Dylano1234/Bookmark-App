@@ -55,6 +55,7 @@ namespace Bookmark_App.CloudSync
                 newState.LastSyncedSnapshotSha256 = manifest.SnapshotSha256;
                 newState.LastSyncedUtc = DateTime.UtcNow;
                 SyncStateStore.Save(newState);
+                SyncStateManager.Reload();
 
                 // 5) Cleanup local outgoing files (optional)
                 //SafeDelete(AppDataConfig.SnapshotPath);

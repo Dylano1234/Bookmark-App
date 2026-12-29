@@ -36,7 +36,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <views:SidebarView/>
+                <views:SidebarView Panel.ZIndex="1"/>
 
                 <!-- Dynamische content -->
                 <ContentControl Grid.Column="1"

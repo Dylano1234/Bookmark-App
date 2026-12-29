@@ -66,6 +66,10 @@ namespace Bookmark_App.ViewModels
             _ => "Up to date"
         };
 
+        public string LastSyncText => SyncStateManager.Current.LastSyncedUtc is { } time
+            ? $"Last synced {time.ToLocalTime():g}"
+            : "No sync recorded yet";
+
         private double? _syncDebounceProgress;
         private long _lastSyncDebounceProgressVersion;
         public double? SyncDebounceProgress
@@ -544,6 +548,7 @@ namespace Bookmark_App.ViewModels
         {
             var state = SyncStateManager.Current;
 
+            OnPropertyChanged(nameof(LastSyncText));
             SyncIndicator = !state.IsAutoSyncEnabled ? SyncIndicatorState.Paused
                 : state.IsLocalDirty ? SyncIndicatorState.PendingUpload
                 : SyncIndicatorState.UpToDate;

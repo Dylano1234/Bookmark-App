@@ -60,6 +60,38 @@
                                       IsChecked="{Binding ShowStatusGradient, Mode=TwoWay}"/>
                     </StackPanel>
                 </Border>
+                <TextBlock Text="Account" Style="{StaticResource DialogSection}" Margin="0,16,0,10"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14">
+                    <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <DockPanel>
+                            <TextBlock Text="Google Drive" VerticalAlignment="Center"/>
+                            <Button HorizontalAlignment="Right" MinWidth="84">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
+                                        <Setter Property="Content" Value="Log in"/>
+                                        <Setter Property="Command" Value="{Binding SignInCommand}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLoggedIn}" Value="True">
+                                                <Setter Property="Content" Value="Log out"/>
+                                                <Setter Property="Command" Value="{Binding SignOutCommand}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
+                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                            <DockPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Cloud synchronization"/>
+                                    <TextBlock Text="{Binding SyncDisplayText}" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right" Style="{StaticResource UploadNowButton}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
         <Button Grid.Row="2" Content="Close" Command="{Binding CloseCommand}"

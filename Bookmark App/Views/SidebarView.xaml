@@ -190,8 +190,10 @@
 
             <StackPanel Grid.Row="2" Margin="0,0,0,5">
                 <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
-                    <Grid Height="12" Margin="0,-2,0,2">
-                        <Grid Width="8" Height="8" HorizontalAlignment="Left" Margin="9,0,0,0" ToolTip="{Binding SyncDisplayText}" AutomationProperties.Name="{Binding SyncDisplayText}">
+                    <Grid x:Name="SyncStatus" Height="12" Margin="0,0,0,4" Background="Transparent"
+                          MouseEnter="SyncStatus_MouseEnter" MouseLeave="SyncStatus_MouseLeave"
+                          IsVisibleChanged="SyncStatus_IsVisibleChanged" PreviewKeyDown="SyncStatus_KeyDown">
+                        <Grid Width="8" Height="8" HorizontalAlignment="Left" Margin="9,0,0,0" AutomationProperties.Name="{Binding SyncDisplayText}">
                             <Ellipse x:Name="SyncCircle">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
@@ -230,41 +232,27 @@
                         <Viewbox Margin="23.5,0,4,0" HorizontalAlignment="Left" StretchDirection="DownOnly">
                             <TextBlock Text="{Binding SyncDisplayText}" Style="{StaticResource ExpandedLabel}"/>
                         </Viewbox>
+                        <!-- Canvas keeps the hover card out of the sidebar's width calculation. -->
+                        <Canvas Panel.ZIndex="1">
+                            <Viewbox x:Name="SyncCard" Canvas.Bottom="12" Canvas.Left="4" Width="92" Visibility="Collapsed">
+                                <Border Width="252" Padding="14" Background="{DynamicResource Theme.Surface}"
+                                        BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="10">
+                                    <StackPanel>
+                                        <TextBlock Text="Cloud synchronization" Style="{StaticResource DialogSection}"
+                                                   Foreground="{DynamicResource Theme.Text}"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                                            <Ellipse Width="10" Height="10" Fill="{Binding Fill, ElementName=SyncCircle}" Margin="0,0,7,0"/>
+                                            <TextBlock Text="{Binding SyncDisplayText}" Foreground="{DynamicResource Theme.Text}" FontSize="14"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding LastSyncText}" Foreground="{DynamicResource Theme.SecondaryText}"
+                                                   TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                        <Button Style="{StaticResource UploadNowButton}" Click="UploadNow_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </Viewbox>
+                        </Canvas>
                     </Grid>
-                    <Button Style="{StaticResource Action}" Command="{Binding SyncNowCommand}" ToolTip="Upload to cloud">
-                        <Viewbox Style="{StaticResource ButtonIconBox}">
-                            <Path Style="{StaticResource ButtonIcon}" Data="M7.5,21 V25 H24.5 V21 M16,20 V6.5 M9.5,13 L16,6.5 22.5,13"/>
-                        </Viewbox>
-                    </Button>
                 </StackPanel>
-                <Button>
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource Action}">
-                            <Setter Property="ToolTip" Value="Log in"/>
-                            <Setter Property="Command" Value="{Binding SignInCommand}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsLoggedIn}" Value="True">
-                                    <Setter Property="ToolTip" Value="Log out"/>
-                                    <Setter Property="Command" Value="{Binding SignOutCommand}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <Viewbox Style="{StaticResource ButtonIconBox}">
-                        <Path>
-                            <Path.Style>
-                                <Style TargetType="Path" BasedOn="{StaticResource ButtonIcon}">
-                                    <Setter Property="Data" Value="M20.5,11 A4.5,4.5 0 1 1 11.5,11 A4.5,4.5 0 1 1 20.5,11 Z M7.5,25 C7.5,15.5 24.5,15.5 24.5,25"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsLoggedIn}" Value="True">
-                                            <Setter Property="Data" Value="M15,7 H7 V25 H15 M12,16 H25 M20,11 L25,16 20,21"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Path.Style>
-                        </Path>
-                    </Viewbox>
-                </Button>
                 <Button Style="{StaticResource Action}" ToolTip="Settings" Command="{Binding OpenSettingsViewCommand}"
                         Margin="5.5,0,5.5,0">
                     <Viewbox Style="{StaticResource ButtonIconBox}">
