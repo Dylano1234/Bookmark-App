@@ -314,6 +314,21 @@
             <Setter Property="StrokeEndLineCap" Value="Round"/>
         </Style>
         <PathGeometry x:Key="AddIcon" Figures="M8,16 H24 M16,8 V24"/>
+        <DataTemplate x:Key="EditListIcon">
+            <Viewbox Style="{StaticResource ButtonIconBox}">
+                <Canvas Width="32" Height="32">
+                    <Path Fill="{DynamicResource Theme.Text}">
+                        <Path.Data>
+                            <GeometryGroup>
+                                <EllipseGeometry Center="9,16" RadiusX="1.8" RadiusY="1.8"/>
+                                <EllipseGeometry Center="16,16" RadiusX="1.8" RadiusY="1.8"/>
+                                <EllipseGeometry Center="23,16" RadiusX="1.8" RadiusY="1.8"/>
+                            </GeometryGroup>
+                        </Path.Data>
+                    </Path>
+                </Canvas>
+            </Viewbox>
+        </DataTemplate>
         <DataTemplate x:Key="CreateActionIcon">
             <Viewbox Style="{StaticResource ButtonIconBox}">
                 <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}"/>

@@ -226,6 +226,18 @@ namespace Bookmark_App.ViewModels
         {
             history.Dismiss(Screen.ListEditor, committed);
             IsCreateListOpen = false;
+            if (committed)
+            {
+                LoadLists();
+                if (currentViewModel is ListViewModel page && page.CurrentList.id == CreateListViewModel.CurrentList?.id)
+                {
+                    var updated = Lists.FirstOrDefault(l => l.id == page.CurrentList.id);
+                    if (updated == null)
+                        OpenHome();
+                    else if (!ShowList(updated, page.Location))
+                        OpenList(updated);
+                }
+            }
             if (currentViewModel is HomeViewModel homeVM)
             {
                 homeVM.LoadLists();

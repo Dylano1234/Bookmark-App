@@ -16,6 +16,23 @@ public class NavigationHistoryTests
     }
 
     [Fact]
+    public void ListEditorReturnsToFilteredPageAndDeletionRemovesBoth()
+    {
+        var history = new NavigationHistory();
+        var page = List with { Page = 3, Search = "hero", Status = ItemStatus.InProgress };
+        var editor = new Destination(Screen.ListEditor, page.ListId);
+        history.Visit(page);
+        history.Visit(editor);
+        history.Dismiss(Screen.ListEditor);
+        Assert.Equal(page, history.Current);
+        Assert.Equal(editor, Move(history, true));
+        history.RemoveList(1);
+        history.Visit(Home);
+        Assert.Equal(Home, Move(history));
+        Assert.Equal(Home, Move(history, true));
+    }
+
+    [Fact]
     public void RestoresPagesAndNestedEditorsInOrder()
     {
         var history = new NavigationHistory();

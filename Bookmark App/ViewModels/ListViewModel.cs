@@ -11,6 +11,7 @@ namespace Bookmark_App.ViewModels
     public partial class ListViewModel : ObservableObject
     {
         public Models.List _list;
+        public Models.List CurrentList => _list;
         public string Title => _list.title;
         public ListLabels Labels => _list.Labels;
         public IReadOnlyDictionary<string, string> StatusNames { get; }

@@ -81,7 +81,8 @@ public partial class MainViewModel
             case Screen.Settings:
                 IsSettingsViewOpen = true;
                 return true;
-            case Screen.ListEditor when list == null || CurrentViewModel is HomeViewModel:
+            case Screen.ListEditor when list == null || CurrentViewModel is HomeViewModel ||
+                CurrentViewModel is ListViewModel active && active.CurrentList.id == target.ListId:
                 if (list == null) OpenCreateList();
                 else OpenEditList(list);
                 return true;

@@ -134,7 +134,6 @@ namespace Bookmark_App.ViewModels
             CoverImageData = null;
             CoverPreview = null;
             MainViewModel.CloseCreateList(committed: true);
-            MainViewModel.LoadLists();
         }
 
         private async Task DeleteList()
@@ -154,7 +153,6 @@ namespace Bookmark_App.ViewModels
             CoverImageData = null;
             CoverPreview = null;
             MainViewModel.CloseCreateList(committed: true);
-            MainViewModel.LoadLists();
         }
         private void RemoveImage()
         {
