@@ -89,8 +89,7 @@ namespace Bookmark_App.Services
             // Check if title is empty
             if (string.IsNullOrWhiteSpace(title))
             {
-                errorMessage += "- List title cannot be empty.\n";
-                return errorMessage;
+                return ValidationResult.Required("Title");
             }
 
             // Check for duplicate titles
@@ -103,13 +102,13 @@ namespace Bookmark_App.Services
                 // When updating, allow the same title but reject if different list has this title
                 if (titleExists && title != currentList.title)
                 {
-                    errorMessage += "- A list with this title already exists. Please choose a different title.\n";
+                    errorMessage += "- A list with this title already exists.\n";
                 }
             }
             else if (titleExists)
             {
                 // When creating new, reject if any list has this title
-                errorMessage += "- A list with this title already exists. Please choose a different title.\n";
+                errorMessage += "- A list with this title already exists.\n";
             }
 
             return errorMessage;

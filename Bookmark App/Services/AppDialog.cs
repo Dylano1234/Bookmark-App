@@ -16,6 +16,9 @@ internal static class AppDialog
     internal static void Attach(Presenter show) =>
         Host.SetResult(show);
 
+    public static void ShowValidationErrors(string errors) =>
+        Show("Please correct the following errors:\n" + errors.TrimEnd(), "Validation Error", MessageBoxImage.Error);
+
     public static void Show(string message, string title, MessageBoxImage image) =>
         _ = ShowAsync(message, title, image);
 

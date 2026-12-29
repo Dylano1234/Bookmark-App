@@ -326,7 +326,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
                     updCmd.Parameters.AddWithValue("$status", (int)listItem.status);
                     updCmd.Parameters.AddWithValue("$progressCurrent", listItem.progressCurrent);
                     updCmd.Parameters.AddWithValue("$progressMax", listItem.progressMax);
-                    updCmd.Parameters.AddWithValue("$rating", listItem.rating);
+                    updCmd.Parameters.AddWithValue("$rating", (object?)listItem.rating ?? DBNull.Value);
                     updCmd.Parameters.AddWithValue("$url", (object?)listItem.url ?? DBNull.Value);
                     updCmd.Parameters.AddWithValue("$coverImage", (object?)listItem.coverImage ?? DBNull.Value);
                     updCmd.Parameters.AddWithValue("$releaseSchedule", (object?)listItem.ReleaseSchedule ?? DBNull.Value);

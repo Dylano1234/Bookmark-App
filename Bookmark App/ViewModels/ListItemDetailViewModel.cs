@@ -19,11 +19,18 @@ namespace Bookmark_App.ViewModels
 
         public string HeaderTitle => IsNewItem ? "Create New Item" : "Edit Item";
 
+        [ObservableProperty]
+        private ItemNumberInputs? numbers;
+
         private ListItem? _currentListItem;
         public ListItem? CurrentListItem
         {
             get => _currentListItem;
-            set => SetProperty(ref _currentListItem, value);
+            set
+            {
+                if (SetProperty(ref _currentListItem, value))
+                    Numbers = value == null ? null : new ItemNumberInputs(value);
+            }
         }
         private int? _currentListid;
         public int? CurrentListid
@@ -123,7 +130,7 @@ namespace Bookmark_App.ViewModels
         }
         private void SaveListItem()
         {
-            if (CurrentListItem == null) return;
+            if (CurrentListItem == null || Numbers == null) return;
             
             CurrentListItem.genres.Clear();
             if (Genre1 != null) 
@@ -169,13 +176,20 @@ namespace Bookmark_App.ViewModels
                 }
             }
 
+            var errors = Numbers.ValidateAndApply(Labels);
+            if (errors.Length != 0)
+            {
+                AppDialog.ShowValidationErrors(errors);
+                return;
+            }
+
             var result = IsNewItem
                 ? _itemService.AddItem(CurrentListItem, (int)CurrentListid)
                 : _itemService.UpdateItem(CurrentListItem);
 
             if (!result.IsSuccess)
             {
-                AppDialog.Show("Please correct the following errors:\n" + result.ErrorMessage, "Validation Error", MessageBoxImage.Error);
+                AppDialog.ShowValidationErrors(result.ErrorMessage);
                 return;
             }
 

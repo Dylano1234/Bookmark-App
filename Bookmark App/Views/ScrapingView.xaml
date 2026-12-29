@@ -15,8 +15,13 @@
         <Border Style="{StaticResource DialogInset}" Padding="14">
             <StackPanel>
                 <DockPanel>
-                    <TextBlock Text="URL" Width="100" VerticalAlignment="Center"/>
-                    <TextBox Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="URL"
+                    <TextBlock Width="100" VerticalAlignment="Center"><Run Text="URL"/>
+                        <InlineUIContainer BaselineAlignment="Baseline">
+                            <TextBlock Style="{StaticResource RequiredMarker}"
+                                       Visibility="{Binding Text, ElementName=ScrapingUrlInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                        </InlineUIContainer>
+                    </TextBlock>
+                    <TextBox x:Name="ScrapingUrlInput" AutomationProperties.IsRequiredForForm="True" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="URL"
                              Foreground="{DynamicResource Theme.Text}"
                              Text="{Binding ScrapingUrl, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
@@ -24,8 +29,13 @@
                 <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
                 <DockPanel Height="28"
                            ToolTip="Select a configuration for the website you want to scrape.&#x0a;See the app's GitHub README to create your own configurations.">
-                    <TextBlock Text="Website config" Width="100" VerticalAlignment="Center"/>
-                    <Button DockPanel.Dock="Right" Content="Select" Style="{StaticResource DialogActionButton}" Margin="8,0,0,0"
+                    <TextBlock Width="100" VerticalAlignment="Center"><Run Text="Website config"/>
+                        <InlineUIContainer BaselineAlignment="Baseline">
+                            <TextBlock Style="{StaticResource RequiredMarker}"
+                                       Visibility="{Binding SelectedConfigFilePath, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                        </InlineUIContainer>
+                    </TextBlock>
+                    <Button AutomationProperties.IsRequiredForForm="True" DockPanel.Dock="Right" Content="Select" Style="{StaticResource DialogActionButton}" Margin="8,0,0,0"
                             Command="{Binding SelectConfigCommand}"/>
                     <Border Background="{DynamicResource Theme.DetailField}" CornerRadius="5" Padding="6,0">
                         <TextBlock Text="{Binding ConfigFileName}" ToolTip="{Binding ConfigFileName}"

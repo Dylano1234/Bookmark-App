@@ -11,6 +11,8 @@
             ErrorMessage = errorMessage;
         }
 
+        public static string Required(string field) => $"- {field} is required.\n";
+
         public static ValidationResult Success() => new(true);
         public static ValidationResult Failure(string errorMessage) => new(false, errorMessage);
     }

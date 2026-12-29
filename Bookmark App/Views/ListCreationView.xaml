@@ -28,8 +28,13 @@
                 <TextBlock DockPanel.Dock="Top" Text="Information" Style="{StaticResource DialogSection}"/>
                 <Border DockPanel.Dock="Top" Style="{StaticResource DialogInset}" Padding="14">
                     <DockPanel>
-                        <TextBlock Text="Title" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                        <TextBox Foreground="{DynamicResource Theme.Text}" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="List title"
+                        <TextBlock VerticalAlignment="Center" Margin="0,0,14,0"><Run Text="Title"/>
+                            <InlineUIContainer BaselineAlignment="Baseline">
+                                <TextBlock Style="{StaticResource RequiredMarker}"
+                                           Visibility="{Binding Text, ElementName=ListTitleInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                            </InlineUIContainer>
+                        </TextBlock>
+                        <TextBox x:Name="ListTitleInput" AutomationProperties.IsRequiredForForm="True" Foreground="{DynamicResource Theme.Text}" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="List title"
                                  Text="{Binding ListTitle, UpdateSourceTrigger=PropertyChanged}"/>
                     </DockPanel>
                 </Border>

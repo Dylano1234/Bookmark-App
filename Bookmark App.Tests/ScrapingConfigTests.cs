@@ -1,11 +1,21 @@
 using Bookmark_App.Models;
 using Bookmark_App.Scraping;
+using Bookmark_App.ViewModels;
 using System.Globalization;
 
 namespace Bookmark_App.Tests;
 
 public class ScrapingConfigTests
 {
+    [Theory]
+    [InlineData(" ", null, "- URL is required.\n- Website config is required.\n")]
+    [InlineData("invalid address", "config.json", "- URL must be a valid address.\n")]
+    [InlineData("https://example.com", "config.json", "")]
+    public void ScrapingReportsAllInputErrors(string url, string? config, string expected)
+    {
+        Assert.Equal(expected, ScrapingViewModel.ValidateInputs(url, config));
+    }
+
     [Fact]
     public async Task Load_RejectsEmptyConfigBeforeJsonParsing()
     {

@@ -22,6 +22,30 @@ namespace Bookmark_App.Tests
             _service = new ListService(_mockListRepo.Object, _mockItemRepo.Object);
         }
 
+        [Theory]
+        [InlineData(true, null)]
+        [InlineData(true, "")]
+        [InlineData(true, "  ")]
+        [InlineData(false, null)]
+        [InlineData(false, "")]
+        [InlineData(false, "  ")]
+        public void SaveListWithBlankTitleKeepsEditorInput(bool isNew, string? title)
+        {
+            var editor = new Bookmark_App.ViewModels.ListCreationViewModel(null!)
+            {
+                IsNewList = isNew,
+                CurrentList = isNew ? null : new List { title = "Original" },
+                ListTitle = title,
+                CoverImageData = [1, 2]
+            };
+
+            editor.SaveListCommand.Execute(null);
+
+            Assert.Equal(title, editor.ListTitle);
+            Assert.NotNull(editor.CoverImageData);
+            if (!isNew) Assert.Equal("Original", editor.CurrentList!.title);
+        }
+
         #region Helper Methods
         /// <summary>
         /// Creates a valid test image with specified dimensions
@@ -94,7 +118,7 @@ namespace Bookmark_App.Tests
             var result = _service.ValidateListTitle("");
 
             // Assert
-            Assert.Contains("cannot be empty", result);
+            Assert.Equal("- Title is required.\n", result);
         }
 
         [Fact]
@@ -107,7 +131,7 @@ namespace Bookmark_App.Tests
             var result = _service.ValidateListTitle("   ");
 
             // Assert
-            Assert.Contains("cannot be empty", result);
+            Assert.Equal("- Title is required.\n", result);
         }
 
         [Fact]
@@ -218,7 +242,7 @@ namespace Bookmark_App.Tests
             // Assert
             Assert.False(result.IsSuccess);
             Assert.Null(createdList);
-            Assert.Contains("cannot be empty", result.ErrorMessage);
+            Assert.Equal("- Title is required.\n", result.ErrorMessage);
             _mockListRepo.Verify(r => r.Insert(It.IsAny<List>()), Times.Never);
         }
 

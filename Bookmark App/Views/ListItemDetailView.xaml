@@ -49,8 +49,13 @@
                             </Style>
                         </StackPanel.Resources>
                         <DockPanel Height="21">
-                            <TextBlock Text="Title" Width="116" VerticalAlignment="Center"/>
-                            <TextBox ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Width="116" VerticalAlignment="Center"><Run Text="Title"/>
+                                <InlineUIContainer BaselineAlignment="Baseline">
+                                    <TextBlock Style="{StaticResource RequiredMarker}"
+                                               Visibility="{Binding Text, ElementName=ItemTitleInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                                </InlineUIContainer>
+                            </TextBlock>
+                            <TextBox x:Name="ItemTitleInput" AutomationProperties.IsRequiredForForm="True" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="{Binding CurrentListItem.title, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="URL" Width="116" VerticalAlignment="Center"/>
@@ -61,15 +66,15 @@
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="{Binding Labels.CurrentProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.CurrentProgress}" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Text="{Binding Numbers.Current, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="{Binding Labels.MaxProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.MaxProgress}" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Text="{Binding Numbers.Maximum, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Rating" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding CurrentListItem.rating, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBox Text="{Binding Numbers.Rating, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Status" Width="116" VerticalAlignment="Center"/>
@@ -83,12 +88,22 @@
                             </ComboBox>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2.">
-                            <TextBlock Text="Increment amount" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding CurrentListItem.IncrementAmount, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBlock Width="116" VerticalAlignment="Center"><Run Text="Increment amount"/>
+                                <InlineUIContainer BaselineAlignment="Baseline">
+                                    <TextBlock Style="{StaticResource RequiredMarker}"
+                                               Visibility="{Binding Text, ElementName=IncrementAmountInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                                </InlineUIContainer>
+                            </TextBlock>
+                            <TextBox x:Name="IncrementAmountInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Amount, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Highest allowed decimal before wrapping to the next number. Example: 0.2 gives 1.1 → 1.2 → 2.1.">
-                            <TextBlock Text="Increment limit" Width="116" VerticalAlignment="Center"/>
-                            <TextBox Text="{Binding CurrentListItem.IncrementLimit, UpdateSourceTrigger=LostFocus}"/>
+                            <TextBlock Width="116" VerticalAlignment="Center"><Run Text="Increment limit"/>
+                                <InlineUIContainer BaselineAlignment="Baseline">
+                                    <TextBlock Style="{StaticResource RequiredMarker}"
+                                               Visibility="{Binding Text, ElementName=IncrementLimitInput, Converter={StaticResource RequiredMarkerVisibility}}"/>
+                                </InlineUIContainer>
+                            </TextBlock>
+                            <TextBox x:Name="IncrementLimitInput" AutomationProperties.IsRequiredForForm="True" Text="{Binding Numbers.Limit, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Small text that appears above the progress.">
                             <TextBlock Text="Release schedule" Width="116" VerticalAlignment="Center"/>

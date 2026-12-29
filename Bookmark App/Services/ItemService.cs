@@ -77,18 +77,20 @@ namespace Bookmark_App.Services
         /// <returns>Empty string if valid, otherwise contains error messages separated by newlines.</returns>
         public string ValidateListItem(Models.ListItem item)
         {
+            var errors = ValidateTitleAndGenres(item);
+            if (item.IncrementAmount == null) errors += ValidationResult.Required("Increment amount");
+            if (item.IncrementLimit == null) errors += ValidationResult.Required("Increment limit");
+            return errors + ValidateRanges(item.rating, item.IncrementAmount, item.IncrementLimit);
+        }
+
+        internal static string ValidateTitleAndGenres(Models.ListItem item)
+        {
             string errorMessage = string.Empty;
 
             // Check for empty title
             if (string.IsNullOrWhiteSpace(item.title))
             {
-                errorMessage += "- Title is required.\n";
-            }
-
-            // Check rating range (0 is valid as "no rating", but if set must be 1-10)
-            if (item.rating != 0 && (item.rating < 1 || item.rating > 10))
-            {
-                errorMessage += "- Rating must either be 0 or between 1 and 10.\n";
+                errorMessage += ValidationResult.Required("Title");
             }
 
             // Check for duplicate genres
@@ -102,23 +104,23 @@ namespace Bookmark_App.Services
                 errorMessage += "- Duplicate genres selected.\n";
             }
 
-            // Validate increment limit: required, 0.0 through 0.9, maximum one decimal place
-            if (!item.IncrementLimit.HasValue ||
-                item.IncrementLimit.Value < 0.0m ||
-                item.IncrementLimit.Value > 0.9m ||
-                item.IncrementLimit.Value != decimal.Round(item.IncrementLimit.Value, 1))
+            return errorMessage;
+        }
+
+        internal static string ValidateRanges(decimal? rating, decimal? amount, decimal? limit)
+        {
+            var errorMessage = string.Empty;
+            // Check rating range (0 is valid as "no rating", but if set must be 1-10)
+            if (rating != 0 && (rating < 1 || rating > 10))
             {
-                errorMessage += "- Increment limit must be between 0.0 and 0.9 with a maximum of one decimal place.\n";
+                errorMessage += "- Rating must either be 0 or between 1 and 10.\n";
             }
 
-            // Validate increment amount: required, 0.1 through 1.0, maximum one decimal place
-            if (!item.IncrementAmount.HasValue ||
-                item.IncrementAmount.Value < 0.1m ||
-                item.IncrementAmount.Value > 1.0m ||
-                item.IncrementAmount.Value != decimal.Round(item.IncrementAmount.Value, 1))
-            {
+            if (amount is decimal step && (step < 0.1m || step > 1m || step != decimal.Round(step, 1)))
                 errorMessage += "- Increment amount must be between 0.1 and 1.0 with a maximum of one decimal place.\n";
-            }
+
+            if (limit is decimal cap && (cap < 0m || cap > 0.9m || cap != decimal.Round(cap, 1)))
+                errorMessage += "- Increment limit must be between 0.0 and 0.9 with a maximum of one decimal place.\n";
 
             return errorMessage;
         }

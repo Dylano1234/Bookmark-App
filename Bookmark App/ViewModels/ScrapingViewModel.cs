@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Input;
 using Bookmark_App.DataAccess;
 using Bookmark_App.Scraping;
+using Bookmark_App.Services;
 using Microsoft.Win32;
 
 namespace Bookmark_App.ViewModels
@@ -64,17 +65,22 @@ namespace Bookmark_App.ViewModels
                 return;
             }
 
+            var config = LoadConfig(dialog.FileName);
+            if (config == null) return;
+            SelectedConfigFilePath = dialog.FileName;
+            ConfigFileName = config.Name;
+        }
+
+        private static ScrapingConfig? LoadConfig(string path)
+        {
             try
             {
-                var scrapingConfig = ScrapingConfig.Load(dialog.FileName);
-                SelectedConfigFilePath = dialog.FileName;
-                ConfigFileName = scrapingConfig.Name;
+                return ScrapingConfig.Load(path);
             }
             catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidDataException)
             {
-                AppDialog.Show(
-                    $"Could not load scraping config: {ex.Message}",
-                    "Invalid scraping config", MessageBoxImage.Error);
+                AppDialog.ShowValidationErrors($"- Website config could not be loaded. {ex.Message}");
+                return null;
             }
         }
 
@@ -85,14 +91,36 @@ namespace Bookmark_App.ViewModels
             SelectedConfigFilePath = null;
             ConfigFileName = string.Empty;
         }
+        internal static string ValidateInputs(string? url, string? configPath)
+        {
+            var errors = string.Empty;
+            if (string.IsNullOrWhiteSpace(url))
+                errors += ValidationResult.Required("URL");
+            else if (!Uri.TryCreate(url, UriKind.Absolute, out _))
+                errors += "- URL must be a valid address.\n";
+
+            if (string.IsNullOrWhiteSpace(configPath))
+                errors += ValidationResult.Required("Website config");
+            return errors;
+        }
+
         private async Task StartScraping()
         {
+            var errors = ValidateInputs(ScrapingUrl, SelectedConfigFilePath);
+            if (errors.Length != 0)
+            {
+                AppDialog.ShowValidationErrors(errors);
+                return;
+            }
+
+            var scrapingConfig = LoadConfig(SelectedConfigFilePath!);
+            if (scrapingConfig == null) return;
+
             string html;
             var imageInaccessible = false;
             var chapterNumberUnparsed = false;
             try
             {
-                var scrapingConfig = ScrapingConfig.Load(SelectedConfigFilePath);
                 await using var browserService = new BrowserService();
                 await browserService.InitializeAsync();
                 html = await browserService.GetPageContentAsync(ScrapingUrl, scrapingConfig);
@@ -130,9 +158,9 @@ namespace Bookmark_App.ViewModels
                     ListItemDetailViewModel.CurrentListItem.title = listItem.title;
                 }
 
-                if (scrapeResult.ProgressMax.HasValue)
+                if (scrapeResult.ProgressMax.HasValue && ListItemDetailViewModel.Numbers is { } numbers)
                 {
-                    ListItemDetailViewModel.CurrentListItem.progressMax = scrapeResult.ProgressMax.Value;
+                    numbers.Maximum = scrapeResult.ProgressMax.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
 
                 ListItemDetailViewModel.CurrentListItem.url = ScrapingUrl;

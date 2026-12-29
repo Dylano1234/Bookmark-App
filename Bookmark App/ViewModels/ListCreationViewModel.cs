@@ -112,21 +112,22 @@ namespace Bookmark_App.ViewModels
         {
             var listService = new ListService(new DataAccess.ListRepository(), new DataAccess.ItemRepository());
             
+            var title = ListTitle?.Trim() ?? string.Empty;
             var labels = new ListLabels();
             foreach (var field in Fields) labels.Set(field.Key, field.Value);
             ValidationResult result;
             if (IsNewList)
             {
-                result = listService.CreateList(ListTitle.Trim(), CoverImageData, out _, labels);
+                result = listService.CreateList(title, CoverImageData, out _, labels);
             }
             else
             {
-                result = listService.UpdateList(CurrentList, ListTitle.Trim(), CoverImageData, labels);
+                result = listService.UpdateList(CurrentList, title, CoverImageData, labels);
             }
 
             if (!result.IsSuccess)
             {
-                AppDialog.Show($"Please correct the following errors:\n{result.ErrorMessage}", "Validation Error", MessageBoxImage.Warning);
+                AppDialog.ShowValidationErrors(result.ErrorMessage);
                 return;
             }
 
