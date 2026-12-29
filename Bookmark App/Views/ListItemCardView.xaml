@@ -310,7 +310,7 @@
                             Foreground="{DynamicResource Theme.Text}"
                             FontWeight="Bold"
                             VerticalAlignment="Center"
-                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='10,0,0,0'}"
+                            Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='10,0,10,0'}"
                             Cursor="Hand"
                             ToolTip="Edit item"
                             FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=40}"
