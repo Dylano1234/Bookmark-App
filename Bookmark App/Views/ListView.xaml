@@ -110,7 +110,7 @@
                             </TextBox>
                             <TextBlock Text="Search by Title"
                                        Foreground="{DynamicResource Theme.PlaceholderText}"
-                                       Margin="15,5,20,5"
+                                       Margin="16,5,20,5"
                                        IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">

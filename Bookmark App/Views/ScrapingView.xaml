@@ -25,7 +25,7 @@
                     <TextBlock Text="Website config" Width="100" VerticalAlignment="Center"/>
                     <Button DockPanel.Dock="Right" Content="Select" Style="{StaticResource DialogActionButton}" Margin="8,0,0,0"
                             Command="{Binding SelectConfigCommand}"/>
-                    <Border Background="{DynamicResource Theme.DetailField}" Padding="6,0">
+                    <Border Background="{DynamicResource Theme.DetailField}" CornerRadius="5" Padding="6,0">
                         <TextBlock Text="{Binding ConfigFileName}" ToolTip="{Binding ConfigFileName}"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                     </Border>
