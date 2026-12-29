@@ -1,5 +1,8 @@
 ﻿using Google.Apis.Drive.v3;
 using Google.Apis.Upload;
+using Google.Apis.Download;
+using Bookmark_App.Models;
+using System.Text.Json;
 using System.IO;
 using System.Net.Http;
 using DriveFile = Google.Apis.Drive.v3.Data.File;
@@ -17,6 +20,42 @@ namespace Bookmark_App.CloudSync
         public GoogleDriveSyncProvider(DriveService drive)
         {
             _drive = drive ?? throw new ArgumentNullException(nameof(drive));
+        }
+
+        // Inspect the signed-in account directly. Cached IDs and downloaded files can
+        // belong to a previous account or a backup that has since been deleted.
+        internal async Task<CloudBackup?> ReadBackupAsync(CancellationToken ct)
+        {
+            var files = new List<DriveFile>();
+            var request = _drive.Files.List();
+            request.Spaces = "appDataFolder";
+            request.Q = $"trashed=false and (name='{SnapshotFileName}' or name='{ManifestFileName}')";
+            request.Fields = "nextPageToken,incompleteSearch,files(id,name,sha256Checksum)";
+            do
+            {
+                var page = await request.ExecuteAsync(ct);
+                if (page.IncompleteSearch == true || page.Files == null)
+                    throw new IOException("Google Drive could not verify the cloud backup.");
+                files.AddRange(page.Files);
+                request.PageToken = page.NextPageToken;
+            } while (!string.IsNullOrEmpty(request.PageToken));
+
+            if (files.Count == 0)
+                return null;
+
+            var snapshot = files.Find(f => f.Name == SnapshotFileName);
+            var manifest = files.Find(f => f.Name == ManifestFileName);
+            if (files.Count != 2 || string.IsNullOrEmpty(snapshot?.Id) || string.IsNullOrEmpty(manifest?.Id))
+                throw new InvalidDataException("Google Drive has incomplete or duplicate backup files.");
+
+            using var buffer = new MemoryStream();
+            var download = await _drive.Files.Get(manifest.Id).DownloadAsync(buffer, ct);
+            if (download.Status != DownloadStatus.Completed)
+                throw new IOException("Could not read the cloud backup metadata.", download.Exception);
+            buffer.Position = 0;
+            var metadata = await JsonSerializer.DeserializeAsync<SyncManifest>(buffer, cancellationToken: ct)
+                ?? throw new InvalidDataException("The cloud backup metadata is empty.");
+            return CloudBackup.FromManifest(snapshot.Id, manifest.Id, snapshot.Sha256Checksum, metadata);
         }
 
         public async Task UploadSnapshotAndManifestAsync(
@@ -132,6 +171,12 @@ namespace Bookmark_App.CloudSync
                 "Downloading...");
         }
 
+        internal async Task DownloadVerifiedAsync(CloudBackup backup, string path)
+        {
+            await DownloadFileByIdAsync(backup.SnapshotId, path, CancellationToken.None, null, "Downloading...");
+            await backup.VerifySnapshotAsync(path);
+        }
+
         // ---------- Helpers ----------
         private static async Task<FileStream> OpenReadWithRetryAsync(string path, CancellationToken ct)
         {
@@ -173,12 +218,7 @@ namespace Bookmark_App.CloudSync
         {
             try
             {
-                // If we don't have an id yet, try to find by name in folder (helps when state is lost)
-                if (string.IsNullOrWhiteSpace(driveFileId))
-                {
-                    driveFileId = await TryFindFileIdInFolderAsync(folderId, desiredName, ct);
-                }
-
+                // Only update IDs verified by the backup check. A missing ID means create.
                 await using var stream = await OpenReadWithRetryAsync(localPath, ct);
                 activityChanged?.Invoke(stage);
 

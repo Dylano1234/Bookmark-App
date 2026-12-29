@@ -9,6 +9,7 @@ public class SyncDebounceSchedulerTests
     {
         using var scheduler = new SyncDebounceScheduler(
             _ => Task.CompletedTask,
+            _ => Task.FromResult(true),
             debounceDelay: TimeSpan.FromSeconds(2),
             maxWait: TimeSpan.FromSeconds(3));
         scheduler.NotifyDbChanged();

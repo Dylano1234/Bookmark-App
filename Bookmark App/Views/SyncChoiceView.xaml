@@ -8,6 +8,15 @@
              mc:Ignorable="d"
              Foreground="{DynamicResource Theme.Text}" d:DesignWidth="560">
     <StackPanel>
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding GetCloudCommand.IsRunning}" Value="True">
+                        <Setter Property="IsEnabled" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
         <TextBlock Text="Sync Conflict Detected" Style="{StaticResource DialogTitle}"/>
         <TextBlock Text="Your local data and cloud backup differ. Choose which copy to keep."
                    HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20"/>

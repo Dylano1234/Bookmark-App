@@ -117,7 +117,7 @@ namespace Bookmark_App.ViewModels
             : SyncActivityText ?? SyncStatusText;
 
         public ListItemDetailViewModel? ListItemDetailViewModel { get; set; }
-        public SyncChoiceViewModel? SyncChoiceViewModel { get; set; }
+        public SyncChoiceViewModel SyncChoiceViewModel { get; }
         public SettingsViewModel SettingsViewModel { get; }
 
         private bool _isSettingsViewOpen;
@@ -143,7 +143,7 @@ namespace Bookmark_App.ViewModels
         public IAsyncRelayCommand SignOutCommand { get; }
         public ICommand OpenSyncChoiceCommand { get; }
         public ICommand CloseSyncChoiceCommand { get; }
-        public ICommand SyncNowCommand { get; }
+        public IAsyncRelayCommand SyncNowCommand { get; }
 
         public ObservableCollection<List> Lists { get; } = new();
 
@@ -419,6 +419,9 @@ namespace Bookmark_App.ViewModels
 
             _syncScheduler = new SyncDebounceScheduler(
                 syncActionAsync: cloudSync.UploadCurrentDbAsync,
+                approveAutomatic: ct => SyncCoordinator.AutoSyncEnabled
+                    ? ApproveUploadAsync(new GoogleDriveSyncProvider(drive), false, ct)
+                    : Task.FromResult(false),
                 debounceDelay: TimeSpan.FromSeconds(20),
                 maxWait: TimeSpan.FromMinutes(2));
             _syncScheduler.DebounceProgressChanged += (progress, version) =>
@@ -456,94 +459,158 @@ namespace Bookmark_App.ViewModels
         {
             IsSyncChoiceViewOpen = false;
         }
+
+        public bool IsCheckingUpload { get; private set; }
+
         private async Task SyncNow()
         {
-            var result = await AppDialog.ShowAsync(
-                    "Are you sure you want to upload to the cloud?\nIf you do, the data stored on the cloud will be overwritten and gone forever.",
-                    "Upload local data", MessageBoxImage.Warning, DialogAction.Destructive);
-
-            if (!result)
-            {
+            if (!IsLoggedIn || _drive == null || _syncScheduler == null || SyncActivityText != null)
                 return;
+
+            var provider = new GoogleDriveSyncProvider(_drive);
+            try
+            {
+                if (await _syncScheduler.RequestUploadAsync(() => ApproveUploadAsync(provider, true, CancellationToken.None)))
+                    SetAutoSync(true);
             }
-            SyncCoordinator.SyncNowAsync?.Invoke(CancellationToken.None);
-            SyncCoordinator.AutoSyncEnabled = true;
-            SyncStateManager.Current.IsAutoSyncEnabled = true;
+            catch (Exception ex)
+            {
+                // CloudSyncService already reports upload failures.
+                Debug.WriteLine(ex);
+            }
+        }
+
+        private async Task<bool> ApproveUploadAsync(GoogleDriveSyncProvider provider, bool manual, CancellationToken ct)
+        {
+            IsCheckingUpload = manual;
+            ReportSyncActivity("Checking cloud backup");
+            try
+            {
+                CloudBackup? inspected = null;
+                async Task<CloudBackup?> ReadBackup()
+                {
+                    using var check = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    check.CancelAfter(TimeSpan.FromSeconds(20));
+                    inspected = await provider.ReadBackupAsync(check.Token);
+                    ct.ThrowIfCancellationRequested();
+                    return inspected;
+                }
+
+                if (!await CloudBackup.CheckUploadAsync(SyncStateManager.Current, ReadBackup, manual ? ConfirmOverwriteAsync : null))
+                {
+                    if (!manual && inspected != null)
+                        await Application.Current.Dispatcher.InvokeAsync(() => ShowConflict(inspected));
+                    return false;
+                }
+
+                SyncStateManager.Save();
+                return true;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                SetAutoSync(false);
+                var reason = ex is OperationCanceledException ? "The check timed out." : ex.Message;
+                AppDialog.Show($"No data was uploaded. Automatic sync is paused until you retry.\n\n{reason}",
+                    "Could not verify cloud backup", MessageBoxImage.Error);
+                return false;
+            }
+            finally
+            {
+                IsCheckingUpload = false;
+                ReportSyncActivity(null);
+            }
+        }
+
+        private static Task<bool> ConfirmOverwriteAsync(CloudBackup backup)
+        {
+            // A declined overwrite must not be retried by the next timer or on exit.
+            SetAutoSync(false);
+            return AppDialog.ShowAsync(
+                $"The cloud backup from {backup.CreatedUtc.ToLocalTime():g} contains changes that may be missing on this device.\n\nOverwrite it with your local data? Choosing No leaves automatic sync paused.",
+                "Overwrite cloud backup?", MessageBoxImage.Warning, DialogAction.Destructive);
+        }
+
+        private static void SetAutoSync(bool enabled)
+        {
+            SyncCoordinator.AutoSyncEnabled = enabled;
+            SyncStateManager.Current.IsAutoSyncEnabled = enabled;
             SyncStateManager.Save();
         }
+
+        internal void ShowConflict(CloudBackup backup)
+        {
+            SetAutoSync(false);
+            SyncChoiceViewModel.ShowBackup(backup, SyncStateManager.Current.LastSyncedUtc);
+            OpenSyncChoice();
+        }
+
+        internal async Task RestoreCloudAsync(GoogleDriveSyncProvider provider, CloudBackup backup, bool overwriteLocal)
+        {
+            ReportSyncActivity("Downloading...");
+            var path = AppDataConfig.IncomingSnapshotFilePath;
+            await provider.DownloadVerifiedAsync(backup, path);
+            // Local edits may have arrived during the startup download.
+            if (!overwriteLocal && SyncStateManager.Current.IsLocalDirty)
+            {
+                ShowConflict(backup);
+                return;
+            }
+            await DatabaseSnapshotService.RestoreFromSnapshotAsync(path);
+            var state = SyncStateManager.Current;
+            state.LastSyncedSnapshotSha256 = backup.Hash;
+            state.LastSyncedUtc = backup.CreatedUtc;
+            state.DriveSnapshotFileId = backup.SnapshotId;
+            state.DriveManifestFileId = backup.ManifestId;
+            SetAutoSync(true);
+
+            // Editors may reference records that no longer exist in the restored database.
+            IsListItemDetailViewOpen = false;
+            if (IsCreateListOpen)
+                CloseCreateList();
+            LoadLists();
+            if (CurrentViewModel is ListViewModel list && Lists.FirstOrDefault(l => l.id == list._list.id) is { } restored)
+                OpenList(restored);
+            else
+                OpenHome();
+        }
+
         private async Task CheckSyncConflict()
         {
             try
             {
-                var syncProvider = new GoogleDriveSyncProvider(_drive);
+                var provider = new GoogleDriveSyncProvider(_drive);
+                ReportSyncActivity("Checking for cloud updates");
+                var backup = await provider.ReadBackupAsync(CancellationToken.None);
+                if (backup == null) return;
 
-                await syncProvider.DownloadManifestAsync(
-                    AppDataConfig.IncomingManifestFilePath,
-                    activityChanged: ReportSyncActivity,
-                    activityText: "Checking for cloud updates");
-
-                var syncManifest = await ManifestService.ReadManifestAsync(
-                    AppDataConfig.IncomingManifestFilePath);
-
-                if (syncManifest == null) return;
-
-                var state = SyncStateStore.LoadOrCreate();
-
-                if (!string.Equals(syncManifest.SnapshotSha256, state.LastSyncedSnapshotSha256, StringComparison.OrdinalIgnoreCase) && state.IsLocalDirty) // Local has unsynced changes and cloud has different data than last sync -> conflict
+                var state = SyncStateManager.Current;
+                if (!backup.MatchesBaseline(state))
                 {
-                    SyncChoiceViewModel.LocalLastSaved = state.LastSyncedUtc.HasValue
-                                                        ? state.LastSyncedUtc.Value.ToLocalTime().ToString("g")
-                                                        : "Never";
-                    SyncChoiceViewModel.CloudLastSaved = syncManifest.SnapshotCreatedUtc.ToLocalTime().ToString("g");
-                    SyncChoiceViewModel.CloudSaveDevice = $"{syncManifest.DeviceName} ({syncManifest.DeviceId.Substring(0, 8)})";
-                    OpenSyncChoice();
-                } 
-                else if (string.Equals(syncManifest.SnapshotSha256, state.LastSyncedSnapshotSha256, StringComparison.OrdinalIgnoreCase) && state.IsLocalDirty) // Local has unsynced changes and cloud has no new data since last sync -> just upload and overwrite cloud
-                { 
-                    SyncCoordinator.SyncNowAsync?.Invoke(CancellationToken.None);
-                    SyncCoordinator.AutoSyncEnabled = true;
+                    if (state.IsLocalDirty)
+                        ShowConflict(backup);
+                    else
+                        await RestoreCloudAsync(provider, backup, overwriteLocal: false);
+                    return;
                 }
-                else if (!string.Equals(syncManifest.SnapshotSha256, state.LastSyncedSnapshotSha256, StringComparison.OrdinalIgnoreCase) && !state.IsLocalDirty) // Cloud has new data and local has no unsynced changes -> just sync and overwrite local
-                {
-                    SyncCoordinator.AutoSyncEnabled = true;
-                    SyncStateManager.Current.IsAutoSyncEnabled = true;
-                    SyncStateManager.Save();
 
-                    await syncProvider.DownloadSnapshotAsync(
-                        AppDataConfig.IncomingSnapshotFilePath,
-                        activityChanged: ReportSyncActivity);
-                    await DatabaseSnapshotService.RestoreFromSnapshotAsync(AppDataConfig.IncomingSnapshotFilePath);
-                    state = SyncStateStore.LoadOrCreate();
-                    state.LastSyncedSnapshotSha256 = syncManifest.SnapshotSha256;
-                    state.LastSyncedUtc = syncManifest.SnapshotCreatedUtc;
-                    SyncStateStore.Save(state);
-                    SyncStateManager.Reload();
-                    LoadLists();
-                    if (CurrentViewModel is HomeViewModel HomeVM)
-                    {
-                        HomeVM.LoadLists();
-                    }
-                    else if (CurrentViewModel is ListViewModel ListVM)
-                    {
-                        ListVM.LoadItems(ListVM._list, ListVM.SelectedGenreSortOption, ListVM.SelectedSortingOption, ListVM.FilteringTitle, ListVM.Status, ListVM.ItemsPerPage, ListVM.CurrentPage ?? 1);
-                    }
-                }
-                else // No differences between cloud and local, just enable auto sync for future changes
-                {
-                    SyncCoordinator.AutoSyncEnabled = true;
-                    SyncStateManager.Current.IsAutoSyncEnabled = true;
-                    SyncStateManager.Save();
-                }
+                SetAutoSync(true);
+                if (state.IsLocalDirty && SyncCoordinator.SyncNowAsync is { } sync)
+                    await sync(CancellationToken.None);
             }
             catch (Exception ex)
             {
-                // log/show a status, but don't hang startup
+                Debug.WriteLine(ex);
             }
             finally
             {
                 ReportSyncActivity(null);
             }
         }
+
         private void UpdateSyncIndicator()
         {
             var state = SyncStateManager.Current;

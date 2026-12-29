@@ -14,7 +14,8 @@ namespace Bookmark_App.CloudSync
         private CancellationTokenSource? _debounceCts;
         private CancellationTokenSource? _maxWaitCts;
         private Stopwatch? _maxWaitStopwatch;
-        private Task? _currentSyncTask;
+        private Task<bool>? _currentSyncTask;
+        private readonly Func<CancellationToken, Task<bool>> _approveAutomatic;
 
         private bool _maxWaitRunning;
         private bool _syncInProgress;
@@ -42,10 +43,12 @@ namespace Bookmark_App.CloudSync
 
         public SyncDebounceScheduler(
             Func<CancellationToken, Task> syncActionAsync,
+            Func<CancellationToken, Task<bool>> approveAutomatic,
             TimeSpan? debounceDelay = null,
             TimeSpan? maxWait = null)
         {
             _syncActionAsync = syncActionAsync ?? throw new ArgumentNullException(nameof(syncActionAsync));
+            _approveAutomatic = approveAutomatic ?? throw new ArgumentNullException(nameof(approveAutomatic));
             _debounceDelay = debounceDelay ?? TimeSpan.FromSeconds(20);
             _maxWait = maxWait ?? TimeSpan.FromMinutes(2);
         }
@@ -98,7 +101,7 @@ namespace Bookmark_App.CloudSync
         }
 
         /// <summary>
-        /// Manual "Sync now". Cancels timers and runs sync immediately.
+        /// Immediate unattended sync. Cancels timers and runs sync immediately.
         /// If a sync is already in progress, waits for it to complete.
         /// </summary>
         public async Task SyncNowAsync(CancellationToken ct = default)
@@ -107,31 +110,17 @@ namespace Bookmark_App.CloudSync
             
             CancelTimers();
 
-            // Wait for any ongoing sync to complete first
-            Task? taskToAwait = null;
+            Task<bool>? pending;
             lock (_gate)
-            {
-                if (_syncInProgress && _currentSyncTask != null)
-                {
-                    taskToAwait = _currentSyncTask;
-                }
-            }
+                pending = _currentSyncTask;
 
-            if (taskToAwait != null)
-            {
-                try
-                {
-                    await taskToAwait;
-                }
-                catch
-                {
-                    // Sync failed, but we still want to continue
-                }
-            }
+            // Exit must not treat a refused or failed background check as a successful upload.
+            if (pending != null && !await pending.WaitAsync(ct))
+                throw new OperationCanceledException("Previous upload did not complete.");
 
-            // Exit may have been cancelled while waiting for an existing upload.
             ct.ThrowIfCancellationRequested();
-            await TriggerSyncAsync(ct);
+            if (!await TriggerSyncAsync(ct))
+                throw new OperationCanceledException("Upload did not complete.");
         }
 
         private async Task DebounceTimerAsync(CancellationToken ct, long debounceGeneration)
@@ -178,46 +167,58 @@ namespace Bookmark_App.CloudSync
             catch (OperationCanceledException) { }
         }
 
-        private async Task TriggerSyncAsync(CancellationToken externalCt, long? expectedDebounceGeneration = null)
+        // Reserve the same slot as automatic uploads while the user checks a backup.
+        internal Task<bool> RequestUploadAsync(Func<Task<bool>> approve) =>
+            TriggerSyncAsync(CancellationToken.None, approve: approve);
+
+        private async Task<bool> TriggerSyncAsync(CancellationToken externalCt, long? expectedDebounceGeneration = null,
+            Func<Task<bool>>? approve = null)
         {
-            // Ensure only one sync runs at a time.
+            var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             lock (_gate)
             {
                 if ((expectedDebounceGeneration.HasValue && expectedDebounceGeneration.Value != _debounceGeneration) || _syncInProgress)
-                    return;
+                    return false;
 
                 _syncInProgress = true;
+                _currentSyncTask = completion.Task;
             }
 
+            bool approved = false;
+            bool uploaded = false;
             try
             {
                 // Cancel timers for this burst
                 CancelTimers();
 
-                // Create a task for the sync and store it
-                var syncTask = _syncActionAsync(externalCt);
-                lock (_gate)
-                {
-                    _currentSyncTask = syncTask;
-                }
+                approved = await (approve != null ? approve() : _approveAutomatic(externalCt));
+                if (!approved)
+                    return false;
 
-                // Run actual sync (snapshot+manifest+upload)
-                await syncTask;
+                externalCt.ThrowIfCancellationRequested();
+                await _syncActionAsync(externalCt);
+                uploaded = true;
+                return true;
             }
             finally
             {
+                // Do not let a change during the check bypass a refused overwrite.
+                if (!approved)
+                    CancelTimers();
+
                 bool runAgain = false;
 
                 lock (_gate)
                 {
                     _syncInProgress = false;
                     _currentSyncTask = null;
+                    completion.TrySetResult(uploaded);
 
                     // If changes happened while syncing, schedule another burst.
                     if (_pendingChangeWhileSyncing)
                     {
                         _pendingChangeWhileSyncing = false;
-                        runAgain = true;
+                        runAgain = approved;
                         _maxWaitRunning = false; // allow a new max-wait window
                     }
                 }

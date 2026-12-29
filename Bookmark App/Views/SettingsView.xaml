@@ -75,6 +75,9 @@
                                                 <Setter Property="Content" Value="Log out"/>
                                                 <Setter Property="Command" Value="{Binding SignOutCommand}"/>
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding SyncNowCommand.IsRunning}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>

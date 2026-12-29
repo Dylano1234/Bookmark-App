@@ -238,7 +238,7 @@ namespace Bookmark_App.Views
                 return;
 
             e.Cancel = true;
-            if (_closing || _messageResult != null || DataContext is not MainViewModel vm)
+            if (_closing || _messageResult != null || DataContext is not MainViewModel vm || vm.IsCheckingUpload || vm.SyncChoiceViewModel.GetCloudCommand.IsRunning)
                 return;
 
             _closing = true;
