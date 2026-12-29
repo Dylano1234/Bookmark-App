@@ -12,6 +12,15 @@
             Changed?.Invoke();
         }
 
+        internal static void MarkLocalChange()
+        {
+            Current.LastLocalChangeUtc = DateTime.UtcNow;
+            Current.IsLocalDirty = true;
+            Save();
+            if (SyncCoordinator.AutoSyncEnabled)
+                SyncCoordinator.NotifyDbChanged?.Invoke();
+        }
+
         public static void Save()
         {
             SyncStateStore.Save(Current);

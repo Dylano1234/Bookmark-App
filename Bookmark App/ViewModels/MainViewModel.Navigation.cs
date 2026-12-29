@@ -20,7 +20,7 @@ public partial class MainViewModel
     internal void NavigateHistory(bool forward)
     {
         if (restoringHistory || IsSyncChoiceViewOpen || SyncChoiceViewModel.GetCloudCommand.IsRunning ||
-            ListItemDetailViewModel.ScrapingViewModel.StartScrapingCommand.IsRunning)
+            (forward && ListItemDetailViewModel.ScrapingViewModel.StartScrapingCommand.IsRunning))
             return;
 
         if (!forward && TopCloseCommand is { } close)

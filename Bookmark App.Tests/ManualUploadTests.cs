@@ -8,6 +8,18 @@ public class ManualUploadTests
     private static readonly DateTime Baseline = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
     private static readonly string Hash = new('A', 64);
 
+    [Fact]
+    public void DownloadTimeDoesNotHideACloudEditAfterTheRestoredSnapshot()
+    {
+        var state = new SyncState
+        {
+            RestoredSnapshotCreatedUtc = Baseline,
+            LastSyncedUtc = Baseline.AddHours(2)
+        };
+        var backup = new CloudBackup("snapshot", "manifest", Hash, "remote", Baseline.AddHours(1));
+        Assert.True(backup.NeedsConfirmation(state));
+    }
+
     [Theory]
     [InlineData("local", 1, true, false)]
     [InlineData("remote", 1, true, false)]
@@ -48,11 +60,13 @@ public class ManualUploadTests
         var choice = new Bookmark_App.ViewModels.SyncChoiceViewModel(null!);
         choice.ShowBackup(backup, null);
         Assert.Equal("Laptop (abc)", choice.CloudSaveDevice);
-        Assert.Equal("Never", choice.LocalLastSaved);
+        Assert.Equal("Never", choice.LastSyncedText);
+        Assert.Equal("Not recorded", choice.LastLocalChangeText);
         var updated = backup with { DeviceName = "Desktop", DeviceId = "123456789", CreatedUtc = Baseline.AddHours(1) };
-        choice.ShowBackup(updated, Baseline);
+        choice.ShowBackup(updated, Baseline, Baseline.AddHours(1));
+        Assert.Equal(Baseline.AddHours(1).ToLocalTime().ToString("g"), choice.LastLocalChangeText);
         Assert.Equal("Desktop (12345678)", choice.CloudSaveDevice);
-        Assert.Equal(Baseline.ToLocalTime().ToString("g"), choice.LocalLastSaved);
+        Assert.Equal(Baseline.ToLocalTime().ToString("g"), choice.LastSyncedText);
         Assert.Equal(updated.CreatedUtc.ToLocalTime().ToString("g"), choice.CloudLastSaved);
     }
 

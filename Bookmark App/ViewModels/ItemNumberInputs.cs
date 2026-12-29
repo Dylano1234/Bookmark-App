@@ -15,6 +15,21 @@ public sealed partial class ItemNumberInputs(ListItem item) : ObservableObject
     public string? Amount { get; set; } = item.IncrementAmount?.ToString(CultureInfo.InvariantCulture);
     public string? Limit { get; set; } = item.IncrementLimit?.ToString(CultureInfo.InvariantCulture);
 
+    private static bool TryNumber(string input, out decimal value)
+    {
+        const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+        return decimal.TryParse(input, style, CultureInfo.InvariantCulture, out value) ||
+               decimal.TryParse(input, style, CultureInfo.CurrentCulture, out value);
+    }
+
+    internal bool Matches(ListItem original)
+    {
+        static bool Same(string? text, decimal? number) => string.IsNullOrWhiteSpace(text)
+            ? number == null : TryNumber(text.Trim(), out var parsed) && parsed == number;
+        return Same(Current, original.progressCurrent) && Same(Maximum, original.progressMax) &&
+               Same(Rating, original.rating) && Same(Amount, original.IncrementAmount) && Same(Limit, original.IncrementLimit);
+    }
+
     internal string ValidateAndApply(ListLabels labels)
     {
         var errors = ItemService.ValidateTitleAndGenres(item);
@@ -42,10 +57,7 @@ public sealed partial class ItemNumberInputs(ListItem item) : ObservableObject
             }
 
             // Accept the displayed decimal point and the user's local separator, without grouping.
-            const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
-            var input = text.Trim();
-            if (decimal.TryParse(input, style, CultureInfo.InvariantCulture, out var value) ||
-                decimal.TryParse(input, style, CultureInfo.CurrentCulture, out value))
+            if (TryNumber(text.Trim(), out var value))
                 return value;
 
             errors += $"- {name} must be a number.\n";

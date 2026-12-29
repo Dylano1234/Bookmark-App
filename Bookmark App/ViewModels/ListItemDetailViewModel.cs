@@ -22,6 +22,35 @@ namespace Bookmark_App.ViewModels
         [ObservableProperty]
         private ItemNumberInputs? numbers;
 
+        private ListItem? original;
+        private string? OriginalTitle => original?.title;
+
+        internal void BeginEdit(ListItem item)
+        {
+            original = item;
+            CurrentListItem = new ListItem
+            {
+                id = item.id, title = item.title, url = item.url, status = item.status,
+                progressCurrent = item.progressCurrent, progressMax = item.progressMax,
+                rating = item.rating, IncrementAmount = item.IncrementAmount, IncrementLimit = item.IncrementLimit,
+                ReleaseSchedule = item.ReleaseSchedule, coverImage = item.coverImage, genres = new(item.genres)
+            };
+        }
+
+        internal bool HasUnsavedChanges
+        {
+            get
+            {
+                if (original == null || CurrentListItem is not { } draft || Numbers == null) return false;
+                Genre?[] genres = [Genre1, Genre2, Genre3, Genre4, Genre5, Genre6];
+                return (draft.title ?? "") != (original.title ?? "") || (draft.url ?? "") != (original.url ?? "") ||
+                    (draft.ReleaseSchedule ?? "") != (original.ReleaseSchedule ?? "") || draft.status != original.status ||
+                    !draft.coverImage.AsSpan().SequenceEqual(original.coverImage) || !Numbers.Matches(original) ||
+                    !genres.Where(g => g != null && g.id != -1).Select(g => g!.id)
+                        .SequenceEqual(original.genres.Select(g => g.id));
+            }
+        }
+
         private ListItem? _currentListItem;
         public ListItem? CurrentListItem
         {
@@ -200,8 +229,8 @@ namespace Bookmark_App.ViewModels
             if (!IsNewItem && CurrentListItem != null)
             {
                 var result = await AppDialog.ShowAsync(
-                    "Are you sure you want to delete this item?",
-                    "Delete Item", MessageBoxImage.Warning, DialogAction.Destructive);
+                    $"Delete “{OriginalTitle}” from this list? This cannot be undone.",
+                    "Delete item?", MessageBoxImage.Warning, new DialogAction("Delete", Destructive: true));
 
                 if (!result)
                 {

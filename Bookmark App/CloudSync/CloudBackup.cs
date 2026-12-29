@@ -60,7 +60,7 @@ internal sealed record CloudBackup(string SnapshotId, string ManifestId, string 
         if (MatchesBaseline(local))
             return false;
 
-        if (local.LastSyncedUtc is { } lastSync)
+        if ((local.RestoredSnapshotCreatedUtc ?? local.LastSyncedUtc) is { } lastSync)
             return CreatedUtc >= lastSync.ToUniversalTime();
 
         // Without a baseline, a previous upload from this installation is familiar.

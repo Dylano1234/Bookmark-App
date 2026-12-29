@@ -14,6 +14,15 @@
         <TextBlock Text="Source" Style="{StaticResource DialogSection}"/>
         <Border Style="{StaticResource DialogInset}" Padding="14">
             <StackPanel>
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StartScrapingCommand.IsRunning}" Value="True">
+                                <Setter Property="IsEnabled" Value="False"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
                 <DockPanel>
                     <TextBlock Width="100" VerticalAlignment="Center"><Run Text="URL"/>
                         <InlineUIContainer BaselineAlignment="Baseline">
@@ -44,9 +53,17 @@
                 </DockPanel>
             </StackPanel>
         </Border>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Cancel" Style="{StaticResource DialogActionButton}" Margin="0,0,8,0" Command="{Binding CloseScrapingViewCommand}"/>
-            <Button Content="Scrape" Style="{StaticResource DialogPrimaryButton}" Command="{Binding StartScrapingCommand}"/>
-        </StackPanel>
+        <DockPanel Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource DialogPrimaryButton}" Command="{Binding StartScrapingCommand}">
+                <Grid>
+                    <TextBlock Text="Scrape"/>
+                    <ProgressBar Height="2" Margin="0,0,0,-4" VerticalAlignment="Bottom" IsIndeterminate="True"
+                                 Visibility="{Binding StartScrapingCommand.IsRunning, Converter={StaticResource BoolVisibility}}"
+                                 Foreground="{DynamicResource Theme.Background}" Background="Transparent" BorderThickness="0"/>
+                </Grid>
+            </Button>
+            <Button DockPanel.Dock="Right" Content="Cancel" Style="{StaticResource DialogActionButton}" Margin="0,0,8,0" Command="{Binding CloseScrapingViewCommand}"/>
+            <TextBlock Text="{Binding Activity}" VerticalAlignment="Center" Foreground="{DynamicResource Theme.SecondaryText}"/>
+        </DockPanel>
     </StackPanel>
 </UserControl>

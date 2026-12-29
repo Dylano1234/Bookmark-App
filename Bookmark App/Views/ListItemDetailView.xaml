@@ -108,7 +108,7 @@
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Small text that appears above the progress.">
                             <TextBlock Text="Release schedule" Width="116" VerticalAlignment="Center"/>
                             <Grid>
-                        <TextBox Name="ScheduleTextBox" Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBox Name="ScheduleTextBox" Text="{Binding CurrentListItem.ReleaseSchedule, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBlock Text="e.g. Wednesday weekly"
                                    Foreground="{DynamicResource Theme.PlaceholderText}"
                                    Margin="6,0" VerticalAlignment="Center"

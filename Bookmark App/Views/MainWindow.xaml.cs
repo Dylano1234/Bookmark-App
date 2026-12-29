@@ -174,7 +174,7 @@ namespace Bookmark_App.Views
 
         private TaskCompletionSource<bool>? _messageResult;
 
-        private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction action)
+        private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction? action)
         {
             var previousFocus = Keyboard.FocusedElement;
             _messageResult = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -187,15 +187,15 @@ namespace Bookmark_App.Views
                 _ => "\uE946"
             };
             var exitSync = action == DialogAction.ExitSync;
-            var destructive = action == DialogAction.Destructive;
-            var confirm = action != DialogAction.Acknowledge;
+            var destructive = action?.Destructive == true;
+            var confirm = action != null;
             // Keep the safer choice prominent for irreversible actions and early exit.
             var emphasizeCancel = destructive || exitSync;
             AcceptMessage.SetResourceReference(StyleProperty, emphasizeCancel ? "DialogActionButton" : "DialogPrimaryButton");
             DeclineMessage.SetResourceReference(StyleProperty, emphasizeCancel ? "DialogPrimaryButton" : "DialogActionButton");
             ButtonInteractionBehavior.SetIsDestructive(AcceptMessage, destructive);
-            AcceptMessage.Content = exitSync ? "Exit Now" : confirm ? "Yes" : "OK";
-            DeclineMessage.Content = exitSync ? "Cancel" : "No";
+            AcceptMessage.Content = action?.Accept ?? "OK";
+            DeclineMessage.Content = action?.Cancel;
             DeclineMessage.Visibility = confirm ? Visibility.Visible : Visibility.Collapsed;
             AppContent.IsEnabled = false;
             MessageOverlay.Visibility = Visibility.Visible;
@@ -293,6 +293,7 @@ namespace Bookmark_App.Views
             _closing = true;
             try
             {
+                if (!await vm.ConfirmDiscardAsync()) return;
                 if (vm.NeedsExitSync())
                 {
                     var exit = await AppDialog.ShowAsync(
@@ -302,6 +303,7 @@ namespace Bookmark_App.Views
                         return;
                 }
 
+                vm.ListItemDetailViewModel.ScrapingViewModel.StartScrapingCommand.Cancel();
                 await SaveSettingsAsync();
                 _allowClose = true;
                 Application.Current.Shutdown();

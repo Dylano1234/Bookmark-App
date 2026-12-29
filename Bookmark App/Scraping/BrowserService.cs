@@ -24,12 +24,14 @@ namespace Bookmark_App.Scraping
             _browser = browser ?? throw new ArgumentNullException(nameof(browser));
         }
 
-        public async Task InitializeAsync()
+        public async Task InitializeAsync(CancellationToken ct = default)
         {
             if (_browser is not null)
                 return;
 
+            ct.ThrowIfCancellationRequested();
             _playwright = await Playwright.CreateAsync();
+            ct.ThrowIfCancellationRequested();
             var userDataDirectory = Path.Combine(AppDataConfig.AppDataRoot, "browser-user-data");
             Directory.CreateDirectory(userDataDirectory);
 
@@ -179,14 +181,16 @@ namespace Bookmark_App.Scraping
 
         public async ValueTask DisposeAsync()
         {
-            if (_browser is not null)
+            try
             {
-                await _browser.CloseAsync();
-                _browser = null;
+                if (_browser != null) await _browser.CloseAsync();
             }
-
-            _playwright?.Dispose();
-            _playwright = null;
+            finally
+            {
+                _browser = null;
+                _playwright?.Dispose();
+                _playwright = null;
+            }
         }
 
         private static bool IsChromeNotInstalled(PlaywrightException exception)

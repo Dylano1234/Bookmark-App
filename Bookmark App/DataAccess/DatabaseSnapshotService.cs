@@ -131,6 +131,7 @@ namespace Bookmark_App.DataAccess
 
             // Move temp restored -> live
             File.Move(tempRestoredPath, livePath);
+            SyncStateManager.Current.LastLocalChangeUtc = null;
             SyncStateManager.Current.IsLocalDirty = false;
             SyncStateManager.Save();
             // If you want, you can keep .old for recovery, or delete it:

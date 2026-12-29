@@ -12,12 +12,8 @@ namespace Bookmark_App.ViewModels
     {
         public MainViewModel MainViewModel { get; }
 
-        private string _LocalLastSaved;
-        public string LocalLastSaved
-        {
-            get => _LocalLastSaved;
-            set => SetProperty(ref _LocalLastSaved, value);
-        }
+        [ObservableProperty] private string lastSyncedText = "Never";
+        [ObservableProperty] private string lastLocalChangeText = "Not recorded";
         private string _CloudLastSaved;
         public string CloudLastSaved
         {
@@ -40,10 +36,11 @@ namespace Bookmark_App.ViewModels
         }
         private CloudBackup? _backup;
 
-        internal void ShowBackup(CloudBackup backup, DateTime? lastSynced)
+        internal void ShowBackup(CloudBackup backup, DateTime? lastSynced, DateTime? lastLocalChange = null)
         {
             _backup = backup;
-            LocalLastSaved = lastSynced?.ToLocalTime().ToString("g") ?? "Never";
+            LastLocalChangeText = lastLocalChange?.ToLocalTime().ToString("g") ?? "Not recorded";
+            LastSyncedText = lastSynced?.ToLocalTime().ToString("g") ?? "Never";
             CloudLastSaved = backup.CreatedUtc.ToLocalTime().ToString("g");
             CloudSaveDevice = $"{backup.DeviceName} ({backup.DeviceId[..Math.Min(8, backup.DeviceId.Length)]})";
         }
@@ -51,8 +48,8 @@ namespace Bookmark_App.ViewModels
         private async Task KeepLocal()
         {
             var result = await AppDialog.ShowAsync(
-                    "Are you sure you want to keep using this local data?\nDoing so will temporarily disable the automatic cloud sync until you upload your data manually. If you upload this local data to the cloud, the data stored on the cloud will be gone forever.",
-                    "Keep local data", MessageBoxImage.Warning, DialogAction.Confirm);
+                    "Both copies will stay as they are. Automatic sync will remain paused until you upload your local data manually.",
+                    "Keep local data?", MessageBoxImage.Warning, new DialogAction("Keep local"));
 
             if (!result)
             {
@@ -67,8 +64,8 @@ namespace Bookmark_App.ViewModels
         private async Task GetCloud()
         {
             var result = await AppDialog.ShowAsync(
-                    "Are you sure you want to overwrite your local data?\nYour local data will be gone forever.",
-                    "Download cloud data", MessageBoxImage.Warning, DialogAction.Destructive);
+                    "Downloading the cloud backup will overwrite your local data, including any unsaved edits.",
+                    "Download cloud backup?", MessageBoxImage.Warning, new DialogAction("Download", Destructive: true));
 
             if (!result)
             {

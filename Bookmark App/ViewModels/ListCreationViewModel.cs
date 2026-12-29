@@ -30,6 +30,11 @@ namespace Bookmark_App.ViewModels
             OnPropertyChanged(nameof(Fields));
         }
 
+        internal bool HasUnsavedChanges =>
+            (ListTitle?.Trim() ?? "") != (CurrentList?.title ?? "") ||
+            !CoverImageData.AsSpan().SequenceEqual(CurrentList?.coverImage) ||
+            Fields.Any(label => (label.Value?.Trim() ?? "") != (CurrentList?.Labels.Override(label.Key) ?? ""));
+
         private Byte[]? _coverPreview;
         private string? _listTitle;
 
@@ -139,9 +144,11 @@ namespace Bookmark_App.ViewModels
 
         private async Task DeleteList()
         {
+            if (CurrentList == null) return;
+            var count = MainViewModel.CountListItems(CurrentList);
             var result = await AppDialog.ShowAsync(
-                    "Are you sure you want to delete this List?\nDoing so will also delete all Items associated with this List.",
-                    "Delete List", MessageBoxImage.Warning, DialogAction.Destructive);
+                $"Deleting “{CurrentList.title}” will also delete {count} {(count == 1 ? "item" : "items")}. This cannot be undone.",
+                "Delete list?", MessageBoxImage.Warning, new DialogAction("Delete list", Destructive: true));
 
             if (!result)
             {

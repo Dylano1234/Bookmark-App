@@ -96,8 +96,10 @@ namespace Bookmark_App.CloudSync
                     stage: "Uploading...",
                     activityChanged: activityChanged,
                     ct: ct);
-                state.IsLocalDirty = false;
-                SyncStateStore.Save(state);
+                var latest = SyncStateStore.LoadOrCreate();
+                latest.DriveSnapshotFileId = state.DriveSnapshotFileId;
+                latest.DriveManifestFileId = state.DriveManifestFileId;
+                SyncStateStore.Save(latest);
                 SyncStateManager.Reload();
             }
             catch (Exception ex) when (!ct.IsCancellationRequested && IsNetworkError(ex))

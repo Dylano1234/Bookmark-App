@@ -39,10 +39,10 @@
                                Text="Automatic sync pauses until you manually upload your local data."/>
                     <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
                     <StackPanel>
-                        <TextBlock Text="Last saved" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                        <TextBlock Text="{Binding LocalLastSaved}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock Text="Device" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                        <TextBlock Text="This device" FontSize="14" TextWrapping="Wrap"/>
+                        <TextBlock Text="Last local change" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="{Binding LastLocalChangeText}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Last successful sync" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="{Binding LastSyncedText}" FontSize="14" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -55,9 +55,9 @@
                                Text="This overwrites your local data with the cloud backup."/>
                     <Border DockPanel.Dock="Bottom" Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
                     <StackPanel>
-                        <TextBlock Text="Last saved" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="Backup created" Foreground="{DynamicResource Theme.SecondaryText}"/>
                         <TextBlock Text="{Binding CloudLastSaved}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <TextBlock Text="Device" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        <TextBlock Text="Created on" Margin="0,10,0,0" Foreground="{DynamicResource Theme.SecondaryText}"/>
                         <TextBlock Text="{Binding CloudSaveDevice}" FontSize="14" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>

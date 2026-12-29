@@ -23,6 +23,7 @@ namespace Bookmark_App.CloudSync
                 SyncActivityChanged?.Invoke("Uploading...");
 
                 // 1) Create snapshot
+                var snapshotChange = SyncStateManager.Current.LastLocalChangeUtc;
                 await DatabaseSnapshotService.CreateSnapshotAsync(ct);
 
                 if (!System.IO.File.Exists(AppDataConfig.SnapshotPath))
@@ -54,6 +55,10 @@ namespace Bookmark_App.CloudSync
                 var newState = SyncStateStore.LoadOrCreate();
                 newState.LastSyncedSnapshotSha256 = manifest.SnapshotSha256;
                 newState.LastSyncedUtc = DateTime.UtcNow;
+                newState.RestoredSnapshotCreatedUtc = null;
+                // Edits made while uploading still need another sync.
+                if (newState.LastLocalChangeUtc == snapshotChange)
+                    newState.IsLocalDirty = false;
                 SyncStateStore.Save(newState);
                 SyncStateManager.Reload();
 

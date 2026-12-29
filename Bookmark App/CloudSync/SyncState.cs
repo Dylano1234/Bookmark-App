@@ -7,6 +7,8 @@
 
         // Last snapshot that THIS device successfully synced
         public string? LastSyncedSnapshotSha256 { get; set; }
+        public DateTime? LastLocalChangeUtc { get; set; }
+        public DateTime? RestoredSnapshotCreatedUtc { get; set; }
         public DateTime? LastSyncedUtc { get; set; }
 
         // Google Drive bookkeeping

@@ -171,13 +171,19 @@ namespace Bookmark_App.ViewModels
             OpenSettingsViewCommand = new RelayCommand(() => IsSettingsViewOpen = true);
 
             OpenCreateListCommand = new RelayCommand(OpenCreateList);
-            CloseCreateListCommand = new RelayCommand(CloseCreateList);
+            CloseCreateListCommand = new AsyncRelayCommand(async () =>
+            {
+                if (await ConfirmDiscardAsync()) CloseCreateList(false);
+            });
             OpenListCommand = new RelayCommand<List>(OpenList);
             OpenHomeCommand = new RelayCommand(OpenHome);
             OpenUrlCommand = new RelayCommand<string>(OpenUrl);
             OpenListItemDetailViewNewCommand = new RelayCommand(() => OpenItemEditor(new ListItem(), isNew: true));
             OpenListItemDetailViewCommand = new RelayCommand<ListItem>(item => OpenItemEditor(item, isNew: false));
-            CloseListItemDetailViewCommand = new RelayCommand(CloseListItemDetailView);
+            CloseListItemDetailViewCommand = new AsyncRelayCommand(async () =>
+            {
+                if (await ConfirmDiscardAsync()) CloseListItemDetailView(false);
+            });
             OpenEditListCommand = new RelayCommand<List>(OpenEditList);
             InitializeCommand = new AsyncRelayCommand(InitializeAsync);
             SignInCommand = new AsyncRelayCommand(SignInAsync);
@@ -221,7 +227,17 @@ namespace Bookmark_App.ViewModels
             Track(new(Screen.ListEditor));
         }
 
-        public void CloseCreateList() => CloseCreateList(false);
+        internal int CountListItems(List list) =>
+            _itemService.GetItemCount(list, null!, string.Empty, ItemStatus.All);
+
+        internal Task<bool> ConfirmDiscardAsync()
+        {
+            var editor = IsListItemDetailViewOpen && ListItemDetailViewModel.HasUnsavedChanges ? "item"
+                : IsCreateListOpen && CreateListViewModel.HasUnsavedChanges ? "list" : null;
+            return editor == null ? Task.FromResult(true) : AppDialog.ShowAsync(
+                $"You have unsaved changes to this {editor}.", "Discard changes?", MessageBoxImage.Warning, DialogAction.Discard);
+        }
+
         internal void CloseCreateList(bool committed)
         {
             history.Dismiss(Screen.ListEditor, committed);
@@ -288,7 +304,7 @@ namespace Bookmark_App.ViewModels
             editor.Labels = listVM._list.Labels;
             editor.IsNewItem = isNew;
             editor.CurrentListid = listVM._list.id;
-            editor.CurrentListItem = item;
+            editor.BeginEdit(item);
 
             var byId = editor.Genres.ToDictionary(g => g.id);
             var noneGenre = byId.GetValueOrDefault(-1) ?? new Genre { id = -1, name = "None" };
@@ -315,7 +331,6 @@ namespace Bookmark_App.ViewModels
                 case 6: ListItemDetailViewModel.Genre6 = genre; break;
             }
         }
-        public void CloseListItemDetailView() => CloseListItemDetailView(false);
         internal void CloseListItemDetailView(bool committed)
         {
             history.Dismiss(Screen.ItemEditor, committed);
@@ -561,8 +576,8 @@ namespace Bookmark_App.ViewModels
             // A declined overwrite must not be retried by the next timer or on exit.
             SetAutoSync(false);
             return AppDialog.ShowAsync(
-                $"The cloud backup from {backup.CreatedUtc.ToLocalTime():g} contains changes that may be missing on this device.\n\nOverwrite it with your local data? Choosing No leaves automatic sync paused.",
-                "Overwrite cloud backup?", MessageBoxImage.Warning, DialogAction.Destructive);
+                $"The cloud backup from {backup.CreatedUtc.ToLocalTime():g} contains changes that may be missing on this device.\n\nOverwrite it with your local data? Cancelling leaves automatic sync paused.",
+                "Overwrite cloud backup?", MessageBoxImage.Warning, new DialogAction("Overwrite", Destructive: true));
         }
 
         private static void SetAutoSync(bool enabled)
@@ -575,7 +590,7 @@ namespace Bookmark_App.ViewModels
         internal void ShowConflict(CloudBackup backup)
         {
             SetAutoSync(false);
-            SyncChoiceViewModel.ShowBackup(backup, SyncStateManager.Current.LastSyncedUtc);
+            SyncChoiceViewModel.ShowBackup(backup, SyncStateManager.Current.LastSyncedUtc, SyncStateManager.Current.LastLocalChangeUtc);
             OpenSyncChoice();
         }
 
@@ -585,7 +600,7 @@ namespace Bookmark_App.ViewModels
             var path = AppDataConfig.IncomingSnapshotFilePath;
             await provider.DownloadVerifiedAsync(backup, path);
             // Local edits may have arrived during the startup download.
-            if (!overwriteLocal && SyncStateManager.Current.IsLocalDirty)
+            if (!overwriteLocal && (SyncStateManager.Current.IsLocalDirty || IsListItemDetailViewOpen || IsCreateListOpen))
             {
                 ShowConflict(backup);
                 return;
@@ -593,7 +608,8 @@ namespace Bookmark_App.ViewModels
             await DatabaseSnapshotService.RestoreFromSnapshotAsync(path);
             var state = SyncStateManager.Current;
             state.LastSyncedSnapshotSha256 = backup.Hash;
-            state.LastSyncedUtc = backup.CreatedUtc;
+            state.RestoredSnapshotCreatedUtc = backup.CreatedUtc;
+            state.LastSyncedUtc = DateTime.UtcNow;
             state.DriveSnapshotFileId = backup.SnapshotId;
             state.DriveManifestFileId = backup.ManifestId;
             SetAutoSync(true);
@@ -603,7 +619,7 @@ namespace Bookmark_App.ViewModels
                 ListItemDetailViewModel.ScrapingViewModel.CloseScrapingViewCommand.Execute(null);
             IsListItemDetailViewOpen = false;
             if (IsCreateListOpen)
-                CloseCreateList();
+                CloseCreateList(false);
             LoadLists();
             if (CurrentViewModel is ListViewModel list && Lists.FirstOrDefault(l => l.id == list._list.id) is { } restored)
                 OpenList(restored);
@@ -625,7 +641,7 @@ namespace Bookmark_App.ViewModels
                 var state = SyncStateManager.Current;
                 if (!backup.MatchesBaseline(state))
                 {
-                    if (state.IsLocalDirty)
+                    if (state.IsLocalDirty || IsListItemDetailViewOpen || IsCreateListOpen)
                         ShowConflict(backup);
                     else
                         await RestoreCloudAsync(provider, backup, overwriteLocal: false);

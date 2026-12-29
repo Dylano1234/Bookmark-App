@@ -14,6 +14,9 @@ namespace Bookmark_App.ViewModels
 {
     public partial class ScrapingViewModel : ObservableObject
     {
+        [ObservableProperty]
+        private string? activity;
+
         private string _scrapingUrl = string.Empty;
         public string ScrapingUrl
         {
@@ -42,9 +45,13 @@ namespace Bookmark_App.ViewModels
         public IAsyncRelayCommand StartScrapingCommand { get; }
         public ScrapingViewModel(ListItemDetailViewModel listItemDetailViewModel)
         {
-            CloseScrapingViewCommand = new RelayCommand(CloseScrapingView);
-            SelectConfigCommand = new RelayCommand(SelectConfig);
             StartScrapingCommand = new AsyncRelayCommand(StartScraping);
+            CloseScrapingViewCommand = new RelayCommand(() =>
+            {
+                StartScrapingCommand.Cancel();
+                CloseScrapingView();
+            });
+            SelectConfigCommand = new RelayCommand(SelectConfig);
 
             ListItemDetailViewModel = listItemDetailViewModel;
         }
@@ -104,7 +111,29 @@ namespace Bookmark_App.ViewModels
             return errors;
         }
 
-        private async Task StartScraping()
+        private async Task<(Models.ListItem Item, bool ImageInaccessible, decimal? ProgressMax, bool ChapterNumberUnparsed)>
+            ExtractAsync(string url, ScrapingConfig config, CancellationToken ct)
+        {
+            Activity = "Starting browser…";
+            await using var browser = new BrowserService();
+            await browser.InitializeAsync(ct);
+            ct.ThrowIfCancellationRequested();
+
+            // Playwright navigation has no token overload. Leaving this scope closes the
+            // browser context and aborts pending requests before results can be applied.
+            Activity = "Loading website…";
+            var html = await browser.GetPageContentAsync(url, config).WaitAsync(ct);
+            if (html.Contains("challenge-error-text", StringComparison.OrdinalIgnoreCase) ||
+                html.Contains("cf-challenge", StringComparison.OrdinalIgnoreCase))
+                throw new CloudflareChallengeException();
+
+            Activity = "Extracting information…";
+            var genres = ListItemDetailViewModel.Genres.Where(g => g.id != -1).ToList();
+            var pageUri = Uri.TryCreate(browser.FinalUrl, UriKind.Absolute, out var finalUri) ? finalUri : new Uri(url);
+            return await new HtmlParser().ParseAsync(html, genres, pageUri, browser, config).WaitAsync(ct);
+        }
+
+        private async Task StartScraping(CancellationToken ct)
         {
             var errors = ValidateInputs(ScrapingUrl, SelectedConfigFilePath);
             if (errors.Length != 0)
@@ -116,46 +145,24 @@ namespace Bookmark_App.ViewModels
             var scrapingConfig = LoadConfig(SelectedConfigFilePath!);
             if (scrapingConfig == null) return;
 
-            string html;
+            var target = ListItemDetailViewModel.CurrentListItem;
+            if (target == null) return;
+            var url = ScrapingUrl;
             var imageInaccessible = false;
             var chapterNumberUnparsed = false;
             try
             {
-                await using var browserService = new BrowserService();
-                await browserService.InitializeAsync();
-                html = await browserService.GetPageContentAsync(ScrapingUrl, scrapingConfig);
+                var scrapeResult = await ExtractAsync(url, scrapingConfig, ct);
+                if (ct.IsCancellationRequested || !ListItemDetailViewModel.IsScrapingViewOpen ||
+                    !ReferenceEquals(target, ListItemDetailViewModel.CurrentListItem))
+                    return;
 
-                if (html.Contains("challenge-error-text", StringComparison.OrdinalIgnoreCase) ||
-                    html.Contains("cf-challenge", StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new CloudflareChallengeException();
-                }
-
-                var htmlParser = new HtmlParser();
-                var existingGenres = ListItemDetailViewModel.Genres
-                    .Where(genre => genre.id != -1)
-                    .ToList();
-                var pageUri = Uri.TryCreate(browserService.FinalUrl, UriKind.Absolute, out var finalUri)
-                    ? finalUri
-                    : new Uri(ScrapingUrl);
-                var scrapeResult = await htmlParser.ParseAsync(
-                    html,
-                    existingGenres,
-                    pageUri,
-                    browserService,
-                    scrapingConfig);
                 var listItem = scrapeResult.Item;
                 imageInaccessible = scrapeResult.ImageInaccessible;
                 chapterNumberUnparsed = scrapeResult.ChapterNumberUnparsed;
-
-                if (ListItemDetailViewModel.CurrentListItem == null)
-                {
-                    throw new InvalidOperationException("No item is selected to receive scraped data.");
-                }
-
                 if (!string.IsNullOrWhiteSpace(listItem.title))
                 {
-                    ListItemDetailViewModel.CurrentListItem.title = listItem.title;
+                    target.title = listItem.title;
                 }
 
                 if (scrapeResult.ProgressMax.HasValue && ListItemDetailViewModel.Numbers is { } numbers)
@@ -163,18 +170,18 @@ namespace Bookmark_App.ViewModels
                     numbers.Maximum = scrapeResult.ProgressMax.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
 
-                ListItemDetailViewModel.CurrentListItem.url = ScrapingUrl;
+                target.url = url;
                 if (listItem.coverImage is { Length: > 0 })
                 {
-                    ListItemDetailViewModel.CurrentListItem.coverImage = listItem.coverImage;
+                    target.coverImage = listItem.coverImage;
                 }
 
                 if (listItem.genres.Count > 0)
                 {
-                    ListItemDetailViewModel.CurrentListItem.genres.Clear();
+                    target.genres.Clear();
                     foreach (var genre in listItem.genres)
                     {
-                        ListItemDetailViewModel.CurrentListItem.genres.Add(genre);
+                        target.genres.Add(genre);
                     }
 
                     ListItemDetailViewModel.Genre1 = listItem.genres[0];
@@ -186,6 +193,10 @@ namespace Bookmark_App.ViewModels
                 }
                 CloseScrapingView();
 
+            }
+            catch (Exception) when (ct.IsCancellationRequested)
+            {
+                return;
             }
             catch (CloudflareChallengeException ex)
             {
@@ -207,6 +218,11 @@ namespace Bookmark_App.ViewModels
                     $"Scraping failed: {ex.Message}",
                     "Scraping failed", MessageBoxImage.Error);
                 return;
+            }
+
+            finally
+            {
+                Activity = null;
             }
 
             var warnings = new List<string>();

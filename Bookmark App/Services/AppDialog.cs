@@ -2,11 +2,15 @@ using System.Windows;
 
 namespace Bookmark_App;
 
-internal enum DialogAction { Acknowledge, Confirm, Destructive, ExitSync }
+internal sealed record DialogAction(string Accept, string Cancel = "Cancel", bool Destructive = false)
+{
+    internal static readonly DialogAction ExitSync = new("Exit now");
+    internal static readonly DialogAction Discard = new("Discard changes", "Keep editing", true);
+}
 
 internal static class AppDialog
 {
-    internal delegate Task<bool> Presenter(string message, string title, MessageBoxImage image, DialogAction action);
+    internal delegate Task<bool> Presenter(string message, string title, MessageBoxImage image, DialogAction? action);
 
     // Startup warnings can arrive before the main window has loaded.
     private static readonly TaskCompletionSource<Presenter> Host =
@@ -22,7 +26,7 @@ internal static class AppDialog
     public static void Show(string message, string title, MessageBoxImage image) =>
         _ = ShowAsync(message, title, image);
 
-    public static async Task<bool> ShowAsync(string message, string title, MessageBoxImage image, DialogAction action = DialogAction.Acknowledge)
+    public static async Task<bool> ShowAsync(string message, string title, MessageBoxImage image, DialogAction? action = null)
     {
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher == null || dispatcher.HasShutdownStarted)

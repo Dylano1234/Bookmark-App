@@ -59,12 +59,7 @@ namespace Bookmark_App.DataAccess
             cmd.Parameters.AddWithValue("$coverImage", (object?)list.coverImage ?? DBNull.Value);
 
             var newId = (long)cmd.ExecuteScalar();
-            SyncStateManager.Current.IsLocalDirty = true;
-            SyncStateManager.Save();
-            if (SyncCoordinator.AutoSyncEnabled)
-            {
-                SyncCoordinator.NotifyDbChanged?.Invoke();
-            }
+            SyncStateManager.MarkLocalChange();
             return (int)newId;
         }
 
@@ -90,12 +85,7 @@ namespace Bookmark_App.DataAccess
             cmd.Parameters.AddWithValue("$id", list.id);
 
             cmd.ExecuteNonQuery();
-            SyncStateManager.Current.IsLocalDirty = true;
-            SyncStateManager.Save();
-            if (SyncCoordinator.AutoSyncEnabled)
-            {
-                SyncCoordinator.NotifyDbChanged?.Invoke();
-            }
+            SyncStateManager.MarkLocalChange();
         }
 
         public void Delete(List list)
@@ -110,12 +100,7 @@ namespace Bookmark_App.DataAccess
                                 ";
             cmd.Parameters.AddWithValue("$id", list.id);
             cmd.ExecuteNonQuery();
-            SyncStateManager.Current.IsLocalDirty = true;
-            SyncStateManager.Save();
-            if (SyncCoordinator.AutoSyncEnabled)
-            {
-                SyncCoordinator.NotifyDbChanged?.Invoke();
-            }
+            SyncStateManager.MarkLocalChange();
 
         }
     }

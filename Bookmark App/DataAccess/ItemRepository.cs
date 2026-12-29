@@ -363,12 +363,8 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
                 }
 
                 transaction.Commit();
-                SyncStateManager.Current.IsLocalDirty = true;
-                SyncStateManager.Save();
-                if (changed && SyncCoordinator.AutoSyncEnabled)
-                {
-                    SyncCoordinator.NotifyDbChanged?.Invoke();
-                }
+                if (changed)
+                    SyncStateManager.MarkLocalChange();
             }
             catch
             {
@@ -459,12 +455,8 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
                     }
                 }
                 transaction.Commit();
-                SyncStateManager.Current.IsLocalDirty = true;
-                SyncStateManager.Save();
-                if (changed && SyncCoordinator.AutoSyncEnabled)
-                {
-                    SyncCoordinator.NotifyDbChanged?.Invoke();
-                }
+                if (changed)
+                    SyncStateManager.MarkLocalChange();
             }
             catch
             {
@@ -502,12 +494,8 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
                 }
 
                 transaction.Commit();
-                SyncStateManager.Current.IsLocalDirty = true;
-                SyncStateManager.Save();
-                if (changed && SyncCoordinator.AutoSyncEnabled)
-                {
-                    SyncCoordinator.NotifyDbChanged?.Invoke();
-                }
+                if (changed)
+                    SyncStateManager.MarkLocalChange();
             }
             catch
             {
