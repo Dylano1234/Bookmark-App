@@ -116,7 +116,7 @@ namespace Bookmark_App.ViewModels
             ? $"{SyncActivityText![..^3]}{new string('.', _downloadDotCount)}"
             : SyncActivityText ?? SyncStatusText;
 
-        public ListItemDetailViewModel? ListItemDetailViewModel { get; set; }
+        public ListItemDetailViewModel ListItemDetailViewModel { get; }
         public SyncChoiceViewModel SyncChoiceViewModel { get; }
         public SettingsViewModel SettingsViewModel { get; }
 
@@ -124,7 +124,12 @@ namespace Bookmark_App.ViewModels
         public bool IsSettingsViewOpen
         {
             get => _isSettingsViewOpen;
-            set => SetProperty(ref _isSettingsViewOpen, value);
+            set
+            {
+                if (!SetProperty(ref _isSettingsViewOpen, value)) return;
+                if (value) Track(new(Screen.Settings));
+                else history.Dismiss(Screen.Settings);
+            }
         }
 
         public ICommand OpenSettingsViewCommand { get; }
@@ -212,10 +217,13 @@ namespace Bookmark_App.ViewModels
             CreateListViewModel.WindowTitle = "Create New List";
             CreateListViewModel.CurrentList = null;
             IsCreateListOpen = true;
+            Track(new(Screen.ListEditor));
         }
 
-        public void CloseCreateList()
+        public void CloseCreateList() => CloseCreateList(false);
+        internal void CloseCreateList(bool committed)
         {
+            history.Dismiss(Screen.ListEditor, committed);
             IsCreateListOpen = false;
             if (currentViewModel is HomeViewModel homeVM)
             {
@@ -229,10 +237,11 @@ namespace Bookmark_App.ViewModels
         private void OpenList(List list)
         {
             if (list == null) return;
-            CurrentViewModel = new ListViewModel(list, _itemService, _genreService);
+            ShowList(list);
         }
         private void OpenHome()
         {
+            Track(new(Screen.Home));
             CurrentViewModel = new HomeViewModel(_listService);
         }
         private void OpenUrl(string url)
@@ -272,6 +281,7 @@ namespace Bookmark_App.ViewModels
                 AssignGenreProperty(index, item.genres, byId, noneGenre);
 
             IsListItemDetailViewOpen = true;
+            Track(new(Screen.ItemEditor, listVM._list.id, isNew ? null : item.id));
         }
 
         private void AssignGenreProperty(int index, ObservableCollection<Genre> itemGenres, Dictionary<int, Genre> byId, Genre noneGenre)
@@ -290,13 +300,17 @@ namespace Bookmark_App.ViewModels
                 case 6: ListItemDetailViewModel.Genre6 = genre; break;
             }
         }
-        public void CloseListItemDetailView()
+        public void CloseListItemDetailView() => CloseListItemDetailView(false);
+        internal void CloseListItemDetailView(bool committed)
         {
-            IsListItemDetailViewOpen = false;
+            history.Dismiss(Screen.ItemEditor, committed);
             if (currentViewModel is ListViewModel listVM)
             {
                 listVM.LoadItems(listVM._list, listVM.SelectedGenreSortOption, listVM.SelectedSortingOption, listVM.FilteringTitle, listVM.Status, listVM.ItemsPerPage, (int)listVM.CurrentPage);
             }
+            IsListItemDetailViewOpen = false;
+            if (currentViewModel is ListViewModel refreshed)
+                history.UpdatePage(refreshed.Location);
             ListItemDetailViewModel.ResetGenres();
         }
         private void OpenEditList(Models.List currentList)
@@ -308,6 +322,7 @@ namespace Bookmark_App.ViewModels
             CreateListViewModel.CoverImageData = currentList.coverImage;
             CreateListViewModel.CoverPreview = currentList.coverImage;
             IsCreateListOpen = true;
+            Track(new(Screen.ListEditor, currentList.id));
         }
         private async Task InitializeAsync()
         {
@@ -568,6 +583,8 @@ namespace Bookmark_App.ViewModels
             SetAutoSync(true);
 
             // Editors may reference records that no longer exist in the restored database.
+            if (ListItemDetailViewModel.IsScrapingViewOpen)
+                ListItemDetailViewModel.ScrapingViewModel.CloseScrapingViewCommand.Execute(null);
             IsListItemDetailViewOpen = false;
             if (IsCreateListOpen)
                 CloseCreateList();
@@ -576,6 +593,8 @@ namespace Bookmark_App.ViewModels
                 OpenList(restored);
             else
                 OpenHome();
+            history.Reset(CurrentViewModel is ListViewModel page ? page.Location : new(Screen.Home));
+            if (IsSettingsViewOpen) Track(new(Screen.Settings));
         }
 
         private async Task CheckSyncConflict()

@@ -174,6 +174,24 @@ namespace Bookmark_App.ViewModels
             LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
         }
 
+        internal event Action? PageChanged;
+
+        internal Destination Location => new(Screen.List, _list.id, Page: CurrentPage ?? 1,
+            Status: Status, GenreId: SelectedGenreSortOption?.id ?? -1,
+            Sort: SelectedSortingOption, Search: FilteringTitle);
+
+        // Restore before binding the view, without firing selection commands or search timers.
+        internal void RestorePage(Destination page)
+        {
+            _filterDebounceTimer.Stop();
+            _selectedGenreSortOption = Genres.FirstOrDefault(g => g.id == page.GenreId) ?? Genres[0];
+            _selectedSortingOption = page.Sort;
+            _filteringTitle = page.Search;
+            Status = page.Status;
+            CurrentPage = page.Page;
+            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, page.Page);
+        }
+
         private void SetStatus(ItemStatus status)
         {
             ResetCurrentPage();
@@ -205,9 +223,12 @@ namespace Bookmark_App.ViewModels
         public void LoadItems(List list, Genre genreFilter, string sort, string titleSearch, ItemStatus status, int itemsPerPage, int currentPage)
         {
             Items.Clear();
+            LoadPageNumbers();
+            if (currentPage > TotalPages)
+                CurrentPage = currentPage = TotalPages.Value;
             foreach (var l in _itemService.GetAllItemsByList(list, genreFilter, sort, titleSearch, status, itemsPerPage, currentPage))
                 Items.Add(l);
-            LoadPageNumbers();
+            PageChanged?.Invoke();
         }
 
         private void LoadGenres()
@@ -284,7 +305,8 @@ namespace Bookmark_App.ViewModels
         }
         private void LoadPageNumbers()
         {
-            TotalPages = _itemService.GetItemCount(_list, SelectedGenreSortOption, FilteringTitle, Status) / ItemsPerPage + 1;
+            var count = _itemService.GetItemCount(_list, SelectedGenreSortOption, FilteringTitle, Status);
+            TotalPages = Math.Max(1, (count + ItemsPerPage - 1) / ItemsPerPage);
         }
         private void ResetCurrentPage()
         {

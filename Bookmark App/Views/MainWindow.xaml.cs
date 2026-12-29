@@ -65,6 +65,8 @@ namespace Bookmark_App.Views
             InitializeComponent();
             Title = $"Bookmark App {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
             DataContext = new MainViewModel();
+            CommandBindings.Add(new CommandBinding(NavigationCommands.BrowseBack, (_, _) => Browse(false)));
+            CommandBindings.Add(new CommandBinding(NavigationCommands.BrowseForward, (_, _) => Browse(true)));
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
             SourceInitialized += OnSourceInitialized;
@@ -223,6 +225,45 @@ namespace Bookmark_App.Views
         private void Message_Click(object sender, RoutedEventArgs e) =>
             _messageResult?.TrySetResult(sender == AcceptMessage);
 
+        private void Browse(bool forward)
+        {
+            if (!_closing && _messageResult == null && DataContext is MainViewModel vm)
+                vm.NavigateHistory(forward);
+        }
+
+        protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
+            {
+                e.Handled = true;
+                Browse(e.ChangedButton == MouseButton.XButton2);
+                return;
+            }
+            base.OnPreviewMouseDown(e);
+        }
+
+        // Suppress the matching release so Windows cannot also issue a browser command.
+        protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
+                e.Handled = true;
+            else
+                base.OnPreviewMouseUp(e);
+        }
+
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (key is Key.BrowserBack or Key.BrowserForward ||
+                (Keyboard.Modifiers == ModifierKeys.Alt && key is Key.Left or Key.Right))
+            {
+                e.Handled = true;
+                if (!e.IsRepeat) Browse(key is Key.BrowserForward or Key.Right);
+                return;
+            }
+            base.OnPreviewKeyDown(e);
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -235,14 +276,7 @@ namespace Bookmark_App.Views
             if (e.IsRepeat || _messageResult != null || vm.IsSyncChoiceViewOpen)
                 return;
 
-            ICommand? close = vm.IsListItemDetailViewOpen
-                ? vm.ListItemDetailViewModel is { IsScrapingViewOpen: true } editor
-                    ? editor.ScrapingViewModel.CloseScrapingViewCommand
-                    : vm.CloseListItemDetailViewCommand
-                : vm.IsCreateListOpen ? vm.CloseCreateListCommand
-                : vm.IsSettingsViewOpen ? vm.SettingsViewModel.CloseCommand
-                : null;
-
+            var close = vm.TopCloseCommand;
             if (close?.CanExecute(null) == true)
                 close.Execute(null);
         }

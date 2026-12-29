@@ -112,7 +112,7 @@ namespace Bookmark_App.ViewModels
             ListTitle = string.Empty;
             CoverImageData = null;
             CoverPreview = null;
-            MainViewModel.CloseCreateList();
+            MainViewModel.CloseCreateList(committed: true);
             MainViewModel.LoadLists();
         }
 
@@ -128,10 +128,11 @@ namespace Bookmark_App.ViewModels
             }
             var listService = new ListService(new DataAccess.ListRepository(), new DataAccess.ItemRepository());
             listService.DeleteList(CurrentList);
+            MainViewModel.ForgetList(CurrentList.id);
             ListTitle = string.Empty;
             CoverImageData = null;
             CoverPreview = null;
-            MainViewModel.CloseCreateList();
+            MainViewModel.CloseCreateList(committed: true);
             MainViewModel.LoadLists();
         }
         private void RemoveImage()
@@ -157,8 +158,7 @@ namespace Bookmark_App.ViewModels
                 }
                 CoverPreview = bit;
                 CoverImageData = bit;
-                if (CurrentList != null)
-                    CurrentList.coverImage = CoverImageData;
+
             }
             else
             {

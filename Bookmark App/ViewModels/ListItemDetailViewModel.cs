@@ -99,7 +99,11 @@ namespace Bookmark_App.ViewModels
         public bool IsScrapingViewOpen
         {
             get => _isScrapingViewOpen;
-            set => SetProperty(ref _isScrapingViewOpen, value);
+            set
+            {
+                if (SetProperty(ref _isScrapingViewOpen, value))
+                    MainViewModel.TrackScraping(value);
+            }
         }
 
         public ListItemDetailViewModel(MainViewModel mainViewModel, ItemService itemService, GenreService genreService)
@@ -176,7 +180,7 @@ namespace Bookmark_App.ViewModels
                 return;
             }
 
-            MainViewModel.CloseListItemDetailView();
+            MainViewModel.CloseListItemDetailView(committed: true);
         }
         private async Task DeleteListItem()
         {
@@ -192,7 +196,8 @@ namespace Bookmark_App.ViewModels
                 }
 
                 _itemService.DeleteItem(CurrentListItem);
-                MainViewModel.CloseListItemDetailView();
+                MainViewModel.ForgetItem(CurrentListid.Value, CurrentListItem.id);
+                MainViewModel.CloseListItemDetailView(committed: true);
             }
         }
         private void SelectImage()
