@@ -164,24 +164,31 @@
                     </Viewbox>
                 </Button>
             </StackPanel>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ScrollViewer.Template>
-                    <ControlTemplate TargetType="ScrollViewer">
-                        <Grid>
-                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="2.5,0"/>
-                            <ScrollBar x:Name="PART_VerticalScrollBar" Width="2.5" MinWidth="0" HorizontalAlignment="Right"
-                                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
-                                       Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
-                        </Grid>
-                    </ControlTemplate>
-                </ScrollViewer.Template>
-                <ItemsControl ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
-            </ScrollViewer>
-
-            <StackPanel Grid.Row="2" Margin="0,4,0,5">
-                <Button Style="{StaticResource Action}" Command="{Binding OpenCreateListCommand}" ToolTip="Create list"
+            <Grid Grid.Row="1" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer.Template>
+                        <ControlTemplate TargetType="ScrollViewer">
+                            <Grid>
+                                <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="2.5,0"/>
+                                <ScrollBar x:Name="PART_VerticalScrollBar" Width="2.5" MinWidth="0" HorizontalAlignment="Right"
+                                           Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                           Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                            </Grid>
+                        </ControlTemplate>
+                    </ScrollViewer.Template>
+                    <ItemsControl ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
+                </ScrollViewer>
+                <Button Grid.Row="1" Style="{StaticResource Action}" Margin="5.5,2,5.5,4"
+                        Command="{Binding OpenCreateListCommand}" ToolTip="Create list"
                         ContentTemplate="{StaticResource CreateActionIcon}"/>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Margin="0,0,0,5">
                 <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
                     <Grid Height="12" Margin="0,-2,0,2">
                         <Grid Width="8" Height="8" HorizontalAlignment="Left" Margin="9,0,0,0" ToolTip="{Binding SyncDisplayText}" AutomationProperties.Name="{Binding SyncDisplayText}">
