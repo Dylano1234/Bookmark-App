@@ -14,49 +14,14 @@
                       Stretch="Uniform"
                       StretchDirection="DownOnly"
                       HorizontalAlignment="Stretch">
-                 <Border x:Name="CardSurface" SnapsToDevicePixels="True"
+                 <Grid>
+    <Border x:Name="CardSurface" SnapsToDevicePixels="True"
                          Height="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=129}"
                          Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=4}"
                          CornerRadius="18"
                          Background="{DynamicResource Theme.Surface}"
+                         BorderThickness="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"
                          Padding="4">
-        <Border.Style>
-            <Style TargetType="Border">
-                <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
-                <Setter Property="BorderThickness" Value="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=3}"/>
-
-                <Style.Triggers>
-
-                    <!-- Planning -->
-                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Planning}">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusPlanning}"/>
-                    </DataTrigger>
-
-                    <!-- In Progress -->
-                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.InProgress}">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusInProgress}"/>
-                    </DataTrigger>
-
-                    <!-- Completed -->
-                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Completed}">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusCompleted}"/>
-                    </DataTrigger>
-
-                    <!-- On Hold -->
-                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.OnHold}">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusOnHold}"/>
-                    </DataTrigger>
-
-                    <!-- Dropped -->
-                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Dropped}">
-                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusDropped}"/>
-                    </DataTrigger>
-
-                </Style.Triggers>
-            </Style>
-        </Border.Style>
-        
-
         <Grid>
             <Grid.ColumnDefinitions>
                 <!-- cover -->
@@ -72,14 +37,14 @@
             <Border Grid.Column="0" Margin="-5,-5,-1,-5" CornerRadius="17,0,0,17"
                     Visibility="{Binding Visibility, ElementName=StatusGradient}"
                     IsHitTestVisible="False"
-                    Background="{Binding BorderBrush, ElementName=CardSurface}"/>
+                    Background="{Binding BorderBrush, ElementName=CardFrame}"/>
             <Border x:Name="StatusGradient" Grid.Column="1" Grid.ColumnSpan="3"
                     Visibility="{Binding DataContext.SettingsViewModel.ShowStatusGradient, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}, FallbackValue=Visible}"
-                    HorizontalAlignment="Left" Margin="-1,-4,0,-4"
+                    HorizontalAlignment="Left" Margin="-1,-5,0,-5"
                     IsHitTestVisible="False">
                 <Border.Background>
                     <MultiBinding Converter="{x:Static local:StatusFade.Instance}">
-                        <Binding ElementName="CardSurface" Path="BorderBrush"/>
+                        <Binding ElementName="CardFrame" Path="BorderBrush"/>
                         <Binding ElementName="CardSurface" Path="Background"/>
                     </MultiBinding>
                 </Border.Background>
@@ -324,5 +289,46 @@
             </Grid>
         </Grid>
     </Border>
+    <!-- Paint the frame last so fractional scaling cannot expose the surface at the fade edges. -->
+    <Border x:Name="CardFrame" IsHitTestVisible="False" SnapsToDevicePixels="True"
+            Margin="{Binding Margin, ElementName=CardSurface}"
+            CornerRadius="{Binding CornerRadius, ElementName=CardSurface}"
+            BorderThickness="{Binding BorderThickness, ElementName=CardSurface}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+
+                <Style.Triggers>
+
+                    <!-- Planning -->
+                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Planning}">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusPlanning}"/>
+                    </DataTrigger>
+
+                    <!-- In Progress -->
+                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.InProgress}">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusInProgress}"/>
+                    </DataTrigger>
+
+                    <!-- Completed -->
+                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Completed}">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusCompleted}"/>
+                    </DataTrigger>
+
+                    <!-- On Hold -->
+                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.OnHold}">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusOnHold}"/>
+                    </DataTrigger>
+
+                    <!-- Dropped -->
+                    <DataTrigger Binding="{Binding status}" Value="{x:Static m:ItemStatus.Dropped}">
+                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.StatusDropped}"/>
+                    </DataTrigger>
+
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+    </Border>
+    </Grid>
     </Viewbox>
 </UserControl>
