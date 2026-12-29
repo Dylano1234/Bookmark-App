@@ -40,11 +40,20 @@ public static class ThemeStore
             if (string.IsNullOrWhiteSpace(name) || !names.Add(name.Trim()) || colors is null)
                 throw new JsonException($"Invalid or duplicate theme name '{name}'.");
 
-            if (!presets.TryGetValue(name.Trim(), out var theme))
+            var preset = presets.TryGetValue(name.Trim(), out var theme);
+            if (theme == null)
                 theme = Theme.CreateDark();
             theme.Name = name.Trim();
+            System.Windows.Media.Color? legacyText = null;
             foreach (var (key, hex) in colors)
             {
+                if (key.Equals("StatusText", StringComparison.OrdinalIgnoreCase) && ThemeColors.TryParseHex(hex, out var shared))
+                {
+                    // White was generated for every preset before individual label colors existed.
+                    if (!preset || shared != System.Windows.Media.Colors.White)
+                        legacyText = shared;
+                    continue;
+                }
                 // Older files stored a separate outline before borders matched the field fill.
                 if (key.Equals("FieldOutline", StringComparison.OrdinalIgnoreCase))
                     continue;
@@ -53,6 +62,10 @@ public static class ThemeStore
                     throw new JsonException($"Invalid color '{key}' in '{name}'. Use a known color name and #RRGGBB.");
                 theme[info.Group] = color;
             }
+
+            foreach (var group in ThemeColors.StatusForegrounds)
+                if (!colors.Keys.Contains(group.ToString(), StringComparer.OrdinalIgnoreCase))
+                    theme[group] = legacyText ?? theme[ThemeColor.Text];
 
             // Older files may customize the sidebar, text or border without specifying window colors.
             if (!colors.Keys.Contains("TitleBar", StringComparer.OrdinalIgnoreCase))

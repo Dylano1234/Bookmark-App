@@ -69,6 +69,12 @@ namespace Bookmark_App.Services
         public Dictionary<ItemStatus, int> GetStatusCounts(List list, Genre? genreFilter, string? titleSearch) =>
             _itemRepo.GetStatusCounts(list, genreFilter, titleSearch);
 
+        internal void UpdateRating(ListItem item, decimal? rating)
+        {
+            _itemRepo.UpdateRating(item.id, rating);
+            item.rating = rating;
+        }
+
         public void UpdateStatus(int id, ItemStatus status)
         {
             if (status == ItemStatus.All || !Enum.IsDefined(status))

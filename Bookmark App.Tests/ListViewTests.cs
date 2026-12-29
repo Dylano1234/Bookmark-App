@@ -24,6 +24,23 @@ public class ListViewTests
     }
 
     [Fact]
+    public void InlineRatingValidatesBeforeWritingAndCanBeCleared()
+    {
+        var page = Create();
+        var item = new ListItem { id = 4, rating = 7 };
+        foreach (var input in new[] { "abc", "-1", "0.5", "11" })
+            Assert.NotEmpty(page.ChangeRating(item, input));
+        items.Verify(r => r.UpdateRating(4, It.IsAny<decimal?>()), Times.Never);
+        Assert.Equal(7m, item.rating);
+        Assert.Empty(page.ChangeRating(item, "8.5"));
+        Assert.Equal(8.5m, item.rating);
+        items.Verify(r => r.UpdateRating(4, 8.5m), Times.Once);
+        Assert.Empty(page.ChangeRating(item, ""));
+        Assert.Null(item.rating);
+        items.Verify(r => r.UpdateRating(4, null), Times.Once);
+    }
+
+    [Fact]
     public void PaginationUsesSelectedStatusAndClampsJumps()
     {
         var page = Create(41, 12);

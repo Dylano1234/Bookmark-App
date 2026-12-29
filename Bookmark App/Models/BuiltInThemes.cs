@@ -30,7 +30,6 @@ namespace Bookmark_App.Models
             [ThemeColor.Text] = "#F2F2F2",
             [ThemeColor.SecondaryText] = "#9A9A9A",
             [ThemeColor.PlaceholderText] = "#6B6B6B",
-            [ThemeColor.StatusText] = "#FFFFFF",
             [ThemeColor.StatusAll] = "#5B4FC4",
             [ThemeColor.StatusInProgress] = "#1E9E3A",
             [ThemeColor.StatusCompleted] = "#2F3FB0",
@@ -61,7 +60,6 @@ namespace Bookmark_App.Models
             [ThemeColor.Text] = "#E6ECF7",
             [ThemeColor.SecondaryText] = "#9AA8C7",
             [ThemeColor.PlaceholderText] = "#6C7A99",
-            [ThemeColor.StatusText] = "#FFFFFF",
             [ThemeColor.StatusAll] = "#6C5CE7",
             [ThemeColor.StatusInProgress] = "#1F9D74",
             [ThemeColor.StatusCompleted] = "#3867D6",
@@ -92,7 +90,6 @@ namespace Bookmark_App.Models
             [ThemeColor.Text] = "#3B2330",
             [ThemeColor.SecondaryText] = "#7A5566",
             [ThemeColor.PlaceholderText] = "#A88896",
-            [ThemeColor.StatusText] = "#FFFFFF",
             [ThemeColor.StatusAll] = "#9B6FC9",
             [ThemeColor.StatusInProgress] = "#4FA37A",
             [ThemeColor.StatusCompleted] = "#5873C9",
@@ -118,6 +115,8 @@ namespace Bookmark_App.Models
                     : info.DarkDefault;
             }
 
+            foreach (var group in ThemeColors.StatusForegrounds)
+                theme[group] = theme[ThemeColor.Text];
             theme[ThemeColor.TitleBar] = theme[ThemeColor.Sidebar];
             theme[ThemeColor.TitleBarText] = theme[ThemeColor.Text];
             theme[ThemeColor.WindowBorder] = theme[ThemeColor.Border];

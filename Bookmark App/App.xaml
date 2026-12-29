@@ -24,7 +24,12 @@
         <SolidColorBrush x:Key="Theme.Text" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="Theme.SecondaryText" Color="#AAAAAA"/>
         <SolidColorBrush x:Key="Theme.PlaceholderText" Color="#808080"/>
-        <SolidColorBrush x:Key="Theme.StatusText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusAllText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusInProgressText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusCompletedText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusOnHoldText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusDroppedText" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Theme.StatusPlanningText" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="Theme.StatusAll" Color="#5B4FC4"/>
         <SolidColorBrush x:Key="Theme.StatusInProgress" Color="#1E9E3A"/>
         <SolidColorBrush x:Key="Theme.StatusCompleted" Color="#2F3FB0"/>

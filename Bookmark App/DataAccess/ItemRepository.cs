@@ -282,6 +282,19 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
             return counts;
         }
 
+        public void UpdateRating(int id, decimal? rating)
+        {
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "UPDATE items SET rating = $rating WHERE id = $id";
+            cmd.Parameters.AddWithValue("$rating", (object?)rating ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$id", id);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The item is no longer available.");
+            SyncStateManager.MarkLocalChange();
+        }
+
         public void UpdateStatus(int id, ItemStatus status)
         {
             using var connection = new SqliteConnection(AppDataConfig.ConnectionString);

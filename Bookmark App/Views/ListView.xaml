@@ -169,7 +169,7 @@
                     <Button Content="{Binding StatusLabels[All]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusAll}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusAllText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -181,7 +181,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.All}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
@@ -194,7 +194,7 @@
                     <Button Content="{Binding StatusLabels[InProgress]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusInProgress}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusInProgressText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -206,7 +206,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.InProgress}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
@@ -219,7 +219,7 @@
                     <Button Content="{Binding StatusLabels[Completed]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusCompleted}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusCompletedText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -231,7 +231,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Completed}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
@@ -244,7 +244,7 @@
                     <Button Content="{Binding StatusLabels[OnHold]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusOnHold}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusOnHoldText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -256,7 +256,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.OnHold}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
@@ -269,7 +269,7 @@
                     <Button Content="{Binding StatusLabels[Dropped]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusDropped}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusDroppedText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -281,7 +281,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Dropped}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>
@@ -294,7 +294,7 @@
                     <Button Content="{Binding StatusLabels[Planning]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusPlanning}"
-                            Foreground="{DynamicResource Theme.StatusText}"
+                            Foreground="{DynamicResource Theme.StatusPlanningText}"
                             FontSize="20"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
@@ -306,7 +306,7 @@
                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="{x:Static m:ItemStatus.Planning}">
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource Self}}"/>
                                         <Setter Property="BorderThickness" Value="2"/>
                                         <Setter Property="Padding" Value="1"/>
                                     </DataTrigger>

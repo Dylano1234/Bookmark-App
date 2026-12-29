@@ -1,5 +1,6 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Bookmark_App.Converters;
 
 namespace Bookmark_App.Views
@@ -9,6 +10,50 @@ namespace Bookmark_App.Views
     /// </summary>
     public partial class ListItemCardView : UserControl
     {
+        private void Rating_ItemChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (((TextBox)sender).IsKeyboardFocused) Keyboard.ClearFocus();
+        }
+
+        private void Rating_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (RatingInput.IsKeyboardFocused) return;
+            e.Handled = true;
+            RatingInput.Focus();
+        }
+
+        private void Rating_Focus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            if (DataContext is not Models.ListItem item) return;
+            RatingInput.Text = item.rating is null or 0 ? "" : item.rating.Value.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+            RatingInput.SelectAll();
+        }
+
+        private void Rating_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key is not (Key.Enter or Key.Escape)) return;
+            e.Handled = true;
+            if (e.Key == Key.Enter && DataContext is Models.ListItem item &&
+                Window.GetWindow(this)?.DataContext is ViewModels.MainViewModel { CurrentViewModel: ViewModels.ListViewModel page })
+            {
+                try
+                {
+                    var error = page.ChangeRating(item, RatingInput.Text);
+                    if (error.Length != 0)
+                    {
+                        AppDialog.ShowValidationErrors(error);
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppDialog.Show(ex.Message, "Could not save rating", MessageBoxImage.Error);
+                    return;
+                }
+            }
+            Keyboard.ClearFocus();
+        }
+
         private void ItemMenuOpening(object sender, ContextMenuEventArgs e)
         {
             if (DataContext is not Models.ListItem item ||

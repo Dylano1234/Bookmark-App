@@ -306,6 +306,23 @@ namespace Bookmark_App.ViewModels
         internal void RefreshItems() =>
             LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, CurrentPage.Value);
 
+        internal string ChangeRating(ListItem item, string input)
+        {
+            decimal? rating = null;
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                if (!ItemNumberInputs.TryNumber(input.Trim(), out var value))
+                    return "- Rating must be a number.";
+                rating = value;
+            }
+            var errors = ItemService.ValidateRanges(rating, null, null);
+            if (errors.Length != 0 || item.rating == rating) return errors;
+            _itemService.UpdateRating(item, rating);
+            if (SelectedSortingOption?.StartsWith("Rating ", StringComparison.Ordinal) == true)
+                RefreshItems();
+            return string.Empty;
+        }
+
         internal void ChangeStatus(ListItem item, ItemStatus status)
         {
             if (item.status == status || !FlushProgress()) return;

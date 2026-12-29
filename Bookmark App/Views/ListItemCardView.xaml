@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Bookmark_App.Views.ListItemCardView"
+<UserControl x:Class="Bookmark_App.Views.ListItemCardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -224,23 +224,41 @@
                             Grid.Column="0"
                             Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='0,0,10,0'}">
                         <Viewbox Stretch="Uniform">
-                            <TextBlock Foreground="{DynamicResource Theme.Text}"
-                                       Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='2,0,2,0'}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <!-- standaard: normale rating -->
-                                        <Setter Property="Text"
-                                                Value="{Binding rating, StringFormat='{}{0:0.#}/10'}" />
-
-                                        <Style.Triggers>
-                                            <!-- als rating 0 is -->
-                                            <DataTrigger Binding="{Binding rating}" Value="0">
-                                                <Setter Property="Text" Value="?/10" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <!-- Scale the whole circle's content area, independent of the number of digits. -->
+                            <Grid Width="88" Height="88" Background="Transparent" Cursor="IBeam"
+                                  PreviewMouseLeftButtonDown="Rating_Click" TextElement.FontSize="26"
+                                  TextElement.Foreground="{DynamicResource Theme.Text}"
+                                  ToolTip="Enter a rating and press Enter to save. Clear to remove. Escape cancels.">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBox x:Name="RatingInput" AutomationProperties.Name="Rating out of 10"
+                                             GotKeyboardFocus="Rating_Focus" PreviewKeyDown="Rating_KeyDown"
+                                             DataContextChanged="Rating_ItemChanged" MaxWidth="40" FontSize="{Binding Path=(TextElement.FontSize), RelativeSource={RelativeSource AncestorType=StackPanel}}"
+                                             app:ButtonInteractionBehavior.IsEnabled="False"
+                                             Foreground="{DynamicResource Theme.Text}" TextAlignment="Right">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <Grid>
+                                                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                                                  Visibility="Collapsed" MinWidth="14"
+                                                                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                                                    <TextBlock x:Name="Value" Language="en-US"
+                                                               Text="{Binding rating, StringFormat={}{0:0.#}, TargetNullValue=-}"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding rating}" Value="0">
+                                                        <Setter TargetName="Value" Property="Text" Value="-"/>
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                                        <Setter TargetName="Value" Property="Visibility" Value="Collapsed"/>
+                                                        <Setter TargetName="PART_ContentHost" Property="Visibility" Value="Visible"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <TextBlock Text="/10"/>
+                                </StackPanel>
+                            </Grid>
                         </Viewbox>
                     </Border>
                 <!-- Reserve the schedule row so progress stays aligned across cards. -->

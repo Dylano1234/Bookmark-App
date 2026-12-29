@@ -19,7 +19,12 @@ namespace Bookmark_App.Models
         Text,
         SecondaryText,
         PlaceholderText,
-        StatusText,
+        StatusAllText,
+        StatusInProgressText,
+        StatusCompletedText,
+        StatusOnHoldText,
+        StatusDroppedText,
+        StatusPlanningText,
         StatusAll,
         StatusInProgress,
         StatusCompleted,
@@ -48,6 +53,15 @@ namespace Bookmark_App.Models
 
     public static class ThemeColors
     {
+        internal static readonly ThemeColor[] StatusForegrounds =
+        [
+            ThemeColor.StatusAllText,
+            ThemeColor.StatusInProgressText,
+            ThemeColor.StatusCompletedText,
+            ThemeColor.StatusOnHoldText,
+            ThemeColor.StatusDroppedText,
+            ThemeColor.StatusPlanningText,
+        ];
         public const string DarkThemeName = "Dark";
         public const string LightThemeName = "Light";
 
@@ -69,7 +83,12 @@ namespace Bookmark_App.Models
             new(ThemeColor.Text, Hex("#FFFFFF"), Hex("#1E1E1E")),
             new(ThemeColor.SecondaryText, Hex("#AAAAAA"), Hex("#5C5C5C")),
             new(ThemeColor.PlaceholderText, Hex("#808080"), Hex("#8C8C8C")),
-            new(ThemeColor.StatusText, Hex("#FFFFFF"), Hex("#FFFFFF")),
+            new(ThemeColor.StatusAllText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.StatusInProgressText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.StatusCompletedText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.StatusOnHoldText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.StatusDroppedText, Hex("#FFFFFF"), Hex("#1E1E1E")),
+            new(ThemeColor.StatusPlanningText, Hex("#FFFFFF"), Hex("#1E1E1E")),
 
             new(ThemeColor.StatusAll, Hex("#5B4FC4"), Hex("#6A5ACD")),
             new(ThemeColor.StatusInProgress, Hex("#1E9E3A"), Hex("#2E9B57")),

@@ -13,6 +13,23 @@ public sealed class ThemeStoreTests : IDisposable
     public void Dispose() => File.Delete(_path);
 
     [Fact]
+    public void StatusLabelsDefaultToTextAndAllowIndependentOverrides()
+    {
+        foreach (var preset in BuiltInThemes.All)
+            foreach (var key in ThemeColors.StatusForegrounds)
+                Assert.Equal(preset[ThemeColor.Text], preset[key]);
+
+        File.WriteAllText(_path, """
+            { "Sakura": { "StatusText": "#FFFFFF", "StatusOnHoldText": "#123456" },
+              "Custom": { "StatusText": "#112233" } }
+            """);
+        var themes = ThemeStore.LoadOrCreate(_path);
+        Assert.Equal(themes[0][ThemeColor.Text], themes[0][ThemeColor.StatusCompletedText]);
+        Assert.Equal("#123456", ThemeColors.ToHex(themes[0][ThemeColor.StatusOnHoldText]));
+        Assert.Equal("#112233", ThemeColors.ToHex(themes[1][ThemeColor.StatusAllText]));
+    }
+
+    [Fact]
     public void FirstRunWritesAllFivePalettesAndReloadsTheirColors()
     {
         ThemeStore.LoadOrCreate(_path);

@@ -15,7 +15,7 @@ public sealed partial class ItemNumberInputs(ListItem item) : ObservableObject
     public string? Amount { get; set; } = item.IncrementAmount?.ToString(CultureInfo.InvariantCulture);
     public string? Limit { get; set; } = item.IncrementLimit?.ToString(CultureInfo.InvariantCulture);
 
-    private static bool TryNumber(string input, out decimal value)
+    internal static bool TryNumber(string input, out decimal value)
     {
         const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
         return decimal.TryParse(input, style, CultureInfo.InvariantCulture, out value) ||
