@@ -170,7 +170,10 @@ namespace Bookmark_App.Views
             AppDialog.Attach(ShowMessageAsync);
 
             if (DataContext is MainViewModel vm)
+            {
                 await vm.InitializeCommand.ExecuteAsync(null);
+                if (IsVisible) await vm.SettingsViewModel.CheckUpdatesAsync(startup: true);
+            }
         }
 
         private TaskCompletionSource<bool>? _messageResult;
@@ -294,7 +297,7 @@ namespace Bookmark_App.Views
                 return;
 
             e.Cancel = true;
-            if (_closing || _messageResult != null || DataContext is not MainViewModel vm || vm.IsCheckingUpload || vm.SyncChoiceViewModel.GetCloudCommand.IsRunning)
+            if (_closing || _messageResult != null || DataContext is not MainViewModel vm || vm.DownloadCommand.IsRunning || vm.IsCheckingUpload || vm.SyncChoiceViewModel.GetCloudCommand.IsRunning)
                 return;
 
             _closing = true;

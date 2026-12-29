@@ -49,7 +49,10 @@ namespace Bookmark_App.Settings
                 return new AppSettings();
 
             var json = File.ReadAllText(AppDataConfig.SettingsFilePath, Encoding.UTF8);
-            return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            var settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+            settings.Filters ??= new();
+            if (!settings.RememberFilters) settings.Filters.Clear();
+            return settings;
         }
 
         public static void Save(AppSettings settings)

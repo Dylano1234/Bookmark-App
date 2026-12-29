@@ -10,7 +10,10 @@ public partial class SettingsView : UserControl
         IsVisibleChanged += (_, _) =>
         {
             if (IsVisible)
+            {
+                SettingsTabs.SelectedIndex = 0;
                 ThemeSelector.Focus();
+            }
         };
     }
 }

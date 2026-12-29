@@ -13,7 +13,7 @@
         <PathGeometry x:Key="SearchIcon" Figures="M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M12.5,12.5 L18,18"/>
         <DataTemplate x:Key="StatusButtonContentTemplate">
             <DockPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Count, StringFormat='({0})'}" Opacity="0.82"
+                <TextBlock DockPanel.Dock="Right" Visibility="{Binding DataContext.SettingsViewModel.ShowStatusCounts, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}}" Text="{Binding Count, StringFormat='({0})'}" Opacity="0.82"
                            FontSize="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=16}"
                            Margin="5,0,0,0" VerticalAlignment="Center"/>
                 <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"

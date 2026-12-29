@@ -151,7 +151,11 @@ namespace Bookmark_App.ViewModels
             ScrollToTopRequested?.Invoke();
         }
 
-        public ListViewModel(Models.List list, ItemService itemService, GenreService genreService)
+        public static readonly string[] SortKeys = ["Title Ascending", "Title Descending", "Status", "Rating Ascending",
+            "Rating Descending", "Progress Ascending", "Progress Descending"];
+
+        public ListViewModel(Models.List list, ItemService itemService, GenreService genreService,
+            int pageSize = 20, string defaultSort = "Status", Settings.ListFilters? filters = null)
         {
             _itemService = itemService;
             _genreService = genreService;
@@ -174,11 +178,12 @@ namespace Bookmark_App.ViewModels
             IncrementProgressCommand = new RelayCommand<Models.ListItem>(IncrementProgress);
 
             StatusNames = Enum.GetValues<ItemStatus>().ToDictionary(status => status.ToString(), Labels.Status);
-            string[] keys = ["Title Ascending", "Title Descending", "Status", "Rating Ascending",
-                "Rating Descending", "Progress Ascending", "Progress Descending"];
-            SortingOptions = keys.ToDictionary(key => key, Labels.SortLabel);
-            _selectedSortingOption = "Status";
-            _status = ItemStatus.All;
+            SortingOptions = SortKeys.ToDictionary(key => key, Labels.SortLabel);
+            ItemsPerPage = pageSize;
+            _selectedSortingOption = filters?.Sort is { } sort && SortKeys.Contains(sort) ? sort :
+                SortKeys.Contains(defaultSort) ? defaultSort : "Status";
+            _status = filters != null && Enum.IsDefined(filters.Status) ? filters.Status : ItemStatus.All;
+            _filteringTitle = filters?.Search;
             ClearFiltersCommand = new RelayCommand(ClearFilters);
             _progressTimer.Tick += (_, _) =>
             {
@@ -189,6 +194,7 @@ namespace Bookmark_App.ViewModels
 
 
             LoadGenres();
+            _selectedGenreSortOption = Genres.FirstOrDefault(g => g.id == filters?.GenreId) ?? Genres[0];
             // initial load using current filter/sort values
             LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
         }

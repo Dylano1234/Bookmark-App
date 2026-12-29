@@ -114,7 +114,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
-                        <Grid Background="{TemplateBinding Background}">
+                        <Border CornerRadius="4" Background="{TemplateBinding Background}">
                             <Track x:Name="PART_Track"
                                    IsDirectionReversed="True"
                                    Orientation="{TemplateBinding Orientation}">
@@ -135,7 +135,7 @@
                                     </Thumb>
                                 </Track.Thumb>
                             </Track>
-                        </Grid>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="Orientation" Value="Horizontal">
                                 <Setter Property="Width" Value="Auto"/>

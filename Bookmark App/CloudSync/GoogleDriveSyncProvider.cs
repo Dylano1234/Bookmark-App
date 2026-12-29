@@ -175,7 +175,8 @@ namespace Bookmark_App.CloudSync
 
         internal async Task DownloadVerifiedAsync(CloudBackup backup, string path)
         {
-            await DownloadFileByIdAsync(backup.SnapshotId, path, CancellationToken.None, null, "Downloading...");
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            await DownloadFileByIdAsync(backup.SnapshotId, path, timeout.Token, null, "Downloading...");
             await backup.VerifySnapshotAsync(path);
         }
 

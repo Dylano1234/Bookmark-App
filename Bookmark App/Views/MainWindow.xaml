@@ -31,6 +31,9 @@
     <Grid>
         <Grid x:Name="AppContent">
             <Grid Background="{DynamicResource Theme.Sidebar}" x:Name="LayoutRoot" SizeChanged="LayoutRoot_SizeChanged">
+                <Grid.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding SettingsViewModel.ScaleFactor}" ScaleY="{Binding SettingsViewModel.ScaleFactor}"/>
+                </Grid.LayoutTransform>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -54,9 +57,19 @@
                     </Style>
                 </Grid.Style>
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
-                         Margin="50">
+                         Margin="{Binding SettingsViewModel.DialogMargin}">
                     <Border Style="{StaticResource DialogLayout}">
-                        <views:SettingsView x:Name="SettingsScreen" DataContext="{Binding SettingsViewModel}" />
+                        <views:SettingsView x:Name="SettingsScreen" DataContext="{Binding SettingsViewModel}">
+                            <views:SettingsView.Style>
+                                <Style TargetType="views:SettingsView">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.DownloadCommand.IsRunning, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </views:SettingsView.Style>
+                        </views:SettingsView>
                     </Border>
                 </Viewbox>
             </Grid>
@@ -72,7 +85,7 @@
                     </Style>
                 </Grid.Style>
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
-                                     Margin="50,50,50,50">
+                                     Margin="{Binding SettingsViewModel.DialogMargin}">
                     <Border Style="{StaticResource DialogLayout}">
                         <views:ListCreationView x:Name="ListCreationScreen" DataContext="{Binding CreateListViewModel}" />
                     </Border>
@@ -90,9 +103,71 @@
                     </Style>
                 </Grid.Style>
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
-                                     Margin="50,50,50,50">
+                                     Margin="{Binding SettingsViewModel.DialogMargin}">
                     <Border Style="{StaticResource DialogLayout}">
                         <views:ListItemDetailView x:Name="ListItemDetailScreen" DataContext="{Binding ListItemDetailViewModel}" />
+                    </Border>
+                </Viewbox>
+            </Grid>
+            <Grid x:Name="ShortcutScreen" Background="#80000000"
+                  Visibility="{Binding SettingsViewModel.ShortcutsOpen, Converter={StaticResource BoolVisibility}}">
+                <Viewbox Margin="{Binding SettingsViewModel.DialogMargin}">
+                    <Border Background="{DynamicResource Theme.Surface}" Padding="20" CornerRadius="12" Width="560"
+                            TextElement.Foreground="{DynamicResource Theme.Text}" DataContext="{Binding SettingsViewModel}">
+                        <StackPanel>
+                            <HeaderedContentControl Header="Keyboard shortcuts" Focusable="False"
+                                                    Template="{StaticResource DismissibleDialogHeader}" Content="{Binding CloseShortcutsCommand}"/>
+                            <Border Style="{StaticResource DialogInset}" Padding="14">
+                                <StackPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Ctrl+F"/>
+                                        <TextBlock Text="Focus list search" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Ctrl+N"/>
+                                        <TextBlock Text="Create item in current list" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Ctrl+Shift+N"/>
+                                        <TextBlock Text="Create list" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Ctrl+S"/>
+                                        <TextBlock Text="Save active editor" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Ctrl+,"/>
+                                        <TextBlock Text="Open Settings" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="F2"/>
+                                        <TextBlock Text="Edit current list" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Alt+Left / Browser Back"/>
+                                        <TextBlock Text="Go back" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Alt+Right / Browser Forward"/>
+                                        <TextBlock Text="Go forward" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Enter"/>
+                                        <TextBlock Text="Save rating or jump to page" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Escape"/>
+                                        <TextBlock Text="Cancel input, clear search or close top dialog" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Tab / Shift+Tab"/>
+                                        <TextBlock Text="Move between controls" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Button Content="Close" Command="{Binding CloseShortcutsCommand}" Style="{StaticResource DialogPrimaryButton}"
+                                    HorizontalAlignment="Right" Margin="0,12,0,0"/>
+                        </StackPanel>
                     </Border>
                 </Viewbox>
             </Grid>
@@ -108,7 +183,7 @@
                     </Style>
                 </Grid.Style>
                 <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center" HorizontalAlignment="Center"
-                             Margin="50,50,50,50">
+                             Margin="{Binding SettingsViewModel.DialogMargin}">
                     <Border Width="600"
                                 Padding="20"
                                 Background="{DynamicResource Theme.Surface}"
@@ -122,7 +197,7 @@
         </Grid>
         <Grid x:Name="MessageOverlay" Background="#80000000" Visibility="Collapsed"
               KeyboardNavigation.TabNavigation="Cycle">
-            <Viewbox Margin="50" Stretch="Uniform">
+            <Viewbox Margin="{Binding SettingsViewModel.DialogMargin}" Stretch="Uniform">
                 <Grid Height="487">
                     <Border Width="460" VerticalAlignment="Center" Margin="70,0" Padding="20" CornerRadius="12" Background="{DynamicResource Theme.Surface}">
                         <StackPanel>

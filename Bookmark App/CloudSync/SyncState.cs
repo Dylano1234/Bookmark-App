@@ -9,6 +9,8 @@
         public string? LastSyncedSnapshotSha256 { get; set; }
         public DateTime? LastLocalChangeUtc { get; set; }
         public DateTime? RestoredSnapshotCreatedUtc { get; set; }
+        public DateTime? SyncedBackupCreatedUtc { get; set; }
+        public string? SyncedBackupDevice { get; set; }
         public DateTime? LastSyncedUtc { get; set; }
 
         // Google Drive bookkeeping

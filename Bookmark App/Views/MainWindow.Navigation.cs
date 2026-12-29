@@ -15,7 +15,7 @@ public partial class MainWindow
 
     private void InitializeEditorNavigation()
     {
-        _screens = [SyncChoiceScreen, ListItemDetailScreen.Scraper, ListItemDetailScreen, ListCreationScreen, SettingsScreen];
+        _screens = [SyncChoiceScreen, ShortcutScreen, ListItemDetailScreen.Scraper, ListItemDetailScreen, ListCreationScreen, SettingsScreen];
         foreach (var screen in _screens)
         {
             KeyboardNavigation.SetTabNavigation(screen, KeyboardNavigationMode.Cycle);

@@ -94,6 +94,7 @@ namespace Bookmark_App.ViewModels
                 {
                     OnPropertyChanged(nameof(SyncDisplayText));
                     OnPropertyChanged(nameof(IsTransferring));
+                    OnPropertyChanged(nameof(SyncIdle));
                     if (IsTransferActivity(value))
                     {
                         _downloadDotCount = 1;
@@ -128,7 +129,11 @@ namespace Bookmark_App.ViewModels
             {
                 if (!SetProperty(ref _isSettingsViewOpen, value)) return;
                 if (value) Track(new(Screen.Settings));
-                else history.Dismiss(Screen.Settings);
+                else
+                {
+                    history.Dismiss(Screen.Settings);
+                    if (CurrentViewModel is ListViewModel page) history.UpdatePage(page.Location);
+                }
             }
         }
 
@@ -191,6 +196,7 @@ namespace Bookmark_App.ViewModels
             OpenSyncChoiceCommand = new RelayCommand(OpenSyncChoice);
             CloseSyncChoiceCommand = new RelayCommand(CloseSyncChoice);
             SyncNowCommand = new AsyncRelayCommand(SyncNow);
+            DownloadCommand = new AsyncRelayCommand(DownloadNow);
 
             IsLoggedIn = GoogleDriveAuth.TokenDirHasTokens();
 
@@ -206,9 +212,11 @@ namespace Bookmark_App.ViewModels
 
             UpdateSyncIndicator();
 
-            // Start op Home
-
-            CurrentViewModel = new HomeViewModel(_listService);
+            var settings = Bookmark_App.Settings.AppSettingsStore.Current;
+            if (settings.RememberLastList && Lists.FirstOrDefault(l => l.id == settings.LastListId) is { } last)
+                OpenList(last);
+            else
+                CurrentViewModel = new HomeViewModel(_listService);
         }
 
         public void LoadLists()
@@ -645,8 +653,12 @@ namespace Bookmark_App.ViewModels
         {
             ReportSyncActivity("Downloading...");
             var path = AppDataConfig.IncomingSnapshotFilePath;
+            var localChange = SyncStateManager.Current.LastLocalChangeUtc;
             await provider.DownloadVerifiedAsync(backup, path);
-            if (!FlushProgress()) return;
+            if (!FlushProgress())
+                throw new System.IO.IOException("Could not save pending progress. The backup was not restored.");
+            if (overwriteLocal && localChange != SyncStateManager.Current.LastLocalChangeUtc)
+                throw new System.IO.IOException("Local data changed during download. Review your changes before trying again.");
             // Local edits may have arrived during the startup download.
             if (!overwriteLocal && (SyncStateManager.Current.IsLocalDirty || IsListItemDetailViewOpen || IsCreateListOpen))
             {
@@ -657,6 +669,8 @@ namespace Bookmark_App.ViewModels
             var state = SyncStateManager.Current;
             state.LastSyncedSnapshotSha256 = backup.Hash;
             state.RestoredSnapshotCreatedUtc = backup.CreatedUtc;
+            state.SyncedBackupCreatedUtc = backup.CreatedUtc;
+            state.SyncedBackupDevice = backup.DeviceName;
             state.LastSyncedUtc = DateTime.UtcNow;
             state.DriveSnapshotFileId = backup.SnapshotId;
             state.DriveManifestFileId = backup.ManifestId;
@@ -715,6 +729,10 @@ namespace Bookmark_App.ViewModels
             var state = SyncStateManager.Current;
 
             OnPropertyChanged(nameof(LastSyncText));
+            OnPropertyChanged(nameof(SyncedBackupText));
+            OnPropertyChanged(nameof(LocalChangeText));
+            OnPropertyChanged(nameof(LocalStateText));
+            OnPropertyChanged(nameof(AutomaticSyncText));
             SyncIndicator = !state.IsAutoSyncEnabled ? SyncIndicatorState.Paused
                 : state.IsLocalDirty ? SyncIndicatorState.PendingUpload
                 : SyncIndicatorState.UpToDate;

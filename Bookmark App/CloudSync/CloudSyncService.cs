@@ -54,6 +54,8 @@ namespace Bookmark_App.CloudSync
                 // 4) Update local sync state
                 var newState = SyncStateStore.LoadOrCreate();
                 newState.LastSyncedSnapshotSha256 = manifest.SnapshotSha256;
+                newState.SyncedBackupCreatedUtc = manifest.SnapshotCreatedUtc;
+                newState.SyncedBackupDevice = manifest.DeviceName;
                 newState.LastSyncedUtc = DateTime.UtcNow;
                 newState.RestoredSnapshotCreatedUtc = null;
                 // Edits made while uploading still need another sync.

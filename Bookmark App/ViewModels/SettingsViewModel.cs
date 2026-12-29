@@ -10,9 +10,22 @@ using System.Windows.Input;
 
 namespace Bookmark_App.ViewModels;
 
-public class SettingsViewModel(MainViewModel main) : ObservableObject
+public partial class SettingsViewModel : ObservableObject
 {
-    public ICommand CloseCommand { get; } = new RelayCommand(() => main.IsSettingsViewOpen = false);
+    private readonly MainViewModel main;
+
+    public SettingsViewModel(MainViewModel main)
+    {
+        this.main = main;
+        CloseCommand = new RelayCommand(() =>
+        {
+            if (main.DownloadCommand.IsRunning) return;
+            ShortcutsOpen = false;
+            main.IsSettingsViewOpen = false;
+        });
+    }
+
+    public ICommand CloseCommand { get; }
     public IReadOnlyList<Theme> Themes => ThemeService.Themes;
 
     public Theme SelectedTheme

@@ -58,6 +58,20 @@ namespace Bookmark_App.DataAccess
             }
         }
 
+        internal static void ValidateRestore(SqliteConnection connection)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA integrity_check";
+            if (command.ExecuteScalar() as string != "ok")
+                throw new InvalidDataException("The backup failed the database integrity check.");
+            command.CommandText = "PRAGMA foreign_key_check";
+            if (command.ExecuteScalar() != null)
+                throw new InvalidDataException("The backup contains broken references.");
+            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('lists','items','genres','item_genres')";
+            if (Convert.ToInt32(command.ExecuteScalar()) != 4)
+                throw new InvalidDataException("The backup is missing required tables.");
+        }
+
         /// <summary>
         /// Restores the live DB from a downloaded snapshot file.
         /// Writes into a temp DB first, then swaps atomically.
@@ -96,6 +110,7 @@ namespace Bookmark_App.DataAccess
 
                 source.BackupDatabase(dest);
                 DatabaseInitializer.MigrateDatabase(dest);
+                ValidateRestore(dest);
             }
 
             // Backup old live db in case something goes wrong
@@ -103,34 +118,25 @@ namespace Bookmark_App.DataAccess
                 liveDir,
                 $"{Path.GetFileNameWithoutExtension(livePath)}.old{Path.GetExtension(livePath)}");
 
-            // Clean previous .old
-            if (File.Exists(backupOldPath))
-                File.Delete(backupOldPath);
-
-            // Move live -> .old (if it exists)
+            // Keep the live database in place until the verified replacement is ready.
             SqliteConnection.ClearAllPools();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            SqliteConnection.ClearAllPools();
-
-            for (int i = 1; i <= attempts; i++)
+            for (int i = 1; ; i++)
             {
                 ct.ThrowIfCancellationRequested();
-
                 try
                 {
                     if (File.Exists(livePath))
-                        File.Move(livePath, backupOldPath);
+                        File.Replace(tempRestoredPath, livePath, backupOldPath);
+                    else
+                        File.Move(tempRestoredPath, livePath);
+                    break;
                 }
                 catch (IOException) when (i < attempts)
                 {
                     await Task.Delay(delayMs, ct);
                 }
             }
-            
 
-            // Move temp restored -> live
-            File.Move(tempRestoredPath, livePath);
             SyncStateManager.Current.LastLocalChangeUtc = null;
             SyncStateManager.Current.IsLocalDirty = false;
             SyncStateManager.Save();

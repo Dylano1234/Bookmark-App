@@ -171,8 +171,11 @@ namespace Bookmark_App.CloudSync
         internal Task<bool> RequestUploadAsync(Func<Task<bool>> approve) =>
             TriggerSyncAsync(CancellationToken.None, approve: approve);
 
+        internal Task<bool> RequestDownloadAsync(Func<Task> download) =>
+            TriggerSyncAsync(CancellationToken.None, download: download);
+
         private async Task<bool> TriggerSyncAsync(CancellationToken externalCt, long? expectedDebounceGeneration = null,
-            Func<Task<bool>>? approve = null)
+            Func<Task<bool>>? approve = null, Func<Task>? download = null)
         {
             var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             lock (_gate)
@@ -190,6 +193,12 @@ namespace Bookmark_App.CloudSync
             {
                 // Cancel timers for this burst
                 CancelTimers();
+
+                if (download != null)
+                {
+                    await download();
+                    return true;
+                }
 
                 approved = await (approve != null ? approve() : _approveAutomatic(externalCt));
                 if (!approved)
