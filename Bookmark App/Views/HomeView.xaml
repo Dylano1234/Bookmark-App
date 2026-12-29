@@ -27,7 +27,7 @@
         <Border Grid.Row="1" MinHeight="60">
             <Grid>
                 <!-- Lege-staat tekst -->
-                <TextBlock Text="No Lists available. Press the + in the sidebar to create a list."
+                <TextBlock Text="No Lists found. Press the + in the sidebar to create a list."
                            FontSize="18"
                            Foreground="{DynamicResource Theme.SecondaryText}"
                            TextWrapping="Wrap"

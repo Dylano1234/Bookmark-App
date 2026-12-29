@@ -95,7 +95,7 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Margin="10"
-                        ToolTip="Options"
+                        ToolTip="Edit List"
                         Cursor="Hand"
                         Focusable="False"
                         Panel.ZIndex="2"
