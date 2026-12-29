@@ -88,11 +88,11 @@
                                   VerticalAlignment="Center"
                                   HorizontalAlignment="Right"
                                   FontSize="10"
-                                  SelectedItem="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedValuePath="Key" SelectedValue="{Binding SelectedSortingOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                   ItemsSource="{Binding SortingOptions}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding}"  
+                                    <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"
                                                FontSize="16" 
                                                Padding="4"/>
                                 </DataTemplate>
@@ -149,7 +149,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <!-- All -->
-                    <Button Content="All"
+                    <Button Content="{Binding StatusNames[All]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusAll}"
                             Foreground="{DynamicResource Theme.StatusText}"
@@ -174,7 +174,7 @@
                     </Button>
 
                     <!-- In Progress -->
-                    <Button Content="In Progress"
+                    <Button Content="{Binding StatusNames[InProgress]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusInProgress}"
                             Foreground="{DynamicResource Theme.StatusText}"
@@ -199,7 +199,7 @@
                     </Button>
 
                     <!-- Completed -->
-                    <Button Content="Completed"
+                    <Button Content="{Binding StatusNames[Completed]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusCompleted}"
                             Foreground="{DynamicResource Theme.StatusText}"
@@ -224,7 +224,7 @@
                     </Button>
 
                     <!-- On Hold -->
-                    <Button Content="On Hold"
+                    <Button Content="{Binding StatusNames[OnHold]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusOnHold}"
                             Foreground="{DynamicResource Theme.StatusText}"
@@ -249,7 +249,7 @@
                     </Button>
 
                     <!-- Dropped -->
-                    <Button Content="Dropped"
+                    <Button Content="{Binding StatusNames[Dropped]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusDropped}"
                             Foreground="{DynamicResource Theme.StatusText}"
@@ -274,7 +274,7 @@
                     </Button>
 
                     <!-- Planning -->
-                    <Button Content="Planning"
+                    <Button Content="{Binding StatusNames[Planning]}" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusPlanning}"
                             Foreground="{DynamicResource Theme.StatusText}"

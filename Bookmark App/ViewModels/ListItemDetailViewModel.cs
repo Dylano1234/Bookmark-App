@@ -32,14 +32,13 @@ namespace Bookmark_App.ViewModels
             set => SetProperty(ref _currentListid, value);
         }
         public byte[]? CoverImageData { get; private set; }
-        public ObservableCollection<ItemStatus> Statuses { get; } = new ObservableCollection<ItemStatus>
-        {
-            ItemStatus.InProgress,
-            ItemStatus.Completed,
-            ItemStatus.OnHold,
-            ItemStatus.Dropped,
-            ItemStatus.Planning
-        };
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(Statuses))]
+        private ListLabels labels = new();
+
+        public IReadOnlyDictionary<ItemStatus, string> Statuses => Enum.GetValues<ItemStatus>()
+            .Where(status => status != ItemStatus.All)
+            .ToDictionary(status => status, status => Labels.Override(status.ToString()) ?? status.ToString());
 
         private Genre? _genre1;
         public Genre? Genre1

@@ -18,29 +18,49 @@
         <HeaderedContentControl Header="{Binding WindowTitle}" Focusable="False"
                                 Template="{StaticResource DismissibleDialogHeader}"
                                 Content="{Binding DataContext.CloseCreateListCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        <Grid Grid.Row="1" VerticalAlignment="Top">
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
                 <ColumnDefinition Width="14"/>
                 <ColumnDefinition Width="284"/>
             </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Information" Style="{StaticResource DialogSection}"/>
-                <Border Style="{StaticResource DialogInset}" Padding="14">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Information" Style="{StaticResource DialogSection}"/>
+                <Border DockPanel.Dock="Top" Style="{StaticResource DialogInset}" Padding="14">
                     <DockPanel>
                         <TextBlock Text="Title" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <TextBox Foreground="{DynamicResource Theme.Text}" Height="28" VerticalContentAlignment="Center" AutomationProperties.Name="List title"
                                  Text="{Binding ListTitle, UpdateSourceTrigger=PropertyChanged}"/>
                     </DockPanel>
                 </Border>
-                <TextBlock Text="Cover" Style="{StaticResource DialogSection}" Margin="0,14,0,6"/>
-                <Border Style="{StaticResource DialogInset}" Padding="14,21.5">
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource CoverActions}" HorizontalContentAlignment="Stretch"/>
-                </Border>
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-                <TextBlock Text="Card preview" Style="{StaticResource DialogSection}"/>
+                <TextBlock DockPanel.Dock="Top" Text="Display names" Style="{StaticResource DialogSection}" Margin="0,14,0,6"/>
                 <Border Style="{StaticResource DialogInset}" Padding="14">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Text="Leave blank to use the default names." Margin="0,5,0,0"
+                                   Foreground="{DynamicResource Theme.SecondaryText}" TextWrapping="Wrap"/>
+                        <ItemsControl ItemsSource="{Binding Fields}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel MinHeight="21" Margin="0,0,0,4">
+                                        <TextBlock Text="{Binding DefaultName}" Width="88" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="{Binding DefaultName}"
+                                                 Foreground="{DynamicResource Theme.Text}" VerticalContentAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+            </DockPanel>
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="Card preview" Style="{StaticResource DialogSection}"/>
+                <Border DockPanel.Dock="Top" Style="{StaticResource DialogInset}" Padding="14">
                     <Border Background="{DynamicResource Theme.PlaceholderBackground}" CornerRadius="16" Height="167">
                         <Grid>
                             <Border CornerRadius="16">
@@ -60,7 +80,11 @@
                         </Grid>
                     </Border>
                 </Border>
-            </StackPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Cover" Style="{StaticResource DialogSection}" Margin="0,14,0,6"/>
+                <Border Style="{StaticResource DialogInset}" Padding="14">
+                    <ContentControl VerticalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource CoverActions}" HorizontalContentAlignment="Stretch"/>
+                </Border>
+            </DockPanel>
         </Grid>
         <Grid Grid.Row="2" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

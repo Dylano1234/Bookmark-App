@@ -60,11 +60,11 @@
                             <TextBox ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="{Binding CurrentListItem.url, UpdateSourceTrigger=PropertyChanged}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
-                            <TextBlock Text="Current progress" Width="116" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Labels.CurrentProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.CurrentProgress}" Width="116" VerticalAlignment="Center"/>
                             <TextBox Text="{Binding CurrentListItem.progressCurrent, UpdateSourceTrigger=LostFocus}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
-                            <TextBlock Text="Max progress" Width="116" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Labels.MaxProgress}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Labels.MaxProgress}" Width="116" VerticalAlignment="Center"/>
                             <TextBox Text="{Binding CurrentListItem.progressMax, UpdateSourceTrigger=LostFocus}"/>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
@@ -73,7 +73,14 @@
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0">
                             <TextBlock Text="Status" Width="116" VerticalAlignment="Center"/>
-                            <ComboBox Style="{StaticResource FlatComboBoxBase}" ItemsSource="{Binding Statuses}" SelectedValue="{Binding CurrentListItem.status, Mode=TwoWay}"/>
+                            <ComboBox Style="{StaticResource FlatComboBoxBase}" ItemsSource="{Binding Statuses}"
+                                      SelectedValuePath="Key" SelectedValue="{Binding CurrentListItem.status, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </DockPanel>
                         <DockPanel Height="21" Margin="0,3,0,0" ToolTip="Amount added to progress each time you press +. Example: 0.5 gives 1 → 1.5 → 2.">
                             <TextBlock Text="Increment amount" Width="116" VerticalAlignment="Center"/>

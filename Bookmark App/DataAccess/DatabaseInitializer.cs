@@ -54,7 +54,8 @@ namespace Bookmark_App.DataAccess
 CREATE TABLE IF NOT EXISTS lists (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     title       TEXT NOT NULL,
-    cover_image BLOB
+    cover_image BLOB,
+    display_names TEXT
 );
 
 CREATE TABLE IF NOT EXISTS items (
@@ -134,8 +135,15 @@ CREATE TABLE IF NOT EXISTS item_genres (
             return false;
         }
 
-        private static void MigrateDatabase(SqliteConnection connection)
+        internal static void MigrateDatabase(SqliteConnection connection)
         {
+            if (!ColumnExists(connection, "lists", "display_names"))
+            {
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = "ALTER TABLE lists ADD COLUMN display_names TEXT;";
+                cmd.ExecuteNonQuery();
+            }
+
             if (!ColumnExists(connection, "items", "release_schedule"))
             {
                 using var cmd = connection.CreateCommand();

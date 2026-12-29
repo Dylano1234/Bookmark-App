@@ -247,11 +247,12 @@
                         <TextBlock Text="{Binding ReleaseSchedule}" ToolTip="{Binding ReleaseSchedule}"
                                    Foreground="{DynamicResource Theme.SecondaryText}" FontSize="15"
                                    Height="21" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="Progress:" Foreground="{DynamicResource Theme.Text}" FontSize="26"/>
+                        <TextBlock Text="{Binding DataContext.Labels.Progress, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}, StringFormat='{}{0}:'}"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource Theme.Text}" FontSize="26"/>
                         <DockPanel Height="36" HorizontalAlignment="Left" Margin="0,2,0,0">
                             <Button DockPanel.Dock="Right" Template="{StaticResource RoundButtonTemplate}"
                                     Width="36" Height="36" Margin="7,0,0,0" Cursor="Hand"
-                                    AutomationProperties.Name="Increment progress"
+                                    AutomationProperties.Name="{Binding DataContext.Labels.Progress, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}, StringFormat='Increment {0}'}"
                                     Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                                     CommandParameter="{Binding}"
                                     Background="{DynamicResource Theme.Button}" Foreground="{DynamicResource Theme.Text}">

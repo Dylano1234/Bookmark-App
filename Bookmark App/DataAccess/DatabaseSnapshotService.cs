@@ -95,8 +95,8 @@ namespace Bookmark_App.DataAccess
                 await dest.OpenAsync(ct);
 
                 source.BackupDatabase(dest);
+                DatabaseInitializer.MigrateDatabase(dest);
             }
-            
 
             // Backup old live db in case something goes wrong
             var backupOldPath = Path.Combine(

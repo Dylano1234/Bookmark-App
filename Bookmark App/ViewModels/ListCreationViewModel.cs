@@ -1,4 +1,5 @@
 ﻿using Bookmark_App.Services;
+using Bookmark_App.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
@@ -11,6 +12,24 @@ namespace Bookmark_App.ViewModels
 {
     public partial class ListCreationViewModel : ObservableObject
     {
+        public sealed record LabelField(string Key, string DefaultName)
+        {
+            public string? Value { get; set; }
+        }
+
+        public LabelField[] Fields { get; private set; } = [];
+
+        internal void LoadLabels(ListLabels labels)
+        {
+            ItemStatus[] statuses = [ItemStatus.All, ItemStatus.InProgress, ItemStatus.Completed,
+                ItemStatus.OnHold, ItemStatus.Dropped, ItemStatus.Planning];
+            Fields = [new(nameof(ListLabels.Progress), "Progress"),
+                .. statuses.Select(status => new LabelField(status.ToString(), ListLabels.DefaultStatus(status)))];
+            foreach (var field in Fields)
+                field.Value = labels.Override(field.Key);
+            OnPropertyChanged(nameof(Fields));
+        }
+
         private Byte[]? _coverPreview;
         private string? _listTitle;
 
@@ -93,14 +112,16 @@ namespace Bookmark_App.ViewModels
         {
             var listService = new ListService(new DataAccess.ListRepository(), new DataAccess.ItemRepository());
             
+            var labels = new ListLabels();
+            foreach (var field in Fields) labels.Set(field.Key, field.Value);
             ValidationResult result;
             if (IsNewList)
             {
-                result = listService.CreateList(ListTitle.Trim(), CoverImageData, out var createdList);
+                result = listService.CreateList(ListTitle.Trim(), CoverImageData, out _, labels);
             }
             else
             {
-                result = listService.UpdateList(CurrentList, ListTitle.Trim(), CoverImageData);
+                result = listService.UpdateList(CurrentList, ListTitle.Trim(), CoverImageData, labels);
             }
 
             if (!result.IsSuccess)

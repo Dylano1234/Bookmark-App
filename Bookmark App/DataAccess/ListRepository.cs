@@ -15,7 +15,7 @@ namespace Bookmark_App.DataAccess
             using var cmd = connection.CreateCommand();
             // get lists with item counts (single query)
             cmd.CommandText = @"
-                                SELECT l.id, l.title, l.cover_image, COUNT(i.id) as item_count
+                                SELECT l.id, l.title, l.cover_image, COUNT(i.id) as item_count, l.display_names
                                 FROM lists l
                                 LEFT JOIN items i ON i.list_id = l.id
                                 GROUP BY l.id
@@ -28,6 +28,7 @@ namespace Bookmark_App.DataAccess
                 var list = new List
                 {
                     id = reader.GetInt32(0),
+                    Labels = ListLabels.FromJson(reader.IsDBNull(4) ? null : reader.GetString(4)),
                     title = reader.GetString(1),
                     coverImage = reader.IsDBNull(2) ? null : (byte[])reader["cover_image"],
                 };
@@ -48,11 +49,12 @@ namespace Bookmark_App.DataAccess
 
             using var cmd = connection.CreateCommand();
             cmd.CommandText = @"
-                                INSERT INTO lists (title, cover_image)
-                                VALUES ($title, $coverImage);
+                                INSERT INTO lists (title, cover_image, display_names)
+                                VALUES ($title, $coverImage, $names);
                                 SELECT last_insert_rowid();
                                 ";
 
+            cmd.Parameters.AddWithValue("$names", (object?)list.Labels.ToJson() ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$title", list.title);
             cmd.Parameters.AddWithValue("$coverImage", (object?)list.coverImage ?? DBNull.Value);
 
@@ -78,9 +80,11 @@ namespace Bookmark_App.DataAccess
             cmd.CommandText = @"
                                 UPDATE lists
                                 SET title = $title,
-                                    cover_image = $coverImage
+                                    cover_image = $coverImage,
+                                    display_names = $names
                                 WHERE id = $id;
                                 ";
+            cmd.Parameters.AddWithValue("$names", (object?)list.Labels.ToJson() ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$title", title);
             cmd.Parameters.AddWithValue("$coverImage", (object?)coverImage ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$id", list.id);

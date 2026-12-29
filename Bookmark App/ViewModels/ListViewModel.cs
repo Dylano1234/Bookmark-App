@@ -12,6 +12,8 @@ namespace Bookmark_App.ViewModels
     {
         public Models.List _list;
         public string Title => _list.title;
+        public ListLabels Labels => _list.Labels;
+        public IReadOnlyDictionary<string, string> StatusNames { get; }
         private ItemStatus _status;
         public ObservableCollection<Genre> Genres { get; set; } = new ObservableCollection<Genre>();
 
@@ -30,7 +32,7 @@ namespace Bookmark_App.ViewModels
             }
         }
 
-        public ObservableCollection<string> SortingOptions { get; set; } = new ObservableCollection<string>();
+        public IReadOnlyDictionary<string, string> SortingOptions { get; }
 
         private string? _selectedSortingOption;
         public string? SelectedSortingOption
@@ -157,13 +159,10 @@ namespace Bookmark_App.ViewModels
             LastPageCommand = new RelayCommand(LastPage);
             IncrementProgressCommand = new RelayCommand<Models.ListItem>(IncrementProgress);
 
-            SortingOptions.Add("Title Ascending");
-            SortingOptions.Add("Title Descending");
-            SortingOptions.Add("Status");
-            SortingOptions.Add("Rating Ascending");
-            SortingOptions.Add("Rating Descending");
-            SortingOptions.Add("Progress Ascending");
-            SortingOptions.Add("Progress Descending");
+            StatusNames = Enum.GetValues<ItemStatus>().ToDictionary(status => status.ToString(), Labels.Status);
+            string[] keys = ["Title Ascending", "Title Descending", "Status", "Rating Ascending",
+                "Rating Descending", "Progress Ascending", "Progress Descending"];
+            SortingOptions = keys.ToDictionary(key => key, Labels.SortLabel);
             SelectedSortingOption = "Status";
 
             Status = ItemStatus.All;

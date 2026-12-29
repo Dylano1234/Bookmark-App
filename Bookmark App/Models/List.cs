@@ -6,6 +6,7 @@ namespace Bookmark_App.Models
 {
     public class List : INotifyPropertyChanged
     {
+        public ListLabels Labels { get; set; } = new();
         public int id { get; set; }
         public string title { get; set; }
         public string Initial => string.IsNullOrWhiteSpace(title) ? "?" : System.Globalization.StringInfo.GetNextTextElement(title.TrimStart());

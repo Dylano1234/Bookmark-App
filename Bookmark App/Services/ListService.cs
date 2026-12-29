@@ -18,7 +18,7 @@ namespace Bookmark_App.Services
         {
             return _listRepo.GetAll();
         }
-        public ValidationResult CreateList(string title, byte[]? coverImage, out List? createdList)
+        public ValidationResult CreateList(string title, byte[]? coverImage, out List? createdList, ListLabels? labels = null)
         {
             createdList = null;
 
@@ -31,6 +31,7 @@ namespace Bookmark_App.Services
 
             var list = new List
             {
+                Labels = labels ?? new(),
                 title = title,
                 coverImage = coverImage
             };
@@ -44,7 +45,7 @@ namespace Bookmark_App.Services
             createdList = list;
             return ValidationResult.Success();
         }
-        public ValidationResult UpdateList(List list, string title, byte[]? coverImage)
+        public ValidationResult UpdateList(List list, string title, byte[]? coverImage, ListLabels? labels = null)
         {
             // Validate first
             string validationErrors = ValidateListTitle(title, list);
@@ -57,7 +58,14 @@ namespace Bookmark_App.Services
             {
                 coverImage = ImageService.ResizeImage(coverImage, 600, 600, 95);
             }
-            _listRepo.Update(list, title, coverImage);
+            var previous = list.Labels;
+            list.Labels = labels ?? previous;
+            try { _listRepo.Update(list, title, coverImage); }
+            catch
+            {
+                list.Labels = previous;
+                throw;
+            }
             list.title = title;
             list.coverImage = coverImage;
 

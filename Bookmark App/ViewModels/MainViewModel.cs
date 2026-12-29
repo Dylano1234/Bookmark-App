@@ -213,6 +213,7 @@ namespace Bookmark_App.ViewModels
         }
         private void OpenCreateList()
         {
+            CreateListViewModel.LoadLabels(new ListLabels());
             CreateListViewModel.IsNewList = true;
             CreateListViewModel.WindowTitle = "Create New List";
             CreateListViewModel.CurrentList = null;
@@ -271,6 +272,8 @@ namespace Bookmark_App.ViewModels
                 return;
 
             var editor = ListItemDetailViewModel;
+            editor.CurrentListItem = null;
+            editor.Labels = listVM._list.Labels;
             editor.IsNewItem = isNew;
             editor.CurrentListid = listVM._list.id;
             editor.CurrentListItem = item;
@@ -315,6 +318,7 @@ namespace Bookmark_App.ViewModels
         }
         private void OpenEditList(Models.List currentList)
         {
+            CreateListViewModel.LoadLabels(currentList.Labels);
             CreateListViewModel.IsNewList = false;
             CreateListViewModel.WindowTitle = "Edit List";
             CreateListViewModel.CurrentList = currentList;
