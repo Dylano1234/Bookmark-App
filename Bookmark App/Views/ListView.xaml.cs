@@ -3,6 +3,7 @@ using Bookmark_App.ViewModels;
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Bookmark_App.Views
 {
@@ -19,12 +20,49 @@ namespace Bookmark_App.Views
 
         private void ListView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            // Hook into the ViewModel to provide scroll-to-top functionality
+            if (e.OldValue is ListViewModel old)
+            {
+                old.ScrollToTopRequested -= ScrollToTop;
+                old.SearchRequested -= FocusSearch;
+            }
             if (DataContext is ListViewModel viewModel)
             {
                 viewModel.ScrollToTopRequested += ScrollToTop;
+                viewModel.SearchRequested += FocusSearch;
             }
         }
+
+        private void FocusSearch()
+        {
+            FilterTextBox.Focus();
+            FilterTextBox.SelectAll();
+        }
+
+        private void ClearSearch_Click(object sender, RoutedEventArgs e)
+        {
+            FilterTextBox.Clear();
+            FocusSearch();
+        }
+
+        private void Search_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || FilterTextBox.Text.Length == 0) return;
+            e.Handled = true;
+            FilterTextBox.Clear();
+        }
+
+        private void Page_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key is not (Key.Enter or Key.Escape)) return;
+            e.Handled = true;
+            if (e.Key == Key.Enter && int.TryParse(PageInput.Text, out int page) && DataContext is ListViewModel list)
+                list.GoToPage(page);
+            PageInput.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+            PageInput.SelectAll();
+        }
+
+        private void Page_LostFocus(object sender, KeyboardFocusChangedEventArgs e) =>
+            PageInput.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
 
         private void StatusButtonsContainer_Loaded(object sender, RoutedEventArgs e)
         {

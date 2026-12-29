@@ -49,6 +49,7 @@ public partial class MainViewModel
 
     private bool ShowList(List list, Destination? page = null)
     {
+        if (!FlushProgress()) return false;
         var view = new ListViewModel(list, _itemService, _genreService);
         if (page != null)
         {

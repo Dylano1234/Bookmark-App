@@ -254,6 +254,13 @@ namespace Bookmark_App.Views
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && _messageResult == null &&
+                DataContext is MainViewModel { IsSyncChoiceViewOpen: false, TopCloseCommand: null, CurrentViewModel: ListViewModel list })
+            {
+                list.FocusSearch();
+                e.Handled = true;
+                return;
+            }
             if (key is Key.BrowserBack or Key.BrowserForward ||
                 (Keyboard.Modifiers == ModifierKeys.Alt && key is Key.Left or Key.Right))
             {
@@ -293,7 +300,7 @@ namespace Bookmark_App.Views
             _closing = true;
             try
             {
-                if (!await vm.ConfirmDiscardAsync()) return;
+                if (!vm.FlushProgress() || !await vm.ConfirmDiscardAsync()) return;
                 if (vm.NeedsExitSync())
                 {
                     var exit = await AppDialog.ShowAsync(

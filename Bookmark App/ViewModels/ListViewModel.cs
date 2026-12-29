@@ -59,6 +59,8 @@ namespace Bookmark_App.ViewModels
                 if (_filteringTitle == value) return;
                 _filteringTitle = value;
                 OnPropertyChanged(nameof(FilteringTitle));
+                OnPropertyChanged(nameof(HasSearch));
+                OnPropertyChanged(nameof(HasFilters));
                 
                 // Reset and start the debounce timer on each change
                 _filterDebounceTimer.Stop();
@@ -113,16 +115,27 @@ namespace Bookmark_App.ViewModels
         private readonly Services.GenreService _genreService;
 
         private readonly DispatcherTimer _filterDebounceTimer;
-        private readonly Dictionary<Models.ListItem, DispatcherTimer> _progressDebounceTimers = new();
+        private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+        private readonly Dictionary<ListItem, (decimal Current, decimal Maximum)> _pendingProgress = new();
+        public bool HasSearch => !string.IsNullOrEmpty(FilteringTitle);
+        public bool HasFilters => HasSearch || SelectedGenreSortOption?.id >= 0 || Status != ItemStatus.All;
+        public bool HasPages => TotalPages > 1;
+        public bool IsEmptyList { get; private set; }
+        public bool NoMatches => !IsEmptyList && Items.Count == 0;
+        public record StatusLabel(string Name, int Count);
+        public Dictionary<string, StatusLabel> StatusLabels { get; private set; } = new();
+        public ICommand ClearFiltersCommand { get; }
+        internal event Action? SearchRequested;
+        internal void FocusSearch() => SearchRequested?.Invoke();
 
         public ICommand SetStatusCommand { get; }
         public ICommand SetSelectedGenreSortOptionCommand { get; }
         public ICommand SetSelectedSortingOptionCommand { get; }
         public ICommand OpenCreateListItemCommand { get; }
-        public ICommand FirstPageCommand { get; }
-        public ICommand PreviousPageCommand { get; }
-        public ICommand NextPageCommand { get; }
-        public ICommand LastPageCommand { get; }
+        public IRelayCommand FirstPageCommand { get; }
+        public IRelayCommand PreviousPageCommand { get; }
+        public IRelayCommand NextPageCommand { get; }
+        public IRelayCommand LastPageCommand { get; }
         public ICommand IncrementProgressCommand { get; }
 
         /// <summary>
@@ -154,19 +167,25 @@ namespace Bookmark_App.ViewModels
             OpenCreateListItemCommand = new RelayCommand(OpenCreateListItem);
             SetSelectedGenreSortOptionCommand = new RelayCommand<Genre>(SetSelectedGenreSortOption);
             SetSelectedSortingOptionCommand = new RelayCommand<string>(SetSelectedSortingOption);
-            FirstPageCommand = new RelayCommand(FirstPage);
-            PreviousPageCommand = new RelayCommand(PreviousPage);
-            NextPageCommand = new RelayCommand(NextPage);
-            LastPageCommand = new RelayCommand(LastPage);
+            FirstPageCommand = new RelayCommand(FirstPage, () => CurrentPage > 1);
+            PreviousPageCommand = new RelayCommand(PreviousPage, () => CurrentPage > 1);
+            NextPageCommand = new RelayCommand(NextPage, () => CurrentPage < TotalPages);
+            LastPageCommand = new RelayCommand(LastPage, () => CurrentPage < TotalPages);
             IncrementProgressCommand = new RelayCommand<Models.ListItem>(IncrementProgress);
 
             StatusNames = Enum.GetValues<ItemStatus>().ToDictionary(status => status.ToString(), Labels.Status);
             string[] keys = ["Title Ascending", "Title Descending", "Status", "Rating Ascending",
                 "Rating Descending", "Progress Ascending", "Progress Descending"];
             SortingOptions = keys.ToDictionary(key => key, Labels.SortLabel);
-            SelectedSortingOption = "Status";
-
-            Status = ItemStatus.All;
+            _selectedSortingOption = "Status";
+            _status = ItemStatus.All;
+            ClearFiltersCommand = new RelayCommand(ClearFilters);
+            _progressTimer.Tick += (_, _) =>
+            {
+                FlushProgress();
+                if (SelectedSortingOption?.StartsWith("Progress ", StringComparison.Ordinal) == true)
+                    LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, CurrentPage.Value);
+            };
 
 
             LoadGenres();
@@ -196,20 +215,12 @@ namespace Bookmark_App.ViewModels
         {
             ResetCurrentPage();
             Status = status;
-            if (status == ItemStatus.All)
-            {
-                if(SelectedSortingOption == "Title Ascending")
-                {
-                    SelectedSortingOption = "Status";
-                }
-            }
-            else
-            {
-                if (SelectedSortingOption == "Status")
-                {
-                    SelectedSortingOption = "Title Ascending";
-                }
-            }
+            // Update the default sort without triggering a second page load.
+            if (status == ItemStatus.All && SelectedSortingOption == "Title Ascending")
+                _selectedSortingOption = "Status";
+            else if (status != ItemStatus.All && SelectedSortingOption == "Status")
+                _selectedSortingOption = "Title Ascending";
+            OnPropertyChanged(nameof(SelectedSortingOption));
             // reload items with current filters
             LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
             RequestScrollToTop();
@@ -222,12 +233,28 @@ namespace Bookmark_App.ViewModels
 
         public void LoadItems(List list, Genre genreFilter, string sort, string titleSearch, ItemStatus status, int itemsPerPage, int currentPage)
         {
+            FlushProgress();
             Items.Clear();
-            LoadPageNumbers();
+            titleSearch = titleSearch?.Trim() ?? "";
+            var counts = _itemService.GetStatusCounts(list, genreFilter, titleSearch) ?? new();
+            StatusLabels = Enum.GetValues<ItemStatus>().ToDictionary(key => key.ToString(),
+                key => new StatusLabel(StatusNames[key.ToString()], counts.GetValueOrDefault(key)));
+            OnPropertyChanged(nameof(StatusLabels));
+            TotalPages = Math.Max(1, (counts.GetValueOrDefault(status) + itemsPerPage - 1) / itemsPerPage);
             if (currentPage > TotalPages)
                 CurrentPage = currentPage = TotalPages.Value;
             foreach (var l in _itemService.GetAllItemsByList(list, genreFilter, sort, titleSearch, status, itemsPerPage, currentPage))
                 Items.Add(l);
+            IsEmptyList = Items.Count == 0 && counts.GetValueOrDefault(ItemStatus.All) == 0 &&
+                (!HasFilters || _itemService.GetItemCount(list, null!, "", ItemStatus.All) == 0);
+            OnPropertyChanged(nameof(IsEmptyList));
+            OnPropertyChanged(nameof(NoMatches));
+            OnPropertyChanged(nameof(HasFilters));
+            OnPropertyChanged(nameof(HasPages));
+            FirstPageCommand.NotifyCanExecuteChanged();
+            PreviousPageCommand.NotifyCanExecuteChanged();
+            NextPageCommand.NotifyCanExecuteChanged();
+            LastPageCommand.NotifyCanExecuteChanged();
             PageChanged?.Invoke();
         }
 
@@ -239,7 +266,7 @@ namespace Bookmark_App.ViewModels
                 Genres.Add(g);
             if (SelectedGenreSortOption == null)
             {
-                SelectedGenreSortOption = Genres[0]; // Select "All Genres" by default
+                _selectedGenreSortOption = Genres[0]; // Select "All Genres" by default
             }
         }
 
@@ -271,43 +298,28 @@ namespace Bookmark_App.ViewModels
             RequestScrollToTop();
         }
 
-        private void FirstPage()
+        private void FirstPage() => GoToPage(1);
+        private void PreviousPage() => GoToPage(CurrentPage.Value - 1);
+        private void NextPage() => GoToPage(CurrentPage.Value + 1);
+        private void LastPage() => GoToPage(TotalPages.Value);
+
+        internal void GoToPage(int page)
         {
-            CurrentPage = 1;
-            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
+            CurrentPage = Math.Clamp(page, 1, TotalPages ?? 1);
+            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, CurrentPage.Value);
             RequestScrollToTop();
         }
-        private void PreviousPage()
+
+        private void ClearFilters()
         {
-            if (CurrentPage == 1)
-            {
-                return;
-            }
-            CurrentPage--;
-            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
-            RequestScrollToTop();
+            FilteringTitle = "";
+            _filterDebounceTimer.Stop();
+            _selectedGenreSortOption = Genres[0];
+            OnPropertyChanged(nameof(SelectedGenreSortOption));
+            Status = ItemStatus.All;
+            FirstPage();
         }
-        private void NextPage()
-        {
-            if (CurrentPage >= TotalPages)
-            {
-                return;
-            }
-            CurrentPage++;
-            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
-            RequestScrollToTop();
-        }
-        private void LastPage()
-        {
-            CurrentPage = TotalPages;
-            LoadItems(_list, SelectedGenreSortOption, SelectedSortingOption, FilteringTitle, Status, ItemsPerPage, (int)CurrentPage);
-            RequestScrollToTop();
-        }
-        private void LoadPageNumbers()
-        {
-            var count = _itemService.GetItemCount(_list, SelectedGenreSortOption, FilteringTitle, Status);
-            TotalPages = Math.Max(1, (count + ItemsPerPage - 1) / ItemsPerPage);
-        }
+
         private void ResetCurrentPage()
         {
             CurrentPage = 1;
@@ -325,43 +337,34 @@ namespace Bookmark_App.ViewModels
                 next = Math.Floor(item.progressCurrent) + 1m + (decimal)item.IncrementAmount;
             }
 
-            // If we're already caught up, also advance the maximum progress.
-            if (next >= item.progressMax)
-            {
-                item.progressMax = next;
-            }
-
+            _pendingProgress.TryAdd(item, (item.progressCurrent, item.progressMax));
+            item.progressMax = Math.Max(next, item.progressMax);
             item.progressCurrent = next;
+            _progressTimer.Stop();
+            _progressTimer.Start();
+        }
 
-            if (!_progressDebounceTimers.TryGetValue(item, out var timer))
+        internal bool FlushProgress()
+        {
+            _progressTimer.Stop();
+            Exception? failure = null;
+            foreach (var (item, original) in _pendingProgress)
             {
-                timer = new DispatcherTimer
+                try
                 {
-                    Interval = TimeSpan.FromMilliseconds(1000)
-                };
-                timer.Tick += (_, _) =>
+                    _itemService.UpdateProgress(item.id, item.progressCurrent, item.progressMax);
+                }
+                catch (Exception ex)
                 {
-                    timer.Stop();
-                    _progressDebounceTimers.Remove(item);
-                    _itemService.UpdateItem(item);
-
-                    if (_progressDebounceTimers.Count == 0)
-                    {
-                        LoadItems(
-                            _list,
-                            SelectedGenreSortOption,
-                            SelectedSortingOption,
-                            FilteringTitle,
-                            Status,
-                            ItemsPerPage,
-                            (int)CurrentPage);
-                    }
-                };
-                _progressDebounceTimers.Add(item, timer);
+                    item.progressCurrent = original.Current;
+                    item.progressMax = original.Maximum;
+                    failure ??= ex;
+                }
             }
-
-            timer.Stop();
-            timer.Start();
+            _pendingProgress.Clear();
+            if (failure != null)
+                AppDialog.Show(failure.Message, "Could not save progress", System.Windows.MessageBoxImage.Error);
+            return failure == null;
         }
     }
 }

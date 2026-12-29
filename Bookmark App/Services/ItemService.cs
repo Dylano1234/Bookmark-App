@@ -66,6 +66,12 @@ namespace Bookmark_App.Services
             _itemRepo.Delete(listItem);
         }
 
+        public Dictionary<ItemStatus, int> GetStatusCounts(List list, Genre? genreFilter, string? titleSearch) =>
+            _itemRepo.GetStatusCounts(list, genreFilter, titleSearch);
+
+        public void UpdateProgress(int id, decimal current, decimal maximum) =>
+            _itemRepo.UpdateProgress(id, current, maximum);
+
         public int GetItemCount(Models.List list, Genre genreFilter, string titleSearch, ItemStatus status)
         {
             return _itemRepo.GetItemCount(list, genreFilter, titleSearch, status);

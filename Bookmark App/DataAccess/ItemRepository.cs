@@ -235,9 +235,12 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
             return ordered;
         }
 
-        public int GetItemCount(List list, Genre genreFilter, string titleSearch, ItemStatus status)
+        public int GetItemCount(List list, Genre genreFilter, string titleSearch, ItemStatus status) =>
+            GetStatusCounts(list, genreFilter, titleSearch).GetValueOrDefault(status);
+
+        public Dictionary<ItemStatus, int> GetStatusCounts(List list, Genre? genreFilter, string? titleSearch)
         {
-            if (list == null) throw new ArgumentNullException(nameof(list));
+            ArgumentNullException.ThrowIfNull(list);
 
             using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
             connection.Open();
@@ -247,7 +250,7 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
             // Mirror the filters used in GetAllByList.
             var sb = new StringBuilder();
             sb.AppendLine(@"
-                            SELECT COUNT(DISTINCT i.id)
+                            SELECT i.status, COUNT(DISTINCT i.id)
                             FROM items i
                             LEFT JOIN item_genres ig ON ig.item_id = i.id
                             LEFT JOIN genres g       ON g.id = ig.genre_id
@@ -270,18 +273,27 @@ LEFT JOIN genres g       ON g.id = ig.genre_id
                 cmd.Parameters.AddWithValue("$TitleSearch", $"%{titleSearch}%");
             }
 
-            // Status filter (ignore when ItemStatus.All)
-            if (status != ItemStatus.All)
-            {
-                sb.AppendLine("AND i.status = $Status");
-                cmd.Parameters.AddWithValue("$Status", (int)status);
-            }
+            cmd.CommandText = sb.AppendLine("GROUP BY i.status").ToString();
+            using var reader = cmd.ExecuteReader();
+            var counts = new Dictionary<ItemStatus, int>();
+            while (reader.Read())
+                counts[(ItemStatus)reader.GetInt32(0)] = reader.GetInt32(1);
+            counts[ItemStatus.All] = counts.Values.Sum();
+            return counts;
+        }
 
-            cmd.CommandText = sb.ToString();
-
-            var result = cmd.ExecuteScalar();
-            var count = result is long l ? l : Convert.ToInt64(result ?? 0L);
-            return (int)count;
+        public void UpdateProgress(int id, decimal current, decimal maximum)
+        {
+            using var connection = new SqliteConnection(AppDataConfig.ConnectionString);
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "UPDATE items SET progress_current = $current, progress_max = $maximum WHERE id = $id";
+            cmd.Parameters.AddWithValue("$current", current);
+            cmd.Parameters.AddWithValue("$maximum", maximum);
+            cmd.Parameters.AddWithValue("$id", id);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The item is no longer available.");
+            SyncStateManager.MarkLocalChange();
         }
 
         public void Update(ListItem listItem)

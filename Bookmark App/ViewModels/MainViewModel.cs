@@ -268,8 +268,11 @@ namespace Bookmark_App.ViewModels
             if (list == null) return;
             ShowList(list);
         }
+        internal bool FlushProgress() => currentViewModel is not ListViewModel list || list.FlushProgress();
+
         private void OpenHome()
         {
+            if (!FlushProgress()) return;
             Track(new(Screen.Home));
             CurrentViewModel = new HomeViewModel(_listService);
         }
@@ -299,6 +302,7 @@ namespace Bookmark_App.ViewModels
             if (item == null || currentViewModel is not ListViewModel listVM)
                 return;
 
+            if (!FlushProgress()) return;
             var editor = ListItemDetailViewModel;
             editor.CurrentListItem = null;
             editor.Labels = listVM._list.Labels;
@@ -345,6 +349,7 @@ namespace Bookmark_App.ViewModels
         }
         private void OpenEditList(Models.List currentList)
         {
+            if (!FlushProgress()) return;
             CreateListViewModel.LoadLabels(currentList.Labels);
             CreateListViewModel.IsNewList = false;
             CreateListViewModel.WindowTitle = "Edit List";
@@ -464,7 +469,12 @@ namespace Bookmark_App.ViewModels
             cloudSync.SyncActivityChanged += ReportSyncActivity;
 
             _syncScheduler = new SyncDebounceScheduler(
-                syncActionAsync: cloudSync.UploadCurrentDbAsync,
+                syncActionAsync: async ct =>
+                {
+                    if (!await Application.Current.Dispatcher.InvokeAsync(FlushProgress))
+                        throw new InvalidOperationException("Could not save progress before uploading.");
+                    await cloudSync.UploadCurrentDbAsync(ct);
+                },
                 approveAutomatic: ct => SyncCoordinator.AutoSyncEnabled
                     ? ApproveUploadAsync(new GoogleDriveSyncProvider(drive), false, ct)
                     : Task.FromResult(false),
@@ -599,6 +609,7 @@ namespace Bookmark_App.ViewModels
             ReportSyncActivity("Downloading...");
             var path = AppDataConfig.IncomingSnapshotFilePath;
             await provider.DownloadVerifiedAsync(backup, path);
+            if (!FlushProgress()) return;
             // Local edits may have arrived during the startup download.
             if (!overwriteLocal && (SyncStateManager.Current.IsLocalDirty || IsListItemDetailViewOpen || IsCreateListOpen))
             {
