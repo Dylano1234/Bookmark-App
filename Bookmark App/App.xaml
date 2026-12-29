@@ -24,15 +24,15 @@
         <SolidColorBrush x:Key="Theme.SecondaryText" Color="#AAAAAA"/>
         <SolidColorBrush x:Key="Theme.PlaceholderText" Color="#808080"/>
         <SolidColorBrush x:Key="Theme.StatusText" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="Theme.StatusAll" Color="#483D8B"/>
-        <SolidColorBrush x:Key="Theme.StatusInProgress" Color="#008000"/>
-        <SolidColorBrush x:Key="Theme.StatusCompleted" Color="#191970"/>
-        <SolidColorBrush x:Key="Theme.StatusOnHold" Color="#FFA500"/>
-        <SolidColorBrush x:Key="Theme.StatusDropped" Color="#8B0000"/>
-        <SolidColorBrush x:Key="Theme.StatusPlanning" Color="#808080"/>
+        <SolidColorBrush x:Key="Theme.StatusAll" Color="#5B4FC4"/>
+        <SolidColorBrush x:Key="Theme.StatusInProgress" Color="#1E9E3A"/>
+        <SolidColorBrush x:Key="Theme.StatusCompleted" Color="#2F3FB0"/>
+        <SolidColorBrush x:Key="Theme.StatusOnHold" Color="#E89400"/>
+        <SolidColorBrush x:Key="Theme.StatusDropped" Color="#B3261E"/>
+        <SolidColorBrush x:Key="Theme.StatusPlanning" Color="#6E6E6E"/>
 
-        <SolidColorBrush x:Key="Theme.LogoFill" Color="#FF0000"/>
-        <SolidColorBrush x:Key="Theme.LogoOutline" Color="#7F0000"/>
+        <SolidColorBrush x:Key="Theme.LogoFill" Color="#F23C38"/>
+        <SolidColorBrush x:Key="Theme.LogoOutline" Color="#A62020"/>
         <SolidColorBrush x:Key="Theme.PlaceholderBackground" Color="#292929"/>
         <SolidColorBrush x:Key="Theme.PlaceholderFill" Color="#4C4C4C"/>
         <SolidColorBrush x:Key="Theme.PlaceholderOutline" Color="#707070"/>
