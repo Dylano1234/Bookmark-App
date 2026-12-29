@@ -8,7 +8,9 @@
             mc:Ignorable="d"
              Foreground="{DynamicResource Theme.Text}" Width="460">
     <StackPanel>
-        <TextBlock Text="Scrape Item Details from URL" Style="{StaticResource DialogTitle}"/>
+        <HeaderedContentControl Header="Scrape Item Details from URL" Focusable="False"
+                                Template="{StaticResource DismissibleDialogHeader}"
+                                Content="{Binding CloseScrapingViewCommand}"/>
         <TextBlock Text="Source" Style="{StaticResource DialogSection}"/>
         <Border Style="{StaticResource DialogInset}" Padding="14">
             <StackPanel>

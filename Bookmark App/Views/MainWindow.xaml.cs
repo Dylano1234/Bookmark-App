@@ -223,13 +223,28 @@ namespace Bookmark_App.Views
         private void Message_Click(object sender, RoutedEventArgs e) =>
             _messageResult?.TrySetResult(sender == AcceptMessage);
 
-        private void MessageOverlay_KeyDown(object sender, KeyEventArgs e)
+        protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.Key == Key.Escape)
-            {
-                e.Handled = true;
-                _messageResult?.TrySetResult(false);
-            }
+            base.OnKeyDown(e);
+            // Let controls such as an expanded ComboBox consume Escape first.
+            if (e.Handled || e.Key != Key.Escape || DataContext is not MainViewModel vm)
+                return;
+
+            // Match the overlay order in MainWindow.xaml, regardless of keyboard focus.
+            e.Handled = true;
+            if (e.IsRepeat || _messageResult != null || vm.IsSyncChoiceViewOpen)
+                return;
+
+            ICommand? close = vm.IsListItemDetailViewOpen
+                ? vm.ListItemDetailViewModel is { IsScrapingViewOpen: true } editor
+                    ? editor.ScrapingViewModel.CloseScrapingViewCommand
+                    : vm.CloseListItemDetailViewCommand
+                : vm.IsCreateListOpen ? vm.CloseCreateListCommand
+                : vm.IsSettingsViewOpen ? vm.SettingsViewModel.CloseCommand
+                : null;
+
+            if (close?.CanExecute(null) == true)
+                close.Execute(null);
         }
 
         private async void MainWindow_Closing(object? sender, CancelEventArgs e)

@@ -72,6 +72,29 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
 
+        <ControlTemplate x:Key="DismissibleDialogHeader" TargetType="HeaderedContentControl">
+            <Grid>
+                <TextBlock Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource DialogTitle}"/>
+                <Button Command="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                        Width="30" Height="30" Margin="0,-10,-10,0"
+                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                        ToolTip="Close (Esc)" AutomationProperties.Name="Close"
+                        Cursor="Hand" Style="{x:Null}"
+                        local:ButtonInteractionBehavior.IsIconInteractionEnabled="True">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Path Data="M2,2 L12,12 M12,2 L2,12" Width="14" Height="14"
+                          Stroke="{DynamicResource Theme.SecondaryText}" StrokeThickness="1.8"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Button>
+            </Grid>
+        </ControlTemplate>
+
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Width" Value="12"/>
             <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>

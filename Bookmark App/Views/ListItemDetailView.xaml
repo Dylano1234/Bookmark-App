@@ -25,7 +25,9 @@
     </UserControl.Resources>
     <Grid>
         <StackPanel Margin="20,20,20,12">
-            <TextBlock Text="{Binding HeaderTitle}" Style="{StaticResource DialogTitle}"/>
+            <HeaderedContentControl Header="{Binding HeaderTitle}" Focusable="False"
+                                    Template="{StaticResource DismissibleDialogHeader}"
+                                    Content="{Binding DataContext.CloseListItemDetailViewCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>

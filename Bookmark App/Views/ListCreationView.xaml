@@ -15,7 +15,9 @@
             <RowDefinition/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="{Binding WindowTitle}" Style="{StaticResource DialogTitle}"/>
+        <HeaderedContentControl Header="{Binding WindowTitle}" Focusable="False"
+                                Template="{StaticResource DismissibleDialogHeader}"
+                                Content="{Binding DataContext.CloseCreateListCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
         <Grid Grid.Row="1" VerticalAlignment="Top">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>

@@ -121,7 +121,7 @@
             </Grid>
         </Grid>
         <Grid x:Name="MessageOverlay" Background="#80000000" Visibility="Collapsed"
-              KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="MessageOverlay_KeyDown">
+              KeyboardNavigation.TabNavigation="Cycle">
             <Viewbox Margin="50" Stretch="Uniform">
                 <Grid Height="487">
                     <Border Width="460" VerticalAlignment="Center" Margin="70,0" Padding="20" CornerRadius="12" Background="{DynamicResource Theme.Surface}">
