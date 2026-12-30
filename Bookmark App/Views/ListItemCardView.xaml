@@ -273,10 +273,11 @@
                         <DockPanel Height="36" HorizontalAlignment="Left" Margin="0,2,0,0">
                             <Button DockPanel.Dock="Right" Template="{StaticResource RoundButtonTemplate}"
                                     Width="36" Height="36" Margin="7,0,0,0" Cursor="Hand"
-                                    AutomationProperties.Name="{Binding DataContext.Labels.Progress, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}, StringFormat='Increment {0}'}"
+                                    AutomationProperties.Name="{Binding DataContext.Labels.IncrementProgress, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                                     Command="{Binding DataContext.IncrementProgressCommand, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}"
                                     CommandParameter="{Binding}"
-                                    Background="{DynamicResource Theme.Button}" Foreground="{DynamicResource Theme.Text}">
+                                    Background="{DynamicResource Theme.Button}" Foreground="{DynamicResource Theme.Text}"
+                                    ToolTip="{Binding DataContext.Labels.IncrementProgress, RelativeSource={RelativeSource AncestorType={x:Type local:ListView}}}">
                                 <Viewbox Style="{StaticResource ButtonIconBox}">
                                     <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource AddIcon}" StrokeThickness="2.9"/>
                                 </Viewbox>

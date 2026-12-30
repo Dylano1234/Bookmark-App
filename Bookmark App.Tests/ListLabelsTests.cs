@@ -19,6 +19,7 @@ public class ListLabelsTests
         Assert.Equal("Plan to Read", saved.Status(ItemStatus.Planning));
         Assert.Equal("Current Chapters", saved.CurrentProgress);
         Assert.Equal("Max Chapters", saved.MaxProgress);
+        Assert.Equal("Increment Chapters", saved.IncrementProgress);
         saved.Set("Planning", "  ");
         Assert.Equal("Planning", saved.Status(ItemStatus.Planning));
         Assert.Equal("Chapters", saved.Progress);

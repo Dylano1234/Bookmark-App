@@ -7,6 +7,7 @@ public sealed class ListLabels
 {
     private readonly Dictionary<string, string> overrides = new();
     public string Progress => Override(nameof(Progress)) ?? "Progress";
+    public string IncrementProgress => $"Increment {Progress}";
     public string CurrentProgress => $"Current {Override(nameof(Progress)) ?? "progress"}";
     public string MaxProgress => $"Max {Override(nameof(Progress)) ?? "progress"}";
 
