@@ -319,7 +319,7 @@
         <Border Grid.Row="2"
                 MinHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=60}"
                 Margin="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter='4,4,0,0'}">
-            <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
+            <views:SmoothScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <Grid Width="{Binding ViewportWidth, ElementName=ContentScrollViewer}"
                       HorizontalAlignment="Left">
                         <ItemsControl IsTabStop="False" ItemsSource="{Binding Items}" HorizontalAlignment="Stretch">
@@ -349,7 +349,7 @@
                         </ItemsControl>
 
                 </Grid>
-            </ScrollViewer>
+            </views:SmoothScrollViewer>
         </Border>
         <Viewbox Grid.Row="2" Margin="16" Stretch="Uniform" MaxHeight="{Binding RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ScreenHeightScaleConverter}, ConverterParameter=170}"
                  Visibility="{Binding IsEmptyList, Converter={StaticResource BoolVisibility}}">

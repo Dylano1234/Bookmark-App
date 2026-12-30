@@ -10,6 +10,7 @@ namespace Bookmark_App.Settings
         public string? SelectedTheme { get; set; }
         public bool ShowListWatermark { get; set; } = true;
         public bool ShowStatusCounts { get; set; } = true;
+        public bool SmoothScrolling { get; set; } = true;
         public int InterfaceScale { get; set; } = 100;
         public int ItemsPerPage { get; set; } = 20;
         public string DefaultSort { get; set; } = "Status";

@@ -102,7 +102,7 @@ namespace Bookmark_App.Views
         /// </summary>
         public void ScrollToTop()
         {
-            ContentScrollViewer.ScrollToHome();
+            ContentScrollViewer.ResetScroll();
         }
     }
 }

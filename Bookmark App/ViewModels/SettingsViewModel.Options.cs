@@ -62,6 +62,12 @@ public partial class SettingsViewModel
         }
     }
 
+    public bool SmoothScrolling
+    {
+        get => Options.SmoothScrolling;
+        set { Options.SmoothScrolling = value; OnPropertyChanged(); Save(); }
+    }
+
     public bool ShowStatusCounts
     {
         get => Options.ShowStatusCounts;

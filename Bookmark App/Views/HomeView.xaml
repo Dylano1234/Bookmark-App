@@ -50,7 +50,7 @@
                 </TextBlock>
 
                 <!-- Lijstweergave -->
-                <ScrollViewer x:Name="ListsScrollViewer"
+                <views:SmoothScrollViewer x:Name="ListsScrollViewer"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               SizeChanged="ListsScrollViewer_SizeChanged">
@@ -87,7 +87,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                        </ScrollViewer>
+                                        </views:SmoothScrollViewer>
             </Grid>
         </Border>
     </Grid>

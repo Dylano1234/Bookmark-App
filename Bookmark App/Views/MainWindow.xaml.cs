@@ -203,7 +203,7 @@ namespace Bookmark_App.Views
             DeclineMessage.Visibility = confirm ? Visibility.Visible : Visibility.Collapsed;
             AppContent.IsEnabled = false;
             MessageOverlay.Visibility = Visibility.Visible;
-            MessageScroll.ScrollToTop();
+            MessageScroll.ResetScroll();
             try
             {
                 await Dispatcher.InvokeAsync(() => (confirm ? DeclineMessage : AcceptMessage).Focus(),

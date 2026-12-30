@@ -1,5 +1,6 @@
 <UserControl x:Class="Bookmark_App.Views.SidebarView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:views="clr-namespace:Bookmark_App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Bookmark_App.ViewModels"
              xmlns:app="clr-namespace:Bookmark_App"
@@ -203,7 +204,7 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ScrollViewer.Template>
                         <ControlTemplate TargetType="ScrollViewer">
                             <Grid>
@@ -216,7 +217,7 @@
                         </ControlTemplate>
                     </ScrollViewer.Template>
                     <ItemsControl IsTabStop="False" ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
-                </ScrollViewer>
+                </views:SmoothScrollViewer>
                 <Button Grid.Row="1" Style="{StaticResource Action}" Margin="5.5,4,5.5,2"
                         Command="{Binding OpenCreateListCommand}" ToolTip="Create list"
                         ContentTemplate="{StaticResource CreateActionIcon}"/>

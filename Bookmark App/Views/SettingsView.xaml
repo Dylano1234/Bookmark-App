@@ -1,5 +1,6 @@
 <UserControl x:Class="Bookmark_App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:views="clr-namespace:Bookmark_App.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Foreground="{DynamicResource Theme.Text}">
     <UserControl.Resources>
@@ -132,7 +133,7 @@
                 </ControlTemplate>
             </TabControl.Template>
             <TabItem Header="Appearance">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource SettingsInset}" Padding="14">
                         <StackPanel>
                             <DockPanel>
@@ -152,6 +153,8 @@
                                           Template="{StaticResource SettingToggle}"
                                           IsChecked="{Binding ShowStatusGradient, Mode=TwoWay}"/>
                             <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                            <ToggleButton Content="Smooth scrolling" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding SmoothScrolling}"/>
+                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
                             <ToggleButton Content="Show status item counts" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding ShowStatusCounts}"/>
                             <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
                             <DockPanel>
@@ -166,10 +169,10 @@
                             </DockPanel>
                         </StackPanel>
                     </Border>
-                </ScrollViewer>
+                </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="Lists">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource SettingsInset}" Padding="14">
                         <StackPanel>
                             <DockPanel>
@@ -189,10 +192,10 @@
                             <ToggleButton Content="Reopen last list on startup" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding RememberLastList}"/>
                         </StackPanel>
                     </Border>
-                </ScrollViewer>
+                </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="Account">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource SettingsInset}" Padding="14">
                         <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                             <DockPanel>
@@ -262,10 +265,10 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
-                </ScrollViewer>
+                </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="About">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource SettingsInset}" Padding="14">
                         <StackPanel>
                             <DockPanel>
@@ -311,7 +314,7 @@
                             </DockPanel>
                         </StackPanel>
                     </Border>
-                </ScrollViewer>
+                </views:SmoothScrollViewer>
             </TabItem>
         </TabControl>
         <Button Grid.Row="2" Content="Close" Command="{Binding CloseCommand}"
