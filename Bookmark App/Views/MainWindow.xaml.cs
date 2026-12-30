@@ -178,12 +178,15 @@ namespace Bookmark_App.Views
 
         private TaskCompletionSource<bool>? _messageResult;
 
-        private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction? action)
+        private async Task<bool> ShowMessageAsync(string message, string title, MessageBoxImage image, DialogAction? action, string? releaseNotes)
         {
             var previousFocus = Keyboard.FocusedElement;
             _messageResult = new(TaskCreationOptions.RunContinuationsAsynchronously);
             MessageTitle.Text = title;
             MessageBody.Text = message;
+            ReleaseNotes.SetNotes(releaseNotes);
+            Changelog.Visibility = releaseNotes == null ? Visibility.Collapsed : Visibility.Visible;
+            if (releaseNotes != null) NotesScroll.ResetScroll();
             MessageIcon.Text = image switch
             {
                 MessageBoxImage.Warning => "\uE7BA",

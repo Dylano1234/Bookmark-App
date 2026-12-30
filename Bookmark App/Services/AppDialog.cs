@@ -10,7 +10,7 @@ internal sealed record DialogAction(string Accept, string Cancel = "Cancel", boo
 
 internal static class AppDialog
 {
-    internal delegate Task<bool> Presenter(string message, string title, MessageBoxImage image, DialogAction? action);
+    internal delegate Task<bool> Presenter(string message, string title, MessageBoxImage image, DialogAction? action, string? releaseNotes);
 
     // Startup warnings can arrive before the main window has loaded.
     private static readonly TaskCompletionSource<Presenter> Host =
@@ -28,7 +28,7 @@ internal static class AppDialog
     public static void Show(string message, string title, MessageBoxImage image) =>
         _ = ShowAsync(message, title, image);
 
-    public static async Task<bool> ShowAsync(string message, string title, MessageBoxImage image, DialogAction? action = null)
+    public static async Task<bool> ShowAsync(string message, string title, MessageBoxImage image, DialogAction? action = null, string? releaseNotes = null)
     {
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher == null || dispatcher.HasShutdownStarted)
@@ -38,7 +38,7 @@ internal static class AppDialog
         try
         {
             var show = await Host.Task;
-            return await dispatcher.InvokeAsync(() => show(message, title, image, action)).Task.Unwrap();
+            return await dispatcher.InvokeAsync(() => show(message, title, image, action, releaseNotes)).Task.Unwrap();
         }
         finally
         {

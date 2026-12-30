@@ -11,6 +11,21 @@ namespace Bookmark_App.Tests;
 
 public class SettingsOptionsTests
 {
+    [Fact]
+    public void ReleaseIncludesGitHubChangelog()
+    {
+        var release = ReleaseCheck.Parse("""{"tag_name":"v2.1.0","body":"## Fixed\r\n- **Scrolling**"}""");
+        Assert.Equal(new Version(2, 1, 0), release.Version);
+        Assert.Equal("## Fixed\r\n- **Scrolling**", release.Notes);
+    }
+
+    [Theory]
+    [InlineData("{\"tag_name\":\"v2.1.0\"}")]
+    [InlineData("{\"tag_name\":\"v2.1.0\",\"body\":null}")]
+    [InlineData("{\"tag_name\":\"v2.1.0\",\"body\":\"   \"}")]
+    public void EmptyReleaseNotesKeepCompactDialog(string json) =>
+        Assert.Null(ReleaseCheck.Parse(json).Notes);
+
     [Theory]
     [InlineData("1.8.1", null, false, false)]
     [InlineData("1.9.0", null, true, false)]

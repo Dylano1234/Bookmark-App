@@ -215,6 +215,16 @@
                                     </views:SmoothScrollViewer>
                                 </DockPanel>
                             </Border>
+                            <StackPanel x:Name="Changelog" Visibility="Collapsed" Margin="0,12,0,0">
+                                <TextBlock Text="Changelog" Style="{StaticResource DialogSection}" Margin="0,0,0,6"
+                                           Foreground="{DynamicResource Theme.Text}"/>
+                                <Border Style="{StaticResource DialogInset}" Padding="14,10">
+                                    <views:SmoothScrollViewer x:Name="NotesScroll" MaxHeight="190" VerticalScrollBarVisibility="Auto">
+                                        <views:ReleaseNotesView x:Name="ReleaseNotes" Margin="0,0,8,0"
+                                                                TextElement.Foreground="{DynamicResource Theme.Text}"/>
+                                    </views:SmoothScrollViewer>
+                                </Border>
+                            </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                                 <Button x:Name="DeclineMessage" Margin="0,0,8,0" Click="Message_Click"/>
                                 <Button x:Name="AcceptMessage" Click="Message_Click"/>
