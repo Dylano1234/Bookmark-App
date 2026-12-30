@@ -5,6 +5,38 @@ namespace Bookmark_App.Tests;
 public class SyncDebounceSchedulerTests
 {
     [Fact]
+    public async Task ApprovedUploadStaysBusyUntilTransferFinishes()
+    {
+        var transfer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var scheduler = new SyncDebounceScheduler(_ => transfer.Task, _ => Task.FromResult(true));
+        var finished = 0;
+        scheduler.UploadFinished += () => finished++;
+
+        var upload = scheduler.RequestUploadAsync(() => Task.FromResult(true));
+        Assert.Equal(0, finished);
+        transfer.SetResult();
+        Assert.True(await upload);
+        Assert.Equal(1, finished);
+    }
+
+    [Fact]
+    public async Task CancellationBetweenApprovalAndTransferClearsBusyState()
+    {
+        using var cancellation = new CancellationTokenSource();
+        using var scheduler = new SyncDebounceScheduler(_ => throw new InvalidOperationException(), _ =>
+        {
+            cancellation.Cancel();
+            return Task.FromResult(true);
+        });
+        var finished = false;
+        scheduler.UploadFinished += () => finished = true;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scheduler.SyncNowAsync(cancellation.Token));
+        Assert.True(finished);
+        Assert.False(scheduler.IsSyncInProgress);
+    }
+
+    [Fact]
     public async Task DebounceProgress_UsesMaxWaitRemainingWhenItIsSooner()
     {
         using var scheduler = new SyncDebounceScheduler(

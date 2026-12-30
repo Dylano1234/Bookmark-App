@@ -109,13 +109,14 @@
             </Grid>
         </ControlTemplate>
 
+        <CornerRadius x:Key="ScrollBarRadius">4</CornerRadius>
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Width" Value="12"/>
             <Setter Property="Background" Value="{DynamicResource Theme.Background}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
-                        <Border CornerRadius="4" Background="{TemplateBinding Background}">
+                        <Border CornerRadius="{DynamicResource ScrollBarRadius}" Background="{TemplateBinding Background}">
                             <Track x:Name="PART_Track"
                                    IsDirectionReversed="True"
                                    Orientation="{TemplateBinding Orientation}">
@@ -125,7 +126,7 @@
                                             <ControlTemplate TargetType="{x:Type Thumb}">
                                                 <Border x:Name="ThumbBorder"
                                                         Background="{TemplateBinding Background}"
-                                                        CornerRadius="4"/>
+                                                        CornerRadius="{DynamicResource ScrollBarRadius}"/>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsDragging" Value="True">
                                                         <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource Theme.Surface}"/>

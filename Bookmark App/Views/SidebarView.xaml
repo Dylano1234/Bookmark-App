@@ -182,7 +182,12 @@
                                 <ScrollBar x:Name="PART_VerticalScrollBar" Width="2.5" MinWidth="0" HorizontalAlignment="Right"
                                            Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
                                            Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                                           Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                                    <ScrollBar.Resources>
+                                        <!-- Same one-third radius as the standard 12-unit scrollbar. -->
+                                        <CornerRadius x:Key="ScrollBarRadius">0.8333</CornerRadius>
+                                    </ScrollBar.Resources>
+                                </ScrollBar>
                             </Grid>
                         </ControlTemplate>
                     </ScrollViewer.Template>
@@ -212,7 +217,7 @@
                                             <DataTrigger Binding="{Binding SyncIndicator}" Value="{x:Static vm:SyncIndicatorState.Paused}">
                                                 <Setter Property="Fill" Value="{DynamicResource Theme.StatusDropped}"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsTransferring}" Value="True">
+                                            <DataTrigger Binding="{Binding SyncIdle}" Value="False">
                                                 <Setter Property="Fill" Value="{DynamicResource Theme.StatusOnHold}"/>
                                             </DataTrigger>
                                         </Style.Triggers>

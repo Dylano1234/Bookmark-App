@@ -525,6 +525,7 @@ namespace Bookmark_App.ViewModels
                     : Task.FromResult(false),
                 debounceDelay: TimeSpan.FromSeconds(20),
                 maxWait: TimeSpan.FromMinutes(2));
+            _syncScheduler.UploadFinished += () => ReportSyncActivity(null);
             _syncScheduler.DebounceProgressChanged += (progress, version) =>
             {
                 var dispatcher = Application.Current.Dispatcher;
@@ -584,6 +585,7 @@ namespace Bookmark_App.ViewModels
         private async Task<bool> ApproveUploadAsync(GoogleDriveSyncProvider provider, bool manual, CancellationToken ct)
         {
             IsCheckingUpload = manual;
+            var approved = false;
             ReportSyncActivity("Checking cloud backup");
             try
             {
@@ -605,6 +607,7 @@ namespace Bookmark_App.ViewModels
                 }
 
                 SyncStateManager.Save();
+                approved = true;
                 return true;
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -622,7 +625,8 @@ namespace Bookmark_App.ViewModels
             finally
             {
                 IsCheckingUpload = false;
-                ReportSyncActivity(null);
+                // Keep the indicator busy while the scheduler flushes progress and starts uploading.
+                if (!approved) ReportSyncActivity(null);
             }
         }
 

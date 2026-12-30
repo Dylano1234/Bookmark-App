@@ -26,6 +26,7 @@ namespace Bookmark_App.CloudSync
         private bool _disposed;
 
         public event Action<double?, long>? DebounceProgressChanged;
+        internal event Action? UploadFinished;
 
         /// <summary>
         /// Exposed to allow callers to detect if a sync is currently running.
@@ -204,10 +205,17 @@ namespace Bookmark_App.CloudSync
                 if (!approved)
                     return false;
 
-                externalCt.ThrowIfCancellationRequested();
-                await _syncActionAsync(externalCt);
-                uploaded = true;
-                return true;
+                try
+                {
+                    externalCt.ThrowIfCancellationRequested();
+                    await _syncActionAsync(externalCt);
+                    uploaded = true;
+                    return true;
+                }
+                finally
+                {
+                    UploadFinished?.Invoke();
+                }
             }
             finally
             {
