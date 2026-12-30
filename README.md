@@ -2,7 +2,7 @@
 
 Track what you're reading, watching, or playing on Windows. Give each collection its own vocabulary, from chapters in a manga list to episodes in a TV list. Update progress and ratings right on the cards, or open an item to edit its cover, genres, link, and release schedule.
 
-[Download the latest release](https://github.com/Dylano1234/Bookmark-App/releases/latest) · [Set up website scraping](GUIDE.md#website-scraping) · [Customize themes](GUIDE.md#themes-and-appearance)
+[Download the latest release](https://github.com/Dylano1234/Bookmark-App/releases/latest) · [Release notes](https://github.com/Dylano1234/Bookmark-App/releases) · [Set up website scraping](GUIDE.md#website-scraping) · [Customize themes](GUIDE.md#themes-and-appearance)
 
 ![A manga list with covers, status counts, ratings, and chapter progress](docs/screenshots/list.png)
 
@@ -16,16 +16,16 @@ Your collection lives in a local SQLite database. You can use the app offline wi
 
 ![Item editor with a cover, genres, rating, and chapter progress](docs/screenshots/editor.png)
 
-## What's new in 2.0.0
+## Features
 
-- **Lists and cards.** Edit a list from its own page, customize field and status names per list, and change ratings directly on cards. Unrated items have a distinct display. Hover over **+** to see what it increments.
-- **Search and filtering.** Press **Ctrl+F** to search by title, combine genre and status filters, and see counts beside each status. An empty list offers to add an item. A search with no matches offers to clear filters.
-- **Navigation.** Collapse the sidebar with the double chevron, right-click lists and cards for actions, and move through history with **Alt+Left**, **Alt+Right**, or your mouse's side buttons. Keyboard focus is easier to see, and **Esc** closes most dialogs.
-- **Editing.** Items open ready to edit. The redesigned editors support cover drops, clearer validation, improved numeric inputs, and warnings for unsaved changes. You can follow scraping progress and cancel an import.
-- **Appearance.** Choose from five themes or [make your own in JSON](GUIDE.md#custom-themes). Themed dialogs, menus, scrollbars, and window controls now share the same palette. Adjust interface scale from 70% to 120% and toggle smooth scrolling, card watermarks, status gradients, and counts.
-- **List preferences.** In **Settings → Lists**, choose a default sort order and page size, remember filters separately for each list, or reopen your last list at startup.
-- **Sync.** Check backup details, download manually, and compare conflicting versions before choosing one. Pending progress changes are saved before you navigate, sync, or exit.
-- **Updates.** The app checks GitHub for releases and groups missed release notes by version. Press **Ctrl+,** and open **About** for the shortcut list, repository, and application data folder.
+- **Custom lists** — Organize manga, books, shows, and games into separate collections. Give each list its own labels, such as *Reading* and *Chapters* or *Watching* and *Episodes*.
+- **Progress and ratings** — Track current and maximum progress, set how much each click of **+** adds, and rate items out of 10 directly on their cards.
+- **Item details** — Save links, genres, and release schedules. Choose a cover from a file, paste it from the clipboard, or drag it into the editor.
+- **Website imports** — Use a URL and a [scraping configuration](GUIDE.md#website-scraping) to fill in the title, cover, genres, and latest chapter. Review the details before saving.
+- **Search and filters** — Search by title, filter by genre and status, and sort by title, rating, progress, or status. Remember filters for each list and reopen the last one at startup.
+- **Navigation** — Collapse the sidebar, right-click lists and cards for quick actions, or move back and forward with your mouse's side buttons. Find keyboard shortcuts under **Settings → About**.
+- **Offline access and optional sync** — Keep your collection on your PC or [sync it between devices](#sync-between-devices) through Google Drive.
+- **Appearance** — Pick one of five built-in themes or [create your own](GUIDE.md#custom-themes). Scale the interface from 70% to 120% and toggle smooth scrolling, watermarks, status gradients, and item counts.
 
 ![Appearance settings with Midnight selected and all five themes visible](docs/screenshots/appearance.png)
 
