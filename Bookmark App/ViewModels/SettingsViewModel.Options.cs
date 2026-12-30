@@ -134,7 +134,7 @@ public partial class SettingsViewModel
                 if (!startup) AppDialog.Show($"{VersionText} is up to date.", "Check for updates", MessageBoxImage.Information);
                 return;
             }
-            if (await AppDialog.ShowAsync($"Bookmark App {release} is available on GitHub. You have {ReleaseCheck.Installed}.",
+            if (await AppDialog.ShowAsync($"Bookmark App {release} is available on GitHub. Your installed version is {ReleaseCheck.Installed}.",
                 "Update available", MessageBoxImage.Information, new DialogAction("View release", "Dismiss"), releaseNotes: notes))
                 Open(url);
             else if (startup && Application.Current?.Dispatcher.HasShutdownStarted == false)
