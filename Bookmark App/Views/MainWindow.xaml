@@ -160,6 +160,10 @@
                                         <TextBlock Text="Cancel input, clear search or close top dialog" TextWrapping="Wrap"/>
                                     </DockPanel>
                                     <DockPanel Margin="0,5">
+                                        <TextBlock Width="203" FontWeight="SemiBold" Text="Enter / Space"/>
+                                        <TextBlock Text="Open the focused Settings tab" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,5">
                                         <TextBlock Width="203" FontWeight="SemiBold" Text="Tab / Shift+Tab"/>
                                         <TextBlock Text="Move between controls" TextWrapping="Wrap"/>
                                     </DockPanel>

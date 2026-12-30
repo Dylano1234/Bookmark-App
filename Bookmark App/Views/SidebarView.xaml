@@ -19,8 +19,21 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="SidebarFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Grid Margin="{Binding AdornedElement.Padding, RelativeSource={RelativeSource AncestorType=Adorner}}">
+                            <Ellipse HorizontalAlignment="Left" Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}}"
+                                     Stroke="{DynamicResource Theme.Accent}" StrokeThickness="0.8" IsHitTestVisible="False"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Keep icon centers on the same axis in both layouts. -->
         <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource SidebarFocusVisual}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="5.5,0,5.5,4"/>
             <Setter Property="Height" Value="{x:Static converters:ActionButtonSizeConverter.ActionDiameter}"/>
@@ -148,7 +161,7 @@
                     </Viewbox>
                     <ToggleButton IsChecked="{Binding SettingsViewModel.IsSidebarCollapsed, Mode=TwoWay}"
                                   Width="16" Height="16" Cursor="Hand" Background="Transparent" BorderThickness="0"
-                                  app:ButtonInteractionBehavior.IsIconInteractionEnabled="True"
+                                  FocusVisualStyle="{StaticResource IconFocusVisual}" app:ButtonInteractionBehavior.IsIconInteractionEnabled="True"
                                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                   AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
                         <ToggleButton.Style>
@@ -202,7 +215,7 @@
                             </Grid>
                         </ControlTemplate>
                     </ScrollViewer.Template>
-                    <ItemsControl ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
+                    <ItemsControl IsTabStop="False" ItemsSource="{Binding Lists}" ItemTemplate="{StaticResource ListCover}"/>
                 </ScrollViewer>
                 <Button Grid.Row="1" Style="{StaticResource Action}" Margin="5.5,4,5.5,2"
                         Command="{Binding OpenCreateListCommand}" ToolTip="Create list"

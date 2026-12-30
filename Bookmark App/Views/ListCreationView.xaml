@@ -43,7 +43,7 @@
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Bottom" Text="Leave blank to use the default names." Margin="0,5,0,0"
                                    Foreground="{DynamicResource Theme.SecondaryText}" TextWrapping="Wrap"/>
-                        <ItemsControl ItemsSource="{Binding Fields}">
+                        <ItemsControl IsTabStop="False" ItemsSource="{Binding Fields}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="1"/>

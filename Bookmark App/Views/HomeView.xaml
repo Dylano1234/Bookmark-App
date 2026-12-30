@@ -54,7 +54,7 @@
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               SizeChanged="ListsScrollViewer_SizeChanged">
-                    <ItemsControl ItemsSource="{Binding Lists}" HorizontalAlignment="Stretch">
+                    <ItemsControl IsTabStop="False" ItemsSource="{Binding Lists}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">
                                     <!-- standaard zichtbaar -->

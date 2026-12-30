@@ -255,6 +255,8 @@ public static class ButtonInteractionBehavior
         }
     }
 
+    internal static void RefreshComboHover(ComboBox combo) => OnMouseStateChanged(combo, EventArgs.Empty);
+
     private static void OnMouseStateChanged(object? sender, EventArgs e)
     {
         if (sender is Control control && control.GetValue(StateProperty) is ControlState state)
@@ -300,8 +302,9 @@ public static class ButtonInteractionBehavior
         // Keep the press feedback, then let focused inputs stay still while typing.
         // Dropdown rows use WPF style triggers for hover, including during popup capture.
         var suppressHover = control is ComboBoxItem or TextBox { IsKeyboardFocusWithin: true };
-        // An open dropdown captures the mouse even when the pointer is over a popup item.
-        if (!control.IsEnabled || control is ComboBox { IsDropDownOpen: true } ||
+        // The popup stays visible during its exit slide after the ComboBox releases capture.
+        if (!control.IsEnabled || control is ComboBox combo &&
+            (combo.IsDropDownOpen || combo.Template?.FindName("Popup", combo) is ComboPopup { IsOpen: true }) ||
             (!isPressed && (!control.IsMouseOver || suppressHover)))
         {
             // Only undo our own change. Writing the base brush unconditionally could pin a brush

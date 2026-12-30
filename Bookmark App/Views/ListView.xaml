@@ -78,7 +78,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <ComboBox Width="120"
+                        <ComboBox Width="135"
                                   Height="30"
                                   Style="{StaticResource FlatComboBoxBase}"
                                   Margin="20,0,10,10"
@@ -113,14 +113,13 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <Grid Margin="10,0,20,10" Width="190" Height="30">
-                            <Border CornerRadius="5" Background="{Binding Background, ElementName=FilterTextBox}"/>
-                            <Path Data="{StaticResource SearchIcon}" Stroke="{DynamicResource Theme.SecondaryText}"
-                                  StrokeThickness="1.6" StrokeEndLineCap="Round" Width="20" Height="20"
-                                  HorizontalAlignment="Left" Margin="6,0"/>
-                            <TextBox x:Name="FilterTextBox" Margin="26,0" VerticalContentAlignment="Center"
+                            <TextBox x:Name="FilterTextBox" Padding="24,0" VerticalContentAlignment="Center"
                                      FontSize="16" AutomationProperties.Name="Search by title" ToolTip="Search by title (Ctrl+F)"
                                      PreviewKeyDown="Search_KeyDown" Foreground="{DynamicResource Theme.Text}"
                                      Text="{Binding FilteringTitle, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Path IsHitTestVisible="False" Data="{StaticResource SearchIcon}" Stroke="{DynamicResource Theme.SecondaryText}"
+                                  StrokeThickness="1.6" StrokeEndLineCap="Round" Width="20" Height="20"
+                                  HorizontalAlignment="Left" Margin="6,0"/>
                             <TextBlock Text="Search by title" Foreground="{DynamicResource Theme.PlaceholderText}"
                                        Margin="30,0,0,0" VerticalAlignment="Center" FontSize="15" IsHitTestVisible="False">
                                 <TextBlock.Style>
@@ -166,7 +165,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <!-- All -->
-                    <Button Content="{Binding StatusLabels[All]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[All]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusAll}"
                             Foreground="{DynamicResource Theme.StatusAllText}"
@@ -191,7 +190,7 @@
                     </Button>
 
                     <!-- In Progress -->
-                    <Button Content="{Binding StatusLabels[InProgress]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[InProgress]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusInProgress}"
                             Foreground="{DynamicResource Theme.StatusInProgressText}"
@@ -216,7 +215,7 @@
                     </Button>
 
                     <!-- Completed -->
-                    <Button Content="{Binding StatusLabels[Completed]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[Completed]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusCompleted}"
                             Foreground="{DynamicResource Theme.StatusCompletedText}"
@@ -241,7 +240,7 @@
                     </Button>
 
                     <!-- On Hold -->
-                    <Button Content="{Binding StatusLabels[OnHold]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[OnHold]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusOnHold}"
                             Foreground="{DynamicResource Theme.StatusOnHoldText}"
@@ -266,7 +265,7 @@
                     </Button>
 
                     <!-- Dropped -->
-                    <Button Content="{Binding StatusLabels[Dropped]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[Dropped]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusDropped}"
                             Foreground="{DynamicResource Theme.StatusDroppedText}"
@@ -291,7 +290,7 @@
                     </Button>
 
                     <!-- Planning -->
-                    <Button Content="{Binding StatusLabels[Planning]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
+                    <Button FocusVisualStyle="{StaticResource SquareFocusVisual}" Content="{Binding StatusLabels[Planning]}" ToolTip="{Binding Content.Name, RelativeSource={RelativeSource Self}}"
                             ContentTemplate="{StaticResource StatusButtonContentTemplate}"
                             Background="{DynamicResource Theme.StatusPlanning}"
                             Foreground="{DynamicResource Theme.StatusPlanningText}"
@@ -323,7 +322,7 @@
             <ScrollViewer x:Name="ContentScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top">
                 <Grid Width="{Binding ViewportWidth, ElementName=ContentScrollViewer}"
                       HorizontalAlignment="Left">
-                        <ItemsControl ItemsSource="{Binding Items}" HorizontalAlignment="Stretch">
+                        <ItemsControl IsTabStop="False" ItemsSource="{Binding Items}" HorizontalAlignment="Stretch">
                             <ItemsControl.Style>
                                 <Style TargetType="ItemsControl">
                                     <Setter Property="Visibility" Value="Visible" />

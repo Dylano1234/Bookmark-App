@@ -12,10 +12,20 @@ public partial class MainWindow
     private FrameworkElement[] _screens = [];
 
     private FrameworkElement? ActiveScreen => _screens.FirstOrDefault(screen => screen.IsVisible);
+    private FrameworkElement ActiveFocusScope => MessageOverlay.IsVisible ? MessageOverlay : ActiveScreen ?? AppContent;
 
     private void InitializeEditorNavigation()
     {
         _screens = [SyncChoiceScreen, ShortcutScreen, ListItemDetailScreen.Scraper, ListItemDetailScreen, ListCreationScreen, SettingsScreen];
+        // A background click can leave focus inside the current navigation scope
+        // without adding the scope itself to the Tab order.
+        foreach (var scope in _screens.Append(AppContent).Append(MessageOverlay))
+        {
+            scope.Focusable = true;
+            KeyboardNavigation.SetIsTabStop(scope, false);
+            scope.FocusVisualStyle = null;
+        }
+
         foreach (var screen in _screens)
         {
             KeyboardNavigation.SetTabNavigation(screen, KeyboardNavigationMode.Cycle);
@@ -23,6 +33,22 @@ public partial class MainWindow
             KeyboardNavigation.SetDirectionalNavigation(screen, KeyboardNavigationMode.Contained);
             screen.IsVisibleChanged += ScreenVisibilityChanged;
         }
+    }
+
+    private void DismissBackgroundFocus()
+    {
+        var scope = ActiveFocusScope;
+        if (Keyboard.FocusedElement is not UIElement focused || !scope.IsAncestorOf(focused) ||
+            focused.IsMouseOver || focused.IsMouseCaptureWithin)
+            return;
+
+        // Let the clicked control handle focus first, including clicks on a
+        // text selection, a dropdown item or a button that opens another screen.
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (scope == ActiveFocusScope && scope.IsVisible && scope.IsEnabled && Keyboard.FocusedElement == focused)
+                scope.Focus();
+        }, DispatcherPriority.Input);
     }
 
     private void ScreenVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)

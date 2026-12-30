@@ -73,7 +73,7 @@
                     BorderThickness="0"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
-                    Focusable="False"
+                    FocusVisualStyle="{StaticResource CardFocusVisual}"
                     ToolTip="Open list"
                     Cursor="Hand">        
                     <Button.Template>
@@ -97,7 +97,6 @@
                         Margin="10"
                         ToolTip="Edit List"
                         Cursor="Hand"
-                        Focusable="False"
                         Panel.ZIndex="2"
                         Background="{DynamicResource Theme.Button}"
                         Command="{Binding DataContext.OpenEditListCommand, RelativeSource={RelativeSource AncestorType=Window}}"

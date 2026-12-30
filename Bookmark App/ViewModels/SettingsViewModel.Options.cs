@@ -19,10 +19,10 @@ public partial class SettingsViewModel
 
     public int InterfaceScale
     {
-        get => Options.InterfaceScale is >= 80 and <= 120 ? Options.InterfaceScale : 100;
+        get => Options.InterfaceScale is >= 70 and <= 120 ? Options.InterfaceScale : 100;
         set
         {
-            if (value is < 80 or > 120 || value == InterfaceScale) return;
+            if (value is < 70 or > 120 || value == InterfaceScale) return;
             Options.InterfaceScale = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(ScaleFactor));

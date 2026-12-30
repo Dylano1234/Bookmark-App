@@ -92,7 +92,7 @@
                         Width="30" Height="30" Margin="0,-10,-10,0"
                         VerticalAlignment="Top" HorizontalAlignment="Right"
                         ToolTip="Close (Esc)" AutomationProperties.Name="Close"
-                        Cursor="Hand" Style="{x:Null}"
+                        Cursor="Hand" Style="{x:Null}" FocusVisualStyle="{DynamicResource FocusVisual}"
                         local:ButtonInteractionBehavior.IsIconInteractionEnabled="True">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -147,7 +147,85 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style TargetType="ContentControl">
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+        <Style TargetType="ScrollViewer">
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+        <Style x:Key="IconFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-2" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Danger}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FieldFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="5" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RoundFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="1000" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SquareFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="0" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CardFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border CornerRadius="16" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="RoundButtonTemplate" TargetType="Button">
+            <Border CornerRadius="1000" Background="{TemplateBinding Background}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
         <Style TargetType="{x:Type TextBox}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FieldFocusVisual}"/>
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
             <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -218,6 +296,14 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <Trigger Property="Template" Value="{StaticResource RoundButtonTemplate}">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource RoundFocusVisual}"/>
+                </Trigger>
+                <Trigger Property="local:ButtonInteractionBehavior.IsDestructive" Value="True">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource DangerFocusVisual}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="DialogActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="28"/>
@@ -267,11 +353,25 @@
                 </Grid.RowDefinitions>
                 <Button Style="{StaticResource CompactDialogButton}" Content="Choose file" Command="{Binding SelectImageCommand}"/>
                 <Button Style="{StaticResource CompactDialogButton}" Grid.Column="2" Content="Paste image" Command="{Binding GetImageFromClipboardCommand}"/>
-                <Button Style="{StaticResource CompactDialogButton}" Grid.Row="2" Grid.ColumnSpan="3" Content="Remove image" Command="{Binding RemoveImageCommand}"/>
+                <Button Style="{StaticResource CompactDialogButton}" Grid.Row="2" Grid.ColumnSpan="3" FocusVisualStyle="{DynamicResource DangerFocusVisual}" Content="Remove image" Command="{Binding RemoveImageCommand}"/>
             </Grid>
         </DataTemplate>
 
         <Style x:Key="DialogPrimaryButton" TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border Margin="2" CornerRadius="4" BorderThickness="1.5"
+                                            BorderBrush="{DynamicResource Theme.Background}" IsHitTestVisible="False"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Background" Value="{DynamicResource Theme.Accent}"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Background}"/>
             <Setter Property="MinWidth" Value="84"/>
@@ -306,11 +406,13 @@
             <Setter Property="Control.Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Rectangle Margin="2" StrokeDashArray="1 2" Stroke="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" SnapsToDevicePixels="true" StrokeThickness="1"/>
+                        <Border CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                IsHitTestVisible="False" SnapsToDevicePixels="True"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="{x:Static SystemParameters.FocusVisualStyleKey}" BasedOn="{StaticResource FocusVisual}"/>
         <!-- Draw in a fixed square so the strokes scale with each round button. -->
         <Style x:Key="ButtonIconBox" TargetType="Viewbox">
             <Setter Property="Height" Value="{Binding Height, RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -352,17 +454,6 @@
         <PathGeometry x:Key="FirstIcon" Figures="M15,9 L8,16 15,23 M24,9 L17,16 24,23"/>
         <PathGeometry x:Key="LastIcon" Figures="M8,9 L15,16 8,23 M17,9 L24,16 17,23"/>
 
-        <ControlTemplate x:Key="RoundButtonTemplate" TargetType="Button">
-            <Border CornerRadius="1000" Background="{TemplateBinding Background}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.5"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
         <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
@@ -393,6 +484,7 @@
         </Style>
 
         <Style x:Key="FlatComboBoxBase" TargetType="ComboBox">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FieldFocusVisual}"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemStyle}"/>
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
@@ -409,7 +501,7 @@
                                 <ColumnDefinition Width="20"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.ColumnSpan="2" Background="{TemplateBinding Background}" CornerRadius="5"/>
+                            <Border x:Name="ComboSurface" Grid.ColumnSpan="2" Background="{TemplateBinding Background}" CornerRadius="5"/>
 
                             <!-- selected item -->
                             <ContentPresenter x:Name="ContentSite"
@@ -421,7 +513,7 @@
                                               VerticalAlignment="Center" />
 
                             <!-- toggle button with hollow 'V' arrow -->
-                            <ToggleButton Grid.ColumnSpan="2"
+                            <ToggleButton Grid.ColumnSpan="2" IsTabStop="False"
                                           Visibility="{Binding IsHitTestVisible, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BoolVisibility}}"
                                           Focusable="false"
                                           IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
@@ -431,27 +523,35 @@
                                           VerticalContentAlignment="Center"
                                           Padding="0,0,4,0">
                                 <Viewbox Width="12" Height="12">
-                                    <Path Style="{StaticResource ButtonIcon}" Width="16" Height="16"
+                                    <Path x:Name="DropDownArrow" Style="{StaticResource ButtonIcon}" Width="16" Height="16"
                                           StrokeThickness="2.1" Data="M2,5 L8,11 14,5"/>
                                 </Viewbox>
                             </ToggleButton>
 
                             <!-- popup; ensure it matches combobox width -->
-                            <Popup x:Name="Popup"
+                            <local:ComboPopup x:Name="Popup"
+                                   Opened="ComboPopupOpened" Closed="ComboPopupClosed"
                                    Placement="Bottom"
                                    AllowsTransparency="True"
                                    Focusable="False"
-                                   PopupAnimation="Slide"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="{DynamicResource Theme.EditField}"
-                                        CornerRadius="5" Padding="2"
-                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                        <StackPanel IsItemsHost="True"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
+                                   Expanded="{TemplateBinding IsDropDownOpen}">
+                                <!-- Keep the popup's placement bounds stationary during both slides. -->
+                                <Decorator ClipToBounds="True">
+                                    <Border Background="{TemplateBinding Background}"
+                                            CornerRadius="5" Padding="2"
+                                            MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                            <StackPanel IsItemsHost="True"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Decorator>
+                            </local:ComboPopup>
                         </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="DropDownArrow" Property="Data" Value="M2,11 L8,5 14,11"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

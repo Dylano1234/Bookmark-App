@@ -142,7 +142,7 @@
                             Padding="0"
                             Background="Transparent"
                             BorderBrush="Transparent"
-                            app:ButtonInteractionBehavior.IsIconInteractionEnabled="True"
+                            FocusVisualStyle="{StaticResource IconFocusVisual}" app:ButtonInteractionBehavior.IsIconInteractionEnabled="True"
                             ToolTip="Open link"
                             Cursor="Hand"
                             Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=Window}}"

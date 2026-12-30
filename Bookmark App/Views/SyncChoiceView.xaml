@@ -49,7 +49,7 @@
             <TextBlock Grid.Column="2" Text="Cloud backup" Style="{StaticResource DialogSection}"/>
             <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource DialogInset}" Padding="14">
                 <DockPanel>
-                    <Button DockPanel.Dock="Bottom" Content="Overwrite from cloud" Style="{StaticResource DialogActionButton}" Margin="0,14,0,0"
+                    <Button DockPanel.Dock="Bottom" Content="Overwrite from cloud" FocusVisualStyle="{StaticResource DangerFocusVisual}" Style="{StaticResource DialogActionButton}" Margin="0,14,0,0"
                             Command="{Binding GetCloudCommand}"/>
                     <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{DynamicResource Theme.SecondaryText}"
                                Text="This overwrites your local data with the cloud backup."/>

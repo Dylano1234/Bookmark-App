@@ -244,6 +244,7 @@ namespace Bookmark_App.Views
                 Browse(e.ChangedButton == MouseButton.XButton2);
                 return;
             }
+            DismissBackgroundFocus();
             base.OnPreviewMouseDown(e);
         }
 
