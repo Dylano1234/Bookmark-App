@@ -1,12 +1,46 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace Bookmark_App.Views;
 
 public partial class SidebarView : UserControl
 {
+    public static readonly DependencyProperty ExpansionProperty = DependencyProperty.Register(
+        nameof(Expansion), typeof(double), typeof(SidebarView),
+        new PropertyMetadata(1d, (sender, args) => ((SidebarView)sender).ApplyExpansion((double)args.NewValue)));
+
+    public double Expansion => (double)GetValue(ExpansionProperty);
+
+    private void ApplyExpansion(double progress)
+    {
+        SidebarPanel.Width = 26 + 74 * progress;
+        ChevronRotation.Angle = 180 * (1 - progress);
+        // Hide the bookmark before the moving chevrons reach it.
+        Bookmark.Opacity = Math.Clamp((progress - 0.4) / 0.6, 0, 1);
+    }
+
+    private void CollapseChanged(object sender, RoutedEventArgs e)
+    {
+        var from = Expansion;
+        var to = CollapseButton.IsChecked == true ? 0d : 1d;
+        SetValue(ExpansionProperty, to);
+        if (!IsVisible || !SystemParameters.ClientAreaAnimation || from == to)
+        {
+            BeginAnimation(ExpansionProperty, null);
+            return;
+        }
+
+        var duration = TimeSpan.FromMilliseconds(200 * Math.Abs(to - from));
+        BeginAnimation(ExpansionProperty, new DoubleAnimation(from, to, duration)
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut },
+            FillBehavior = FillBehavior.Stop
+        });
+    }
+
     private void ListMenuOpening(object sender, ContextMenuEventArgs e)
     {
         if (sender is not Button { DataContext: Models.List list, ContextMenu: { } menu } ||
@@ -21,6 +55,7 @@ public partial class SidebarView : UserControl
     public SidebarView()
     {
         InitializeComponent();
+        CollapseButton.Loaded += InitializeCollapseState;
         _hoverTimer.Tick += (_, _) =>
         {
             _hoverTimer.Stop();
@@ -28,6 +63,14 @@ public partial class SidebarView : UserControl
                 ? Visibility.Visible
                 : Visibility.Collapsed;
         };
+    }
+
+    private void InitializeCollapseState(object sender, RoutedEventArgs e)
+    {
+        CollapseButton.Loaded -= InitializeCollapseState;
+        SetValue(ExpansionProperty, CollapseButton.IsChecked == true ? 0d : 1d);
+        CollapseButton.Checked += CollapseChanged;
+        CollapseButton.Unchecked += CollapseChanged;
     }
 
     private void SyncStatus_MouseEnter(object sender, MouseEventArgs e)

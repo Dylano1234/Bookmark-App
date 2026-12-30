@@ -19,6 +19,7 @@ public sealed class ComboPopup : Popup
     }
 
     private readonly TranslateTransform slide = new();
+    public RotateTransform ChevronRotation { get; } = new();
     private int direction;
 
     private Border? surface;
@@ -63,6 +64,7 @@ public sealed class ComboPopup : Popup
         if (!SystemParameters.ClientAreaAnimation || distance < 0.01)
         {
             slide.BeginAnimation(TranslateTransform.YProperty, null);
+            ChevronRotation.Angle = Expanded ? 180 : 0;
             if (Expanded) SetJoiningRadius(0);
             IsOpen = Expanded;
             return;
@@ -72,10 +74,14 @@ public sealed class ComboPopup : Popup
         var duration = TimeSpan.FromMilliseconds(150 * distance / Math.Max(1, Child.RenderSize.Height));
         var animation = new DoubleAnimation(from, to, duration);
         var opening = Expanded;
+        var startAngle = ChevronRotation.Angle;
+        var endAngle = opening ? 180 : 0;
         animation.CurrentTimeInvalidated += (sender, _) =>
         {
             if (sender is not Clock { CurrentProgress: double progress } || !IsOpen || Expanded != opening)
                 return;
+
+            ChevronRotation.Angle = startAngle + (endAngle - startAngle) * progress;
 
             // Match the inset of the menu's circular edge where it crosses the field.
             // The join stays square until the last corner's worth of menu is visible.

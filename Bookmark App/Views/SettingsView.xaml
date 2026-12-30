@@ -10,28 +10,50 @@
         </Style>
         <ControlTemplate x:Key="SettingToggle" TargetType="ToggleButton">
             <DockPanel Background="Transparent">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CheckStates">
+                        <VisualStateGroup.Transitions>
+                            <VisualTransition GeneratedDuration="0:0:0.15">
+                                <VisualTransition.GeneratedEasingFunction>
+                                    <QuadraticEase EasingMode="EaseInOut"/>
+                                </VisualTransition.GeneratedEasingFunction>
+                            </VisualTransition>
+                        </VisualStateGroup.Transitions>
+                        <VisualState x:Name="Unchecked"/>
+                        <VisualState x:Name="Checked">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="18" Duration="0"/>
+                                <DoubleAnimation Storyboard.TargetName="ActiveTrack" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                                <DoubleAnimation Storyboard.TargetName="ActiveThumb" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                            </Storyboard>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
                 <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center"
                            Foreground="{DynamicResource Theme.Text}"/>
                 <Border x:Name="Track" Width="40" Height="22" CornerRadius="11"
-                        HorizontalAlignment="Right" Padding="3"
+                        HorizontalAlignment="Right"
                         Background="{DynamicResource Theme.Control}"
                         BorderThickness="1" BorderBrush="{DynamicResource Theme.Border}">
-                    <Ellipse x:Name="Thumb" Width="14" HorizontalAlignment="Left"
-                             Fill="{DynamicResource Theme.Text}"/>
+                    <Grid>
+                        <Border x:Name="ActiveTrack" Background="{DynamicResource Theme.Accent}" CornerRadius="10" Opacity="0"/>
+                        <Grid x:Name="Thumb" Width="14" Height="14" Margin="3" HorizontalAlignment="Left">
+                            <Grid.RenderTransform>
+                                <TranslateTransform/>
+                            </Grid.RenderTransform>
+                            <Ellipse Fill="{DynamicResource Theme.Text}"/>
+                            <Ellipse x:Name="ActiveThumb" Fill="{DynamicResource Theme.Background}" Opacity="0"/>
+                        </Grid>
+                    </Grid>
                 </Border>
             </DockPanel>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsChecked" Value="True">
-                    <Setter TargetName="Track" Property="Background" Value="{DynamicResource Theme.Accent}"/>
-                    <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource Theme.Background}"/>
-                    <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
-                </Trigger>
                 <Trigger Property="IsKeyboardFocused" Value="True">
                     <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Theme.Text}"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
-        <Style x:Key="SettingsInset" TargetType="Border" BasedOn="{StaticResource DialogInset}">
+        <Style x:Key="SettingsRows" TargetType="StackPanel">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="Visible">
                     <Setter Property="Margin" Value="0,0,10,0"/>
@@ -128,182 +150,176 @@
                     <DockPanel>
                         <UniformGrid DockPanel.Dock="Top" Rows="1" IsItemsHost="True" Margin="0,0,0,10"
                                      KeyboardNavigation.TabNavigation="Continue" KeyboardNavigation.DirectionalNavigation="Cycle"/>
-                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        <Border Style="{StaticResource DialogInset}" Padding="14,10" VerticalAlignment="Top">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        </Border>
                     </DockPanel>
                 </ControlTemplate>
             </TabControl.Template>
             <TabItem Header="Appearance">
                 <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Style="{StaticResource SettingsInset}" Padding="14">
-                        <StackPanel>
-                            <DockPanel>
-                                <TextBlock Text="Theme" VerticalAlignment="Center"/>
-                                <ComboBox x:Name="ThemeSelector" Width="180" Height="28" HorizontalAlignment="Right"
-                                          AutomationProperties.Name="Theme"
-                                          Style="{StaticResource FlatComboBoxBase}"
-                                          ItemsSource="{Binding Themes}"
-                                          SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Show list card watermark" Cursor="Hand"
-                                          Template="{StaticResource SettingToggle}"
-                                          IsChecked="{Binding ShowListWatermark, Mode=TwoWay}"/>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Show item status gradient" Cursor="Hand"
-                                          Template="{StaticResource SettingToggle}"
-                                          IsChecked="{Binding ShowStatusGradient, Mode=TwoWay}"/>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Smooth scrolling" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding SmoothScrolling}"/>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Show status item counts" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding ShowStatusCounts}"/>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Interface scale" VerticalAlignment="Center"/>
-                            <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"
-                                    Text="{Binding InterfaceScale, StringFormat={}{0}%}"/>
-                            <Slider Width="180" Height="28" HorizontalAlignment="Right" Orientation="Horizontal"
-                                    AutomationProperties.Name="Interface scale (%)" Template="{StaticResource ScaleSlider}"
-                                    Minimum="70" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True"
-                                    SmallChange="1" LargeChange="1" IsMoveToPointEnabled="True" Cursor="Hand"
-                                    Value="{Binding InterfaceScale, Mode=TwoWay}"/>
-                            </DockPanel>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Style="{StaticResource SettingsRows}">
+                        <DockPanel>
+                            <TextBlock Text="Theme" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="ThemeSelector" Width="180" Height="28" HorizontalAlignment="Right"
+                                      AutomationProperties.Name="Theme"
+                                      Style="{StaticResource FlatComboBoxBase}"
+                                      ItemsSource="{Binding Themes}"
+                                      SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Show list card watermark" Cursor="Hand"
+                                      Template="{StaticResource SettingToggle}"
+                                      IsChecked="{Binding ShowListWatermark, Mode=TwoWay}"/>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Show item status gradient" Cursor="Hand"
+                                      Template="{StaticResource SettingToggle}"
+                                      IsChecked="{Binding ShowStatusGradient, Mode=TwoWay}"/>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Smooth scrolling" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding SmoothScrolling}"/>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Show status item counts" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding ShowStatusCounts}"/>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Interface scale" VerticalAlignment="Center"/>
+                        <TextBlock DockPanel.Dock="Right" Width="44" TextAlignment="Right" VerticalAlignment="Center"
+                                Text="{Binding InterfaceScale, StringFormat={}{0}%}"/>
+                        <Slider Width="180" Height="28" HorizontalAlignment="Right" Orientation="Horizontal"
+                                AutomationProperties.Name="Interface scale (%)" Template="{StaticResource ScaleSlider}"
+                                Minimum="70" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True"
+                                SmallChange="1" LargeChange="1" IsMoveToPointEnabled="True" Cursor="Hand"
+                                Value="{Binding InterfaceScale, Mode=TwoWay}"/>
+                        </DockPanel>
+                    </StackPanel>
                 </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="Lists">
                 <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Style="{StaticResource SettingsInset}" Padding="14">
-                        <StackPanel>
-                            <DockPanel>
-                                <TextBlock Text="Default sorting" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource FlatComboBoxBase}" Width="180" Height="28" HorizontalAlignment="Right"
-                                          AutomationProperties.Name="Default sorting" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding DefaultSort, Mode=TwoWay}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Items per page" VerticalAlignment="Center"/>
-                                <ComboBox Style="{StaticResource FlatComboBoxBase}" Width="180" Height="28" HorizontalAlignment="Right"
-                                          AutomationProperties.Name="Items per page" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding ItemsPerPage, Mode=TwoWay}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Remember filters per list" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding RememberFilters}"/>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <ToggleButton Content="Reopen last list on startup" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding RememberLastList}"/>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Style="{StaticResource SettingsRows}">
+                        <DockPanel>
+                            <TextBlock Text="Default sorting" VerticalAlignment="Center"/>
+                            <ComboBox Style="{StaticResource FlatComboBoxBase}" Width="180" Height="28" HorizontalAlignment="Right"
+                                      AutomationProperties.Name="Default sorting" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding DefaultSort, Mode=TwoWay}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Items per page" VerticalAlignment="Center"/>
+                            <ComboBox Style="{StaticResource FlatComboBoxBase}" Width="180" Height="28" HorizontalAlignment="Right"
+                                      AutomationProperties.Name="Items per page" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding ItemsPerPage, Mode=TwoWay}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Remember filters per list" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding RememberFilters}"/>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <ToggleButton Content="Reopen last list on startup" Template="{StaticResource SettingToggle}" Cursor="Hand" IsChecked="{Binding RememberLastList}"/>
+                    </StackPanel>
                 </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="Account">
                 <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Style="{StaticResource SettingsInset}" Padding="14">
-                        <StackPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <DockPanel>
-                                <TextBlock Text="Google Drive" VerticalAlignment="Center"/>
-                                <Button HorizontalAlignment="Right" MinWidth="84">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
-                                            <Setter Property="Content" Value="Log in"/>
-                                            <Setter Property="Command" Value="{Binding SignInCommand}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsLoggedIn}" Value="True">
-                                                    <Setter Property="Content" Value="Log out"/>
-                                                    <Setter Property="Command" Value="{Binding SignOutCommand}"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding SyncIdle}" Value="False">
-                                                    <Setter Property="IsEnabled" Value="False"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding SyncNowCommand.IsRunning}" Value="True">
-                                                    <Setter Property="IsEnabled" Value="False"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </DockPanel>
-                            <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
-                                <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Cloud synchronization" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding SyncDisplayText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
+                    <StackPanel Style="{StaticResource SettingsRows}" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <DockPanel>
+                            <TextBlock Text="Google Drive" VerticalAlignment="Center"/>
+                            <Button HorizontalAlignment="Right" MinWidth="84">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
+                                        <Setter Property="Content" Value="Log in"/>
+                                        <Setter Property="Command" Value="{Binding SignInCommand}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLoggedIn}" Value="True">
+                                                <Setter Property="Content" Value="Log out"/>
+                                                <Setter Property="Command" Value="{Binding SignOutCommand}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SyncIdle}" Value="False">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SyncNowCommand.IsRunning}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}">
                             <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Automatic sync" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding AutomaticSyncText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Local data" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding LocalStateText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Last local change" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding LocalChangeText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Last successful sync" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding LastSyncText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Last synced backup" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding SyncedBackupText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Current device" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding DeviceName}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding SyncIdle}">
-                                <Button Style="{StaticResource UploadNowButton}"/>
-                                <Button Content="Download now" Margin="8,0,0,0" Style="{StaticResource DialogActionButton}" Command="{Binding DownloadCommand}"/>
-                            </StackPanel>
-                            </StackPanel>
+                        <DockPanel>
+                            <TextBlock Text="Cloud synchronization" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SyncDisplayText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Automatic sync" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding AutomaticSyncText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Local data" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding LocalStateText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Last local change" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding LocalChangeText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Last successful sync" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding LastSyncText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Last synced backup" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SyncedBackupText}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Current device" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding DeviceName}" HorizontalAlignment="Right" Foreground="{DynamicResource Theme.SecondaryText}"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding SyncIdle}">
+                            <Button Style="{StaticResource UploadNowButton}"/>
+                            <Button Content="Download now" Margin="8,0,0,0" Style="{StaticResource DialogActionButton}" Command="{Binding DownloadCommand}"/>
                         </StackPanel>
-                    </Border>
+                        </StackPanel>
+                    </StackPanel>
                 </views:SmoothScrollViewer>
             </TabItem>
             <TabItem Header="About">
                 <views:SmoothScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Style="{StaticResource SettingsInset}" Padding="14">
-                        <StackPanel>
-                            <DockPanel>
-                                <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center"/>
-                                <Button HorizontalAlignment="Right" Command="{Binding CheckForUpdatesCommand}">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
-                                            <Setter Property="Content" Value="Check for updates"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding CheckingUpdates}" Value="True">
-                                                    <Setter Property="Content" Value="Checking…"/>
-                                                    <Setter Property="IsEnabled" Value="False"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Keyboard shortcuts" VerticalAlignment="Center"/>
-                                <Button Content="View shortcuts" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding ShowShortcutsCommand}" />
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="GitHub repository" VerticalAlignment="Center"/>
-                                <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Repository"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Application data folder" VerticalAlignment="Center"/>
-                                <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Data"/>
-                            </DockPanel>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Style="{StaticResource SettingsRows}">
+                        <DockPanel>
+                            <TextBlock Text="{Binding VersionText}" VerticalAlignment="Center"/>
+                            <Button HorizontalAlignment="Right" Command="{Binding CheckForUpdatesCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource DialogActionButton}">
+                                        <Setter Property="Content" Value="Check for updates"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CheckingUpdates}" Value="True">
+                                                <Setter Property="Content" Value="Checking…"/>
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Keyboard shortcuts" VerticalAlignment="Center"/>
+                            <Button Content="View shortcuts" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding ShowShortcutsCommand}" />
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="GitHub repository" VerticalAlignment="Center"/>
+                            <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Repository"/>
+                        </DockPanel>
+                        <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
+                        <DockPanel>
+                            <TextBlock Text="Application data folder" VerticalAlignment="Center"/>
+                            <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Data"/>
+                        </DockPanel>
+                    </StackPanel>
                 </views:SmoothScrollViewer>
             </TabItem>
         </TabControl>

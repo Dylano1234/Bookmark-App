@@ -525,7 +525,8 @@
                                           VerticalContentAlignment="Center"
                                           Padding="0,0,4,0">
                                 <Viewbox Width="12" Height="12">
-                                    <Path x:Name="DropDownArrow" Style="{StaticResource ButtonIcon}" Width="16" Height="16"
+                                    <Path Style="{StaticResource ButtonIcon}" Width="16" Height="16"
+                                          RenderTransformOrigin="0.5,0.5" RenderTransform="{Binding ChevronRotation, ElementName=Popup}"
                                           StrokeThickness="2.1" Data="M2,5 L8,11 14,5"/>
                                 </Viewbox>
                             </ToggleButton>
@@ -549,11 +550,6 @@
                                 </Decorator>
                             </local:ComboPopup>
                         </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsDropDownOpen" Value="True">
-                                <Setter TargetName="DropDownArrow" Property="Data" Value="M2,11 L8,5 14,11"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>

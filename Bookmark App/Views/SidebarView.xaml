@@ -14,11 +14,7 @@
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding DataContext.SettingsViewModel.IsSidebarCollapsed, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </DataTrigger>
-            </Style.Triggers>
+            <Setter Property="Opacity" Value="{Binding Expansion, RelativeSource={RelativeSource AncestorType=views:SidebarView}}"/>
         </Style>
         <Style x:Key="SidebarFocusVisual">
             <Setter Property="Control.Template">
@@ -126,17 +122,7 @@
     </UserControl.Resources>
     <!-- Preserve the expanded sidebar's 380:1009 proportions as the window scales. -->
     <Viewbox Stretch="Uniform">
-        <Grid Height="{x:Static converters:ActionButtonSizeConverter.SidebarHeight}">
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Width" Value="100"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding SettingsViewModel.IsSidebarCollapsed}" Value="True">
-                            <Setter Property="Width" Value="26"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
+        <Grid x:Name="SidebarPanel" Width="100" Height="{x:Static converters:ActionButtonSizeConverter.SidebarHeight}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
@@ -144,23 +130,14 @@
             </Grid.RowDefinitions>
             <StackPanel>
                 <Grid Height="20">
-                    <Viewbox Width="30" Margin="5,0,0,0" HorizontalAlignment="Left">
-                        <Viewbox.Style>
-                            <Style TargetType="Viewbox">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding SettingsViewModel.IsSidebarCollapsed}" Value="True">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Viewbox.Style>
+                    <Viewbox x:Name="Bookmark" Width="30" Margin="5,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False">
                         <Canvas Width="142" Height="178">
                             <Path Data="{StaticResource HangingBookmark}" StrokeThickness="8"
                                   StrokeLineJoin="Round" Fill="{DynamicResource Theme.LogoFill}"
                                   Stroke="{DynamicResource Theme.LogoOutline}"/>
                         </Canvas>
                     </Viewbox>
-                    <ToggleButton IsChecked="{Binding SettingsViewModel.IsSidebarCollapsed, Mode=TwoWay}"
+                    <ToggleButton x:Name="CollapseButton" IsChecked="{Binding SettingsViewModel.IsSidebarCollapsed, Mode=TwoWay}"
                                   Width="16" Height="16" Cursor="Hand" Background="Transparent" BorderThickness="0"
                                   FocusVisualStyle="{StaticResource IconFocusVisual}" app:ButtonInteractionBehavior.IsIconInteractionEnabled="True"
                                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -172,24 +149,17 @@
                                 <Setter Property="ToolTip" Value="Collapse sidebar"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsChecked" Value="True">
-                                        <Setter Property="HorizontalAlignment" Value="Center"/>
-                                        <Setter Property="Margin" Value="0"/>
                                         <Setter Property="ToolTip" Value="Expand sidebar"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
                         </ToggleButton.Style>
-                        <Path Stroke="{DynamicResource Theme.SecondaryText}" StrokeThickness="1.2" StrokeLineJoin="Round">
-                            <Path.Style>
-                                <Style TargetType="Path">
-                                    <Setter Property="Data" Value="M6,1 L2,5 L6,9 M10,1 L6,5 L10,9"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding SettingsViewModel.IsSidebarCollapsed}" Value="True">
-                                            <Setter Property="Data" Value="M1,1 L5,5 L1,9 M5,1 L9,5 L5,9"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Path.Style>
+                        <Path Width="12" Height="10" Stroke="{DynamicResource Theme.SecondaryText}"
+                              StrokeThickness="1.2" StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5"
+                              Data="M6,1 L2,5 L6,9 M10,1 L6,5 L10,9">
+                            <Path.RenderTransform>
+                                <RotateTransform x:Name="ChevronRotation"/>
+                            </Path.RenderTransform>
                         </Path>
                     </ToggleButton>
                 </Grid>
