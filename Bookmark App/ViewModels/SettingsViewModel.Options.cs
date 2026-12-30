@@ -128,15 +128,17 @@ public partial class SettingsViewModel
         CheckingUpdates = true;
         try
         {
-            var (release, url, notes) = await ReleaseCheck.LatestAsync();
+            var latest = await ReleaseCheck.LatestAsync();
+            var release = latest.Version;
             if (!ReleaseCheck.ShouldNotify(release, ReleaseCheck.Installed, Options.DismissedRelease, startup))
             {
                 if (!startup) AppDialog.Show($"{VersionText} is up to date.", "Check for updates", MessageBoxImage.Information);
                 return;
             }
+            var notes = await ReleaseCheck.ChangelogAsync(latest, ReleaseCheck.Installed);
             if (await AppDialog.ShowAsync($"Bookmark App {release} is available on GitHub. Your installed version is {ReleaseCheck.Installed}.",
                 "Update available", MessageBoxImage.Information, new DialogAction("View release", "Dismiss"), releaseNotes: notes))
-                Open(url);
+                Open(latest.Url);
             else if (startup && Application.Current?.Dispatcher.HasShutdownStarted == false)
             {
                 Options.DismissedRelease = release.ToString();

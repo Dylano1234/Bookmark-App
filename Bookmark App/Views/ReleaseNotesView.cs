@@ -27,10 +27,12 @@ public sealed class ReleaseNotesView : StackPanel
 
             var label = new TextBlock
             {
-                FontSize = heading ? 14 : 13,
+                FontSize = heading ? (hashes == 1 ? 17 : 14) : 13,
                 FontWeight = heading ? FontWeights.SemiBold : FontWeights.Normal,
                 TextWrapping = TextWrapping.Wrap
             };
+            if (heading && hashes == 1)
+                label.SetResourceReference(TextBlock.ForegroundProperty, "Theme.Accent");
             var content = text[(heading ? hashes + 1 : bullet ? 2 : 0)..];
             var parts = content.Split("**");
             if (parts.Length % 2 == 0)

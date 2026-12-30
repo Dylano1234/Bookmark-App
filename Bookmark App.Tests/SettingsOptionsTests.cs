@@ -12,6 +12,38 @@ namespace Bookmark_App.Tests;
 public class SettingsOptionsTests
 {
     [Fact]
+    public void ChangelogIncludesOnlyMissedStableVersionsAcrossPages()
+    {
+        var installed = new Version(1, 8, 0);
+        var latest = new Version(1, 10, 0);
+        var releases = new Dictionary<Version, ReleaseCheck.Release>();
+        using var first = JsonDocument.Parse("""
+            [{"tag_name":"1.9.0","body":"Earlier changes"},
+             {"tag_name":"v1.10.0","body":"## Fixed\n- Scrolling"},
+             {"tag_name":"v1.9.1","draft":true},
+             {"tag_name":"v1.9.2","prerelease":true},
+             {"tag_name":"v1.9.3-beta"},
+             {"tag_name":"v1.11.0"}]
+            """);
+        using var second = JsonDocument.Parse("""
+            [{"tag_name":"v1.9.0"},{"tag_name":"v1.8.1","body":null},
+             {"tag_name":"v1.8.0"},{"tag_name":"v1.7.0"}]
+            """);
+        ReleaseCheck.AddReleases(first.RootElement, releases, installed, latest);
+        ReleaseCheck.AddReleases(second.RootElement, releases, installed, latest);
+
+        Assert.Equal("# v1.10.0\n## Fixed\n- Scrolling\n\n# v1.9.0\nEarlier changes\n\n# v1.8.1\nNo release notes provided.",
+            ReleaseCheck.FormatChangelog(releases.Values));
+    }
+
+    [Fact]
+    public void SingleUpdateKeepsOriginalChangelog()
+    {
+        var release = ReleaseCheck.Parse("""{"tag_name":"v2.1.0","body":"## Improved"}""");
+        Assert.Equal(release.Notes, ReleaseCheck.FormatChangelog([release]));
+    }
+
+    [Fact]
     public void ReleaseIncludesGitHubChangelog()
     {
         var release = ReleaseCheck.Parse("""{"tag_name":"v2.1.0","body":"## Fixed\r\n- **Scrolling**"}""");
