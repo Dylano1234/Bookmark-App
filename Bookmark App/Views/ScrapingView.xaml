@@ -11,7 +11,14 @@
         <HeaderedContentControl Header="Scrape Item Details from URL" Focusable="False"
                                 Template="{StaticResource DismissibleDialogHeader}"
                                 Content="{Binding CloseScrapingViewCommand}"/>
-        <TextBlock Text="Source" Style="{StaticResource DialogSection}"/>
+        <Grid>
+            <TextBlock Text="Source" Style="{StaticResource DialogSection}"/>
+            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,6">
+                <Hyperlink Foreground="{DynamicResource Theme.Accent}"
+                           Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                           CommandParameter="{x:Static viewmodels:ScrapingViewModel.GuideUrl}">Scraping guide</Hyperlink>
+            </TextBlock>
+        </Grid>
         <Border Style="{StaticResource DialogInset}" Padding="14">
             <StackPanel>
                 <StackPanel.Style>

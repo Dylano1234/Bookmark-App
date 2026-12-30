@@ -14,6 +14,8 @@ namespace Bookmark_App.ViewModels
 {
     public partial class ScrapingViewModel : ObservableObject
     {
+        public static string GuideUrl => $"{ReleaseCheck.Repository}/blob/07d3a239c42472a954451fb50f077cd44543733e/GUIDE.md#website-scraping";
+
         [ObservableProperty]
         private string? activity;
 
@@ -147,6 +149,12 @@ namespace Bookmark_App.ViewModels
 
             var target = ListItemDetailViewModel.CurrentListItem;
             if (target == null) return;
+            if (!ListItemDetailViewModel.IsNewItem && !await AppDialog.ShowAsync(
+                "Scraping will replace the URL and overwrite existing fields when it finds a title, cover, genres or maximum progress. " +
+                "You can review the changes before saving.",
+                "Overwrite item fields?", MessageBoxImage.Warning, new DialogAction("Scrape", Destructive: true)))
+                return;
+
             var url = ScrapingUrl;
             var imageInaccessible = false;
             var chapterNumberUnparsed = false;
