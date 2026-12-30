@@ -302,16 +302,6 @@
                                 <TextBlock Text="Application data folder" VerticalAlignment="Center"/>
                                 <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Data"/>
                             </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Themes file" VerticalAlignment="Center"/>
-                                <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Themes"/>
-                            </DockPanel>
-                            <Border Background="{DynamicResource Theme.Border}" Height="1" Opacity="0.5" Margin="0,12"/>
-                            <DockPanel>
-                                <TextBlock Text="Scraping configuration folder" VerticalAlignment="Center"/>
-                                <Button Content="Open" Style="{StaticResource DialogActionButton}" HorizontalAlignment="Right" Command="{Binding OpenLocationCommand}" CommandParameter="Scraping"/>
-                            </DockPanel>
                         </StackPanel>
                     </Border>
                 </views:SmoothScrollViewer>

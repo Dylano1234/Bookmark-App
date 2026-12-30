@@ -108,8 +108,6 @@ public partial class SettingsViewModel
     {
         "Repository" => ReleaseCheck.Repository,
         "Data" => AppDataConfig.AppDataRoot,
-        "Themes" => AppDataConfig.ThemesFilePath,
-        "Scraping" => AppDataConfig.ScrapingConfigDirectory,
         _ => throw new ArgumentException(nameof(key))
     });
 
