@@ -6,6 +6,7 @@ using System.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Bookmark_App
@@ -15,6 +16,32 @@ namespace Bookmark_App
     /// </summary>
     public partial class App : Application
     {
+        private void ComboBoxPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (sender is not ComboBox { IsEditable: false } combo ||
+                e.Key is not (Key.Space or Key.Enter) || Keyboard.Modifiers != ModifierKeys.None)
+                return;
+
+            if (!combo.IsDropDownOpen)
+            {
+                if (!combo.IsKeyboardFocused) return;
+                e.Handled = true;
+                if (!e.IsRepeat)
+                    combo.SetCurrentValue(ComboBox.IsDropDownOpenProperty, true);
+                return;
+            }
+
+            // Tab can move keyboard focus without moving WPF's internal highlight.
+            if (Keyboard.FocusedElement is not ComboBoxItem row) return;
+            var index = combo.ItemContainerGenerator.IndexFromContainer(row);
+            if (index < 0) return;
+
+            e.Handled = true;
+            if (e.IsRepeat) return;
+            combo.SetCurrentValue(ComboBox.SelectedIndexProperty, index);
+            combo.SetCurrentValue(ComboBox.IsDropDownOpenProperty, false);
+        }
+
         private void ComboPopupOpened(object sender, EventArgs e)
         {
             if (sender is not ComboPopup { TemplatedParent: ComboBox combo, Child: Decorator { Child: Border menu } } popup ||

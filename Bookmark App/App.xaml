@@ -459,6 +459,20 @@
 
         <BooleanToVisibilityConverter x:Key="BoolVisibility"/>
         <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Border CornerRadius="3" BorderThickness="1.5" BorderBrush="{DynamicResource Theme.Accent}"
+                                            IsHitTestVisible="False" SnapsToDevicePixels="True"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
             <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Setter Property="Background" Value="{DynamicResource Theme.EditField}"/>
@@ -487,6 +501,7 @@
         </Style>
 
         <Style x:Key="FlatComboBoxBase" TargetType="ComboBox">
+            <EventSetter Event="PreviewKeyDown" Handler="ComboBoxPreviewKeyDown"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource FieldFocusVisual}"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemStyle}"/>
             <Setter Property="local:ButtonInteractionBehavior.IsEnabled" Value="True"/>
